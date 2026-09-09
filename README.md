@@ -102,19 +102,32 @@ npm start
 
 El servidor escucha el puerto proporcionado por Railway mediante la variable `PORT`.
 
-## Publicar en GitHub Pages
+## Publicar en Cloudflare Pages
 
-El repositorio incluye `.github/workflows/deploy-pages.yml`. Cada `push` a la rama
-`main` compila el proyecto y publica `dist` automáticamente.
+Conecta el repositorio `MaikEpz/Chri5tyan` mediante la integración Git de
+Cloudflare Pages y usa esta configuración:
 
-Después de subir el repositorio, abre **Settings → Pages** en GitHub y selecciona
-**GitHub Actions** como origen de publicación. La primera publicación aparecerá en
-la pestaña **Actions**.
+- Rama de producción: `main`.
+- Framework: React (Vite).
+- Comando de compilación: `npm run build`.
+- Directorio de salida: `dist`.
+- Directorio raíz: `/`.
+- Node.js: `22.16.0` mediante `NODE_VERSION`.
+
+Configura `VITE_QUOTE_WHATSAPP_NUMBER=593967014787` en producción. Define
+`VITE_API_BASE_URL=https://api.chri5tyan.productions` únicamente cuando ese
+hostname tenga HTTPS válido y el backend esté desplegado; si se omite, el sitio
+funciona en modo de demostración, sin autenticación ni Administración.
+
+Después del primer despliegue exitoso, añade `www.chri5tyan.productions` en
+**Custom domains** y redirige el dominio raíz hacia `www`. El backend debe
+permitir `https://www.chri5tyan.productions` mediante `CORS_ALLOWED_ORIGINS` y
+usar esa misma dirección como `FRONTEND_URL` para los enlaces de correo.
 
 ### Enlaces directos y códigos QR
 
-La experiencia admite rutas hash, por lo que una recarga funciona también bajo
-el subdirectorio de GitHub Pages. Después de la carga global se conserva la
+La experiencia admite rutas hash, por lo que una recarga funciona directamente
+en Cloudflare Pages. Después de la carga global se conserva la
 animación del mundo 3D y se abre el dispositivo correspondiente:
 
 - `/#/cotizaciones`
