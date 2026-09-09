@@ -13,7 +13,7 @@ import {
 } from "../../src/domain/production/productionTypes.js";
 import { createProductionQuotePdf, JsPdfQuoteExporter } from "../../src/infrastructure/pdf/JsPdfQuoteExporter.js";
 import { configureProductionCatalog } from "../../src/domain/production/productionTypes.js";
-import { DEMO_QUOTE_CONFIGURATION } from "../../src/infrastructure/demo/DemoGateway.js";
+import { DEMO_QUOTE_CONFIGURATION } from "../fixtures/quoteConfiguration.js";
 
 configureProductionCatalog(DEMO_QUOTE_CONFIGURATION);
 

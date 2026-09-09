@@ -9,7 +9,6 @@ import {
   getLocationQuoteRates,
 } from "../../../application/production/quoteResourceSelections.js";
 import { QUOTE_RATE_UNIT } from "../../../domain/production/productionQuote.js";
-import { getCatalogImage } from "../../components/catalog/catalogImages.js";
 import { CatalogLoadState, useCatalogPage } from "../../components/catalog/useCatalogPage.jsx";
 import { Button } from "../../components/ui/Button.jsx";
 import { AsyncImage } from "../../components/ui/AsyncImage.jsx";
@@ -33,7 +32,7 @@ function formatUsd(value) {
 }
 
 function imageFor(record) {
-  return record.images?.[0]?.url || record.imageUrl || getCatalogImage(record.imageId || record.id);
+  return record.images?.[0]?.url || record.imageUrl;
 }
 
 function ResourceImage({ record }) {

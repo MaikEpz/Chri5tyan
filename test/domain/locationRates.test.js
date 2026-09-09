@@ -4,7 +4,7 @@ import { validateLocationRates, numericLocationRates, locationRateErrorFields, l
 import { createLocationQuoteSelection, getLocationQuoteRates } from "../../src/application/production/quoteResourceSelections.js";
 import { createProductionQuote, setQuoteLocationSelection, calculateProductionQuote } from "../../src/domain/production/productionQuote.js";
 import { configureProductionCatalog } from "../../src/domain/production/productionTypes.js";
-import { DEMO_QUOTE_CONFIGURATION } from "../../src/infrastructure/demo/DemoGateway.js";
+import { DEMO_QUOTE_CONFIGURATION } from "../fixtures/quoteConfiguration.js";
 
 configureProductionCatalog(DEMO_QUOTE_CONFIGURATION);
 

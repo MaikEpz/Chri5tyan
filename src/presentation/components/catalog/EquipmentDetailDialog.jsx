@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Dialog } from "../ui/Dialog.jsx";
 import { Button } from "../ui/Button.jsx";
 import { ImageCarousel } from "./ImageCarousel.jsx";
-import { getCatalogImage } from "./catalogImages.js";
 import { calculateEquipmentRentalEstimate, EQUIPMENT_FULFILLMENT_METHOD } from "../../../domain/catalog/equipmentRental.js";
 import { requestErrorMessage } from "../forms/requestErrorMessage.js";
 
@@ -15,7 +14,7 @@ const localDateValue = () => {
 export function EquipmentDetailDialog({ record, onClose, onOrder }) {
   const dialog = useRef(null);
   const titleId = `equipment-detail-${record.id || "item"}`;
-  const images = useMemo(() => record.images?.length ? record.images : [record.imageUrl || getCatalogImage(record.imageId)].filter(Boolean), [record]);
+  const images = useMemo(() => record.images?.length ? record.images : [record.imageUrl].filter(Boolean), [record]);
   const specifications = record.summary || record.specifications || record.details?.join(" · ");
   const fulfillment = record.fulfillment || { studioPickupAvailable: true, deliveryAvailable: false, deliveryFee: null };
   const defaultMethod = fulfillment.studioPickupAvailable
@@ -87,7 +86,7 @@ export function EquipmentDetailDialog({ record, onClose, onOrder }) {
       </div>
       <div className="grid content-start gap-6">
         <section className="grid gap-3">
-          <div className="flex flex-wrap gap-2"><span className="rounded-full bg-white/7 px-3 py-1.5 text-xs text-white/60">{record.specialty || "Equipo audiovisual"}</span>{record.code && <span className="rounded-full bg-white/7 px-3 py-1.5 text-xs text-white/60">Código {record.code}</span>}{record.isSample && <span className="rounded-full bg-white/7 px-3 py-1.5 text-xs text-white/45">Ejemplo</span>}</div>
+          <div className="flex flex-wrap gap-2"><span className="rounded-full bg-white/7 px-3 py-1.5 text-xs text-white/60">{record.specialty || "Equipo audiovisual"}</span>{record.code && <span className="rounded-full bg-white/7 px-3 py-1.5 text-xs text-white/60">Código {record.code}</span>}</div>
           <h2 id={titleId} className="m-0 text-3xl leading-tight font-semibold sm:text-4xl">{record.name}</h2>
           {specifications && <p className="m-0 whitespace-pre-line text-sm leading-7 text-white/58">{specifications}</p>}
         </section>

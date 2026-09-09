@@ -14,7 +14,7 @@ import {
   toggleQuoteExtra,
 } from "../../src/domain/production/productionQuote.js";
 import { configureProductionCatalog, PRODUCTION_TYPE, getProductionType } from "../../src/domain/production/productionTypes.js";
-import { DEMO_QUOTE_CONFIGURATION } from "../../src/infrastructure/demo/DemoGateway.js";
+import { DEMO_QUOTE_CONFIGURATION } from "../fixtures/quoteConfiguration.js";
 
 configureProductionCatalog(DEMO_QUOTE_CONFIGURATION);
 

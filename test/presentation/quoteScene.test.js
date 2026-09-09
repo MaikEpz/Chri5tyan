@@ -13,7 +13,7 @@ import {
   configureProductionCatalog,
   getProductionType,
 } from "../../src/domain/production/productionTypes.js";
-import { DEMO_QUOTE_CONFIGURATION } from "../../src/infrastructure/demo/DemoGateway.js";
+import { DEMO_QUOTE_CONFIGURATION } from "../fixtures/quoteConfiguration.js";
 import {
   describeQuoteScene,
   getQuoteSceneLayers,

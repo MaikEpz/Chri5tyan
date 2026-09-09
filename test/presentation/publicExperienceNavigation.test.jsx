@@ -47,8 +47,12 @@ function RouteHistoryHarness() {
   </>;
 }
 
-function completeApproach() {
-  const shell = document.querySelector(".monitor-immersive-shell");
+async function completeApproach() {
+  const shell = await waitFor(() => {
+    const element = document.querySelector(".monitor-immersive-shell");
+    expect(element).toBeTruthy();
+    return element;
+  });
   for (const type of ["animationend", "webkitAnimationEnd"]) {
     const event = new Event(type, { bubbles: true });
     Object.defineProperty(event, "animationName", { value: "monitor-immersive-enter" });
@@ -80,7 +84,7 @@ it("espera la carga global y abre la sección solicitada en la PC", async () => 
   await act(async () => finishPreload());
   await waitFor(() => expect(screen.getByTestId("screen-request").textContent).toBe("1:desktop"));
   expect(screen.queryByRole("dialog", { name: "¿Pantalla completa?" })).toBeNull();
-  completeApproach();
+  await completeApproach();
   expect((await screen.findByTestId("desktop-route")).textContent).toBe("casting:external");
 });
 
@@ -89,7 +93,7 @@ it("abre el iPhone y entrega el slug público solicitado", async () => {
   render(<ViewerPage modelAsset={{ name: "Chri5tyan" }} ViewportComponent={RouteViewport} />);
 
   await waitFor(() => expect(screen.getByTestId("screen-request").textContent).toBe("1:phone"));
-  completeApproach();
+  await completeApproach();
   expect((await screen.findByTestId("phone-route")).textContent).toBe("movimiento:external");
 });
 

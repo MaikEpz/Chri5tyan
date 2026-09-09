@@ -1,16 +1,10 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { PRODUCTION_REFERENCES } from "../../../domain/production/productionReferences.js";
-import { getPortfolioImage } from "./portfolioImages.js";
-import { getPortfolioVideo } from "./portfolioVideos.js";
 import { AsyncImage, AsyncVideo } from "../../components/ui/AsyncImage.jsx";
 import { PortfolioProjectDialog } from "../../components/catalog/PortfolioProjectDialog.jsx";
 import { LocationDetailDialog } from "../../components/catalog/LocationDetailDialog.jsx";
 import { CastingDetailDialog } from "../../components/catalog/CastingDetailDialog.jsx";
 
-const SAMPLE_CATEGORIES = Object.freeze({ reel: "Reel", spot: "Comercial", cinema: "Cine" });
-const DEFAULT_CATEGORY = SAMPLE_CATEGORIES[PRODUCTION_REFERENCES[0]?.type]
-  || PRODUCTION_REFERENCES[0]?.category
-  || "";
+const CATEGORY_BY_TYPE = Object.freeze({ reel: "Reel", spot: "Comercial", cinema: "Cine" });
 const PHOTO_MOTION_VARIANTS = 5;
 const PROJECT_SWIPE_MIN_DISTANCE = 56;
 const PROJECT_SWIPE_AXIS_RATIO = 1.2;
@@ -29,23 +23,19 @@ function normalizePortfolioProject(item) {
     ? { ...legacyFeatured, contentType: item.type === "VIDEO" ? "video/mp4" : "image/jpeg" }
     : legacyFeatured;
   const inferredCover = item.cover && !item.cover.contentType ? { ...item.cover, contentType: "image/jpeg" } : item.cover;
-  const localVideo = getPortfolioVideo(item.id);
-  const localImage = getPortfolioImage(item.imageId);
-  const fallbacks = [
+  const fallbackMedia = [
     inferredFeatured,
     inferredCover,
     ...(item.images || []),
-    localVideo && { id: `${item.id}-video`, url: localVideo, contentType: "video/mp4" },
-    localImage && { id: `${item.id}-image`, url: localImage, contentType: "image/jpeg" },
   ].filter(Boolean);
   const mediaItems = item.mediaItems?.length
     ? item.mediaItems
-    : fallbacks.filter((media, index, list) => media.url && list.findIndex((candidate) => candidate.url === media.url) === index);
+    : fallbackMedia.filter((media, index, list) => media.url && list.findIndex((candidate) => candidate.url === media.url) === index);
   const featured = mediaItems[0];
   const poster = mediaItems.find((media) => media.contentType?.startsWith("image/"));
   return {
     ...item,
-    category: SAMPLE_CATEGORIES[item.type] || item.category || item.categoryName,
+    category: CATEGORY_BY_TYPE[item.type] || item.category || item.categoryName,
     portfolioType: featured?.contentType?.startsWith("video/") ? "VIDEO" : "PHOTO",
     mediaItems,
     videoUrl: featured?.contentType?.startsWith("video/") ? featured.url : null,
@@ -53,18 +43,16 @@ function normalizePortfolioProject(item) {
   };
 }
 
-const sampleProject = (reference) => normalizePortfolioProject(reference);
-
 export function PhonePortfolioWorkspace({ catalogService, interactive = true, requestedProjectSlug = null, routeSource = "internal", onBack, onReady, onProjectChange = () => {} }) {
   const feedRef = useRef(null);
   const videoRefs = useRef(new Map());
   const mountedInactiveRef = useRef(!interactive);
   const readyNotifiedRef = useRef(false);
   const [extendedFeedReady, setExtendedFeedReady] = useState(interactive);
-  const [activeId, setActiveId] = useState(PRODUCTION_REFERENCES[0]?.id ?? null);
+  const [activeId, setActiveId] = useState(null);
   const [failedVideoIds, setFailedVideoIds] = useState(() => new Set());
   const [isMuted, setIsMuted] = useState(true);
-  const [activeCategory, setActiveCategory] = useState(DEFAULT_CATEGORY);
+  const [activeCategory, setActiveCategory] = useState("");
   const [dynamicProjects, setDynamicProjects] = useState([]);
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedProjectMediaId, setSelectedProjectMediaId] = useState(null);
@@ -73,10 +61,7 @@ export function PhonePortfolioWorkspace({ catalogService, interactive = true, re
   const [relationError, setRelationError] = useState("");
   const [directProjectStatus, setDirectProjectStatus] = useState("");
   const relationRequestRef = useRef(null);
-  const allProjects = useMemo(() => {
-    const projects = [...dynamicProjects, ...PRODUCTION_REFERENCES.map(sampleProject)];
-    return projects.filter((project, index) => projects.findIndex((candidate) => candidate.id === project.id) === index);
-  }, [dynamicProjects]);
+  const allProjects = dynamicProjects;
   const categories = useMemo(() => [...new Set(allProjects.map((item) => item.category).filter(Boolean))], [allProjects]);
   const projects = allProjects.filter((item) => item.category === activeCategory);
   const renderedProjects = extendedFeedReady ? projects : projects.slice(0, 1);
@@ -97,14 +82,11 @@ export function PhonePortfolioWorkspace({ catalogService, interactive = true, re
       return undefined;
     }
 
-    const localProject = PRODUCTION_REFERENCES.find((item) => item.publicSlug === requestedProjectSlug);
     const controller = new AbortController();
     setDirectProjectStatus("Abriendo proyecto…");
     const request = catalogService?.getPortfolioBySlug
       ? catalogService.getPortfolioBySlug(requestedProjectSlug, controller.signal)
-      : localProject
-        ? Promise.resolve(localProject)
-        : Promise.reject(Object.assign(new Error("Este proyecto no está disponible."), { status: 404 }));
+      : Promise.reject(Object.assign(new Error("Este proyecto no está disponible."), { status: 404 }));
     void request.then((record) => {
       if (controller.signal.aborted) return;
       const project = normalizePortfolioProject(record);
@@ -116,15 +98,6 @@ export function PhonePortfolioWorkspace({ catalogService, interactive = true, re
       setDirectProjectStatus("");
     }).catch((error) => {
       if (error?.name === "AbortError") return;
-      if (localProject) {
-        const project = normalizePortfolioProject(localProject);
-        setActiveCategory(project.category);
-        setActiveId(project.id);
-        setSelectedProjectMediaId(null);
-        setSelectedProject(project);
-        setDirectProjectStatus("");
-        return;
-      }
       setSelectedProject(null);
       setDirectProjectStatus("Este proyecto no está disponible.");
     });
@@ -164,13 +137,21 @@ export function PhonePortfolioWorkspace({ catalogService, interactive = true, re
     const load = () => {
       controller = new AbortController();
       void catalogService.listPortfolio({ page: 0, size: 100, sort: "displayOrder,asc" }, controller.signal).then((page) => {
-        setDynamicProjects(page.records.map(normalizePortfolioProject));
-      }).catch((error) => { if (error?.name !== "AbortError") setDynamicProjects([]); });
+        const records = page.records.map(normalizePortfolioProject);
+        setDynamicProjects(records);
+        setActiveCategory((current) => current && records.some((item) => item.category === current)
+          ? current
+          : records[0]?.category || "");
+        setActiveId((current) => current && records.some((item) => item.id === current)
+          ? current
+          : records[0]?.id ?? null);
+        if (!records.length) notifyReady();
+      }).catch((error) => { if (error?.name !== "AbortError") { setDynamicProjects([]); notifyReady(); } });
     };
     const timeout = mountedInactiveRef.current ? window.setTimeout(load, 700) : null;
     if (timeout === null) load();
     return () => { if (timeout !== null) window.clearTimeout(timeout); controller?.abort(); };
-  }, [catalogService, interactive]);
+  }, [catalogService, interactive, notifyReady]);
 
   useEffect(() => {
     if (!categories.length || categories.includes(activeCategory)) return;
@@ -215,9 +196,9 @@ export function PhonePortfolioWorkspace({ catalogService, interactive = true, re
       {activeHasVideo && <button className="phone-feed-audio" type="button" aria-label={isMuted ? "Activar sonido" : "Silenciar video"} aria-pressed={!isMuted} onClick={() => setIsMuted((value) => !value)}><span aria-hidden="true">{isMuted ? "🔇" : "🔊"}</span></button>}
     </header>
     {directProjectStatus && <p className="phone-portfolio-route-status" role={directProjectStatus === "Abriendo proyecto…" ? "status" : "alert"}>{directProjectStatus}</p>}
-    <main ref={feedRef} className="phone-video-feed" aria-label={`Portafolio · ${activeCategory}`}>
+    <main ref={feedRef} className="phone-video-feed" aria-label={activeCategory ? `Portafolio · ${activeCategory}` : "Portafolio"}>
       {renderedProjects.map((project, index) => <PortfolioFeedSlide key={project.id} active={project.id === activeId} index={index} project={project} onMediaReady={notifyReady} registerVideo={registerVideo} videoFailed={failedVideoIds.has(project.id)} onVideoError={(id) => setFailedVideoIds((current) => new Set(current).add(id))} onOpen={() => { pauseAllVideos(); setSelectedProjectMediaId(null); setRelationError(""); setDirectProjectStatus(""); setSelectedProject(project); if (project.publicSlug) onProjectChange(project.publicSlug); }} total={projects.length} />)}
-      {!renderedProjects.length && <p className="phone-portfolio-empty">No hay proyectos publicados en esta categoría.</p>}
+      {!renderedProjects.length && <p className="phone-portfolio-empty">No hay proyectos publicados.</p>}
     </main>
     {selectedProject && !relatedDetail && <PortfolioProjectDialog
       project={selectedProject}
@@ -315,12 +296,12 @@ function PortfolioCategorySelect({ categories, onChange, value }) {
 function PortfolioFeedSlide({ active, index, onMediaReady, onVideoError, onOpen, project, registerVideo, videoFailed, total }) {
   const swipeRef = useRef(null);
   const featured = project.mediaItems?.[0];
-  const legacyVideoUrl = project.videoUrl ?? getPortfolioVideo(project.id);
+  const legacyVideoUrl = project.videoUrl;
   const featuredIsVideo = featured
     ? featured.contentType?.startsWith("video/")
     : project.portfolioType === "VIDEO" && Boolean(legacyVideoUrl);
   const videoUrl = featuredIsVideo ? featured?.url || legacyVideoUrl : null;
-  const imageUrl = featuredIsVideo ? null : featured?.url || project.posterUrl || getPortfolioImage(project.imageId);
+  const imageUrl = featuredIsVideo ? null : featured?.url || project.posterUrl;
   const photoMotion = imageUrl ? `is-animated-photo photo-motion-${photoMotionVariant(project.id, index)}${active ? " is-motion-active" : ""}` : "";
   const beginSwipe = (event) => {
     if (event.pointerType !== "touch" || event.button > 0 || event.target.closest?.("button, a, input, select, textarea")) return;

@@ -2,6 +2,30 @@ import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-li
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { PhonePortfolioWorkspace } from "../../src/presentation/features/portfolio/PhonePortfolioWorkspace.jsx";
 
+const PORTFOLIO_FIXTURES = [
+  {
+    id: "portfolio-movement", publicSlug: "movimiento", title: "Movimiento", category: "Reel",
+    description: "Proyecto publicado.",
+    mediaItems: [
+      { id: "movement-video", url: "https://example.com/movement.mp4", contentType: "video/mp4" },
+      { id: "movement-photo", url: "https://example.com/movement.jpg", contentType: "image/jpeg" },
+    ],
+    location: { id: "location-loft-urdesa", name: "Loft Centro Histórico", cityName: "Cuenca" },
+    castingProfiles: [{ id: "casting-ana-torres", name: "Ana T.", fullName: "Ana Torres" }],
+  },
+  {
+    id: "portfolio-cinema", publicSlug: "cine", title: "Última luz", category: "Cine",
+    mediaItems: [{ id: "cinema-video", url: "https://example.com/cinema.mp4", contentType: "video/mp4" }],
+  },
+];
+
+function portfolioService(records = PORTFOLIO_FIXTURES, additions = {}) {
+  return {
+    listPortfolio: vi.fn(async () => ({ records, hasMore: false })),
+    ...additions,
+  };
+}
+
 beforeEach(() => {
   vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue();
   vi.spyOn(HTMLMediaElement.prototype, "pause").mockImplementation(() => {});
@@ -62,34 +86,33 @@ describe("PhonePortfolioWorkspace", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("prepara solo el video activo y espera sus datos antes de quedar listo", () => {
+  it("prepara solo el video activo y espera sus datos antes de quedar listo", async () => {
     const onReady = vi.fn();
-    const { rerender } = render(
-      <PhonePortfolioWorkspace interactive={false} onBack={vi.fn()} onReady={onReady} />,
+    render(
+      <PhonePortfolioWorkspace catalogService={portfolioService()} interactive onBack={vi.fn()} onReady={onReady} />,
     );
-    const videos = [...document.querySelectorAll("video")];
+    const videos = await waitFor(() => {
+      const elements = [...document.querySelectorAll("video")];
+      expect(elements).toHaveLength(1);
+      return elements;
+    });
 
-    expect(videos).toHaveLength(1);
     expect(videos[0].getAttribute("src")).toBeTruthy();
-    expect(HTMLMediaElement.prototype.play).not.toHaveBeenCalled();
+    expect(onReady).not.toHaveBeenCalled();
 
     fireEvent.loadedData(videos[0]);
     expect(onReady).toHaveBeenCalledOnce();
-
-    rerender(
-      <PhonePortfolioWorkspace interactive onBack={vi.fn()} onReady={onReady} />,
-    );
     expect(HTMLMediaElement.prototype.play).toHaveBeenCalled();
   });
 
-  it("filtra proyectos por categoría sin separar fotos y videos", () => {
-    render(<PhonePortfolioWorkspace onBack={vi.fn()} />);
+  it("filtra proyectos por categoría sin separar fotos y videos", async () => {
+    render(<PhonePortfolioWorkspace catalogService={portfolioService()} onBack={vi.fn()} />);
 
-    expect(screen.getByRole("combobox", { name: "Categoría del portafolio" }).textContent).toContain("Reel");
+    expect((await screen.findByRole("combobox", { name: "Categoría del portafolio" })).textContent).toContain("Reel");
     expect(screen.getByRole("main", { name: "Portafolio · Reel" })).toBeTruthy();
     expect(document.querySelectorAll("video")).toHaveLength(1);
 
-    fireEvent.click(screen.getByRole("combobox", { name: "Categoría del portafolio" }));
+    fireEvent.click(await screen.findByRole("combobox", { name: "Categoría del portafolio" }));
     expect(screen.queryByRole("option", { name: "Todos" })).toBeNull();
     fireEvent.click(screen.getByRole("option", { name: "Cine" }));
     expect(screen.getByRole("main", { name: "Portafolio · Cine" })).toBeTruthy();
@@ -98,19 +121,19 @@ describe("PhonePortfolioWorkspace", () => {
     expect(screen.getByRole("button", { name: "Activar sonido" })).toBeTruthy();
   });
 
-  it("muestra las relaciones de los proyectos audiovisuales de ejemplo", () => {
-    render(<PhonePortfolioWorkspace onBack={vi.fn()} />);
+  it("muestra las relaciones de los proyectos publicados", async () => {
+    render(<PhonePortfolioWorkspace catalogService={portfolioService()} onBack={vi.fn()} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Ver proyecto" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ver proyecto" }));
     const dialog = screen.getByRole("dialog");
     expect(within(dialog).getByText("Loft Centro Histórico")).toBeTruthy();
     expect(within(dialog).getByText("Cuenca")).toBeTruthy();
     expect(within(dialog).getByText("Ana T.")).toBeTruthy();
   });
 
-  it("abre el proyecto con un deslizamiento táctil de derecha a izquierda sin confundir el desplazamiento vertical", () => {
-    render(<PhonePortfolioWorkspace onBack={vi.fn()} />);
-    const slide = document.querySelector(".phone-video-slide");
+  it("abre el proyecto con un deslizamiento táctil de derecha a izquierda sin confundir el desplazamiento vertical", async () => {
+    render(<PhonePortfolioWorkspace catalogService={portfolioService()} onBack={vi.fn()} />);
+    const slide = await screen.findByLabelText("Movimiento, Reel");
 
     fireEvent.pointerDown(slide, { pointerId: 1, pointerType: "touch", button: 0, clientX: 240, clientY: 180 });
     fireEvent.pointerUp(slide, { pointerId: 1, pointerType: "touch", button: 0, clientX: 225, clientY: 80 });
@@ -122,8 +145,7 @@ describe("PhonePortfolioWorkspace", () => {
   });
 
   it("abre la ficha relacionada y vuelve al mismo contenido del proyecto", async () => {
-    const catalogService = {
-      listPortfolio: vi.fn(async () => ({ records: [], hasMore: false })),
+    const catalogService = portfolioService(PORTFOLIO_FIXTURES, {
       getLocation: vi.fn(async () => ({
         id: "location-loft-urdesa", name: "Loft Centro Histórico", cityName: "Cuenca", provinceName: "Azuay",
         summary: "Loft con luz natural.", address: "Francisco Cueto y De las Luces",
@@ -133,10 +155,10 @@ describe("PhonePortfolioWorkspace", () => {
       getCasting: vi.fn(async () => ({
         id: "casting-ana-torres", name: "Ana T.", fullName: "Ana Torres", artisticProfiles: [{ name: "Actor / actriz" }], rates: {}, images: [],
       })),
-    };
+    });
     render(<PhonePortfolioWorkspace catalogService={catalogService} onBack={vi.fn()} />);
 
-    fireEvent.click(screen.getByRole("button", { name: "Ver proyecto" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Ver proyecto" }));
     let dialog = screen.getByRole("dialog");
     fireEvent.click(within(dialog).getByRole("button", { name: "Ver imagen 2" }));
     fireEvent.click(within(dialog).getByRole("button", { name: /Loft Centro Histórico/ }));
@@ -158,7 +180,7 @@ describe("PhonePortfolioWorkspace", () => {
     expect(catalogService.getCasting).toHaveBeenCalledWith("casting-ana-torres", expect.any(AbortSignal));
   });
 
-  it("muestra primero el contenido dinámico y conserva los ejemplos fijos", async () => {
+  it("muestra exclusivamente el contenido recibido desde el backend", async () => {
     const catalogService = {
       listPortfolio: vi.fn(async () => ({
         records: [
@@ -319,7 +341,7 @@ describe("PhonePortfolioWorkspace", () => {
 
     render(<PhonePortfolioWorkspace catalogService={catalogService} onBack={vi.fn()} />);
 
-    fireEvent.click(screen.getByRole("combobox", { name: "Categoría del portafolio" }));
+    fireEvent.click(await screen.findByRole("combobox", { name: "Categoría del portafolio" }));
     fireEvent.click(screen.getByRole("option", { name: "Comercial" }));
     const dynamicSlide = await screen.findByLabelText("Video observado, Comercial");
     await waitFor(() => {

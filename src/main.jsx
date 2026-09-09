@@ -9,7 +9,6 @@ import { ModelViewerUseCase } from "./application/ModelViewerUseCase.js";
 import { AuthSessionService } from "./application/auth/AuthSessionService.js";
 import { consumeAuthRoute } from "./application/auth/verificationRoute.js";
 import { CatalogService } from "./application/catalog/CatalogService.js";
-import { DemoGateway } from "./infrastructure/demo/DemoGateway.js";
 import { ExportProductionQuoteUseCase } from "./application/production/ExportProductionQuoteUseCase.js";
 import { ModelAsset } from "./domain/ModelAsset.js";
 import { BrowserSessionStore } from "./infrastructure/browser/BrowserSessionStore.js";
@@ -45,7 +44,7 @@ const apiClient = new ApiClient({
   tokenProvider: () => sessionStore.getToken(),
   onUnauthorized: () => sessionStore.clear(),
 });
-const apiGateway = apiBaseUrl ? new ChrisApiGateway({ apiClient }) : new DemoGateway();
+const apiGateway = new ChrisApiGateway({ apiClient });
 const authSessionService = new AuthSessionService({
   authGateway: apiGateway,
   sessionStore,

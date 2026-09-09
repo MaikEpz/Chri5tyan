@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { QuoteStudioPreview } from "../../src/presentation/features/quotes/QuoteStudioPreview.jsx";
 import { createProductionQuote, changeQuoteQuantity, changeQuoteOption, calculateProductionQuote, toggleQuoteExtra, QUOTE_EXTRA } from "../../src/domain/production/productionQuote.js";
 import { configureProductionCatalog, PRODUCTION_TYPE, getProductionType } from "../../src/domain/production/productionTypes.js";
-import { DEMO_QUOTE_CONFIGURATION } from "../../src/infrastructure/demo/DemoGateway.js";
+import { DEMO_QUOTE_CONFIGURATION } from "../fixtures/quoteConfiguration.js";
 import { PHOTO_PACKAGES, QUOTE_RATE_UNIT, setQuoteLocationSelection, setQuoteCastingSelections } from "../../src/domain/production/productionQuote.js";
 
 configureProductionCatalog(DEMO_QUOTE_CONFIGURATION);

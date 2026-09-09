@@ -37,12 +37,10 @@ test("mantiene tres estados en servicios y asume permitidas las restricciones no
 test("preserva datos públicos y vincula errores anidados con su campo", () => {
   const record = { id: "location", name: "Casa", productionFeatures: { maxPeople: 20 }, restrictions: { videoAllowed: false }, images: [] };
   const gateway = { resolveMediaUrl: (url) => url };
-  for (const sampleKey of [undefined, "location-loft-urdesa"]) {
-    const mapped = mapLocation({ ...record, sampleKey }, gateway);
-    assert.equal(mapped.kind, "location");
-    assert.deepEqual(mapped.productionFeatures, record.productionFeatures);
-    assert.deepEqual(mapped.restrictions, record.restrictions);
-  }
+  const mapped = mapLocation(record, gateway);
+  assert.equal(mapped.kind, "location");
+  assert.deepEqual(mapped.productionFeatures, record.productionFeatures);
+  assert.deepEqual(mapped.restrictions, record.restrictions);
   assert.deepEqual(locationRequestErrors({ details: { "data.productionFeatures.maxPeople": "Fuera de rango", "restrictions.petsAllowed": "No válido" } }),
     { "productionFeatures.maxPeople": "Fuera de rango", "restrictions.petsAllowed": "No válido" });
 });

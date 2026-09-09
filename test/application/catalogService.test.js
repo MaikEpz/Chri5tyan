@@ -2,15 +2,17 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { CatalogService } from "../../src/application/catalog/CatalogService.js";
 
-test("adapta un seed de API al ejemplo visual sin duplicarlo", async () => {
+test("adapta registros completos del API sin sustituirlos por datos locales", async () => {
   const service = new CatalogService({
     catalogGateway: {
       listCasting: async () => ({
         content: [
           {
             id: "api-id",
-            sampleKey: "casting-ana-torres",
             fullName: "Ana Torres",
+            age: 27,
+            heightCm: 168,
+            rates: { daily: { value: 120, negotiable: false } },
             images: [],
           },
         ],
@@ -22,13 +24,12 @@ test("adapta un seed de API al ejemplo visual sin duplicarlo", async () => {
   const result = await service.listCasting({ page: 0 });
   assert.equal(result.records.length, 1);
   assert.equal(result.records[0].id, "api-id");
-  assert.equal(result.records[0].imageId, "casting-ana-torres");
   assert.equal(result.records[0].rates.daily.value, 120);
-  assert.equal(result.records[0].isSample, true);
-  assert.equal(result.fallback, false);
+  assert.equal("isSample" in result.records[0], false);
+  assert.equal("fallback" in result, false);
 });
 
-test("usa los ejemplos locales cuando el catálogo no está disponible", async () => {
+test("propaga el error cuando el catálogo remoto no está disponible", async () => {
   const service = new CatalogService({
     catalogGateway: {
       listEquipment: async () => {
@@ -37,14 +38,10 @@ test("usa los ejemplos locales cuando el catálogo no está disponible", async (
     },
   });
 
-  const result = await service.listEquipment({
-    page: 0,
-    q: "Sony",
-    category: "Cámara",
-  });
-  assert.deepEqual(result.records.map((record) => record.name), ["Sony FX3"]);
-  assert.equal(result.hasMore, false);
-  assert.equal(result.fallback, true);
+  await assert.rejects(
+    service.listEquipment({ page: 0, q: "Sony", category: "Cámara" }),
+    /offline/,
+  );
 });
 
 test("expone el código interno del equipo en el catálogo público", async () => {
@@ -73,26 +70,6 @@ test("expone el código interno del equipo en el catálogo público", async () =
   assert.equal(equipment.code, "CAM-001");
   assert.deepEqual(equipment.cardDetails, ["Código CAM-001"]);
   assert.deepEqual(equipment.fulfillment, { studioPickupAvailable: true, deliveryAvailable: true, deliveryFee: 12.5 });
-});
-
-test("conserva el código remoto en equipos visuales precargados", async () => {
-  const service = new CatalogService({
-    catalogGateway: {
-      listEquipment: async () => ({
-        content: [{
-          id: "seeded-equipment",
-          sampleKey: "equipment-sony-fx3",
-          code: "CAM-SEED-01",
-        }],
-        last: true,
-      }),
-    },
-  });
-
-  const [equipment] = (await service.listEquipment({ page: 0 })).records;
-
-  assert.equal(equipment.code, "CAM-SEED-01");
-  assert.ok(equipment.cardDetails.includes("Código CAM-SEED-01"));
 });
 
 test("no oculta errores de validación del servidor con datos locales", async () => {
@@ -342,23 +319,4 @@ test("carga todas las páginas administrativas de locaciones y castings para el 
   assert.deepEqual(castings.map((item) => item.id), ["casting-0", "casting-1"]);
   assert.deepEqual(locationCalls.map(({ status, page }) => ({ status, page })), [{ status: undefined, page: 0 }, { status: undefined, page: 1 }]);
   assert.deepEqual(castingCalls.map(({ status, page }) => ({ status, page })), [{ status: undefined, page: 0 }, { status: undefined, page: 1 }]);
-});
-
-test("abre fichas de relaciones demo sin enviar identificadores no UUID al backend", async () => {
-  let remoteRequests = 0;
-  const service = new CatalogService({
-    catalogGateway: {
-      getCasting: async () => { remoteRequests += 1; throw new Error("No debería consultar el backend"); },
-      getLocation: async () => { remoteRequests += 1; throw new Error("No debería consultar el backend"); },
-    },
-  });
-
-  const casting = await service.getCasting("casting-ana-torres");
-  const location = await service.getLocation("location-loft-urdesa");
-
-  assert.equal(casting.name, "Ana T.");
-  assert.equal(casting.isSample, true);
-  assert.equal(location.name, "Loft Centro Histórico");
-  assert.equal(location.productionFeatures.wifiAvailable, true);
-  assert.equal(remoteRequests, 0);
 });

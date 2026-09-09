@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProductionWorkspace } from "../../src/presentation/features/workspace/ProductionWorkspace.jsx";
 import { configureProductionCatalog } from "../../src/domain/production/productionTypes.js";
-import { DEMO_QUOTE_CONFIGURATION } from "../../src/infrastructure/demo/DemoGateway.js";
+import { DEMO_QUOTE_CONFIGURATION } from "../fixtures/quoteConfiguration.js";
 
 configureProductionCatalog(DEMO_QUOTE_CONFIGURATION);
 

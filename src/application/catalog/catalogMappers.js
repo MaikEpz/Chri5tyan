@@ -1,9 +1,6 @@
 import { locationRatesSummary, numericLocationRates } from "../../domain/catalog/locationRates.js";
 import { getCityById, getProvinceById } from "../../domain/catalog/locationCatalogs.js";
-import { SAMPLE_CASTING, SAMPLE_EQUIPMENT, SAMPLE_LOCATIONS } from "./sampleRecords.js";
 import { formatLocationAvailability, normalizeLocationAvailability } from "../../domain/catalog/locationAvailability.js";
-
-const SAMPLE_BY_KEY = new Map([...SAMPLE_CASTING, ...SAMPLE_LOCATIONS, ...SAMPLE_EQUIPMENT].map((record) => [record.id, record]));
 
 function initials(name) {
   return String(name || "").split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0]).join("").toUpperCase();
@@ -42,23 +39,7 @@ function mapMediaItem(item, gateway) {
   return item ? { ...item, url: gateway.resolveMediaUrl(item.url) } : null;
 }
 
-function sampleRecord(record) {
-  const sample = SAMPLE_BY_KEY.get(record.sampleKey);
-  if (!sample) return null;
-  const images = sample.imageUrl ? Array(5).fill(null).map((_, index) => ({ id: `${sample.id}-${index}`, url: sample.imageUrl })) : [];
-  return { ...sample, id: record.id, sampleKey: record.sampleKey, images, isSample: true };
-}
-
 export function mapCasting(record, gateway) {
-  const sample = sampleRecord(record);
-  if (sample) {
-    return {
-      ...sample,
-      kind: "casting",
-      avatarImageUrl: sample.imageUrl,
-      coverImageUrl: sample.imageUrl,
-    };
-  }
   const headshot = mapMediaItem(record.headshot, gateway);
   const fullBodyPhoto = mapMediaItem(record.fullBodyPhoto, gateway);
   const profilePhoto = mapMediaItem(record.profilePhoto, gateway);
@@ -124,16 +105,13 @@ export function mapCasting(record, gateway) {
     profilePhoto,
     additionalPhotos,
     reel: mapMediaItem(record.reel, gateway),
-    isSample: false,
   };
 }
 
 export function mapLocation(record, gateway) {
   const category = record.category ?? record.categories?.[0] ?? null;
-  const sample = sampleRecord(record);
-  const weeklyAvailability = normalizeLocationAvailability(record.availability ?? sample?.weeklyAvailability);
+  const weeklyAvailability = normalizeLocationAvailability(record.availability);
   const availability = formatLocationAvailability(weeklyAvailability);
-  if (sample) return { ...sample, kind: "location", availability, weeklyAvailability, productionFeatures: record.productionFeatures, restrictions: record.restrictions, ...(record.rates ? { rates: numericLocationRates(record.rates), budget: locationRatesSummary(record) } : {}), category, cardDetails: [...(sample.cardDetails || []), ...(category ? [category.name] : [])] };
   const provinceName = record.provinceName || getProvinceById(record.provinceId)?.name || record.province;
   const cityName = record.cityName || getCityById(record.cityId)?.name || record.city;
   return {
@@ -162,23 +140,11 @@ export function mapLocation(record, gateway) {
     rates: numericLocationRates(record.rates),
     hourlyBudget: record.hourlyBudget == null ? null : Number(record.hourlyBudget),
     hourlyBudgetNegotiable: Boolean(record.hourlyBudgetNegotiable),
-    isSample: false,
   };
 }
 
 export function mapEquipment(record, gateway) {
   const availabilityLabels = { AVAILABLE: "Disponible", LIMITED: "Disponibilidad limitada", UNAVAILABLE: "No disponible" };
-  const sample = sampleRecord(record);
-  if (sample) {
-    return {
-      ...sample,
-      code: record.code || null,
-      fulfillment: equipmentFulfillment(record),
-      cardDetails: record.code
-        ? [`Código ${record.code}`, ...(sample.cardDetails || [])]
-        : sample.cardDetails || [],
-    };
-  }
   return {
     id: record.id,
     kind: "equipment",
@@ -199,7 +165,6 @@ export function mapEquipment(record, gateway) {
     dailyRate: Number(record.dailyRate),
     fulfillment: equipmentFulfillment(record),
     budget: money(record.dailyRate, "día"),
-    isSample: false,
   };
 }
 

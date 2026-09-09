@@ -1,19 +1,14 @@
 import verticalStudioUrl from "../../../assets/quotes/studio/studio-vertical-base.webp";
 import cinemaCameraUrl from "../../../assets/quotes/studio/cinema-camera-monitor.webp";
 import softboxLightUrl from "../../../assets/quotes/studio/softbox-light.webp";
-import movimientoPosterUrl from "../../../assets/examples/portfolio/movimiento.jpg";
-import movimientoVideoUrl from "../../../assets/examples/portfolio/videos/movimiento.mp4";
 
 const IMAGE_URLS = Object.freeze([
   verticalStudioUrl,
   cinemaCameraUrl,
   softboxLightUrl,
-  movimientoPosterUrl,
 ]);
 
-const VIDEO_URLS = Object.freeze([
-  movimientoVideoUrl,
-]);
+const VIDEO_URLS = Object.freeze([]);
 
 let productionWorkspacePromise;
 let phonePortfolioWorkspacePromise;

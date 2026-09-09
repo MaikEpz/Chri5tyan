@@ -114,7 +114,7 @@ export function CastingDetailDialog({ record, onClose, preview = false, catalogS
 
       <div className="grid content-start gap-7">
         <section className="grid gap-4">
-          <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-white/7 px-3 py-1.5 text-xs text-white/55">{record.specialty || "Talento audiovisual"}</span>{record.isSample && <span className="rounded-full bg-white/7 px-3 py-1.5 text-xs text-white/45">Ejemplo</span>}</div>
+          <div className="flex flex-wrap items-center gap-2"><span className="rounded-full bg-white/7 px-3 py-1.5 text-xs text-white/55">{record.specialty || "Talento audiovisual"}</span></div>
           <div><h2 id={titleId} className="m-0 text-3xl leading-tight font-semibold sm:text-4xl">{displayName}</h2>{record.artisticName && record.fullName && record.artisticName !== record.fullName && <p className="mt-1 mb-0 text-sm text-white/40">{record.fullName}</p>}</div>
           <TagList items={names(record.artisticProfiles)} />
         </section>

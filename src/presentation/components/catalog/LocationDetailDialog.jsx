@@ -3,7 +3,6 @@ import { Dialog } from "../ui/Dialog.jsx";
 import { Button } from "../ui/Button.jsx";
 import { ImageCarousel } from "./ImageCarousel.jsx";
 import { LocationProductionSummary } from "./LocationProductionSummary.jsx";
-import { getCatalogImage } from "./catalogImages.js";
 import { googleMapsUrl } from "../../../domain/catalog/locationMap.js";
 import { PortfolioProjectsSection } from "./PortfolioProjectsSection.jsx";
 
@@ -18,7 +17,7 @@ function Detail({ label, value }) {
 export function LocationDetailDialog({ record, onClose, catalogService, backLabel = "" }) {
   const dialog = useRef(null);
   const titleId = `location-detail-${record.id || "space"}`;
-  const images = useMemo(() => record.images?.length ? record.images : [record.imageUrl || getCatalogImage(record.imageId)].filter(Boolean), [record]);
+  const images = useMemo(() => record.images?.length ? record.images : [record.imageUrl].filter(Boolean), [record]);
   const rates = Object.entries(record.rates || {}).filter(([, rate]) => rate?.value != null);
   const legacyHourlyRate = !rates.length && record.hourlyBudget != null
     ? { value: record.hourlyBudget, negotiable: record.hourlyBudgetNegotiable }
@@ -63,7 +62,7 @@ export function LocationDetailDialog({ record, onClose, catalogService, backLabe
       </div>
       <div className="grid content-start gap-6">
         <section className="grid gap-3">
-          <div className="flex flex-wrap gap-2">{category && <span className="rounded-full bg-white/7 px-3 py-1.5 text-xs text-white/60">{category}</span>}{record.isSample && <span className="rounded-full bg-white/7 px-3 py-1.5 text-xs text-white/45">Ejemplo</span>}</div>
+          <div className="flex flex-wrap gap-2">{category && <span className="rounded-full bg-white/7 px-3 py-1.5 text-xs text-white/60">{category}</span>}</div>
           <div><h2 id={titleId} className="m-0 text-3xl leading-tight font-semibold sm:text-4xl">{record.name}</h2>{place && <p className="mt-1 mb-0 text-sm text-white/45">{place}</p>}</div>
           {record.summary && <p className="m-0 whitespace-pre-line text-sm leading-7 text-white/58">{record.summary}</p>}
         </section>

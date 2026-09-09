@@ -1,6 +1,6 @@
 export const PRODUCTION_TYPE = Object.freeze({ REEL: "reel", SPOT: "spot", CINEMA: "cinema" });
 
-// Runtime catalog. Commercial data is injected from the public API (or DemoGateway offline).
+// Runtime catalog. Commercial data is injected from the public API.
 export const PRODUCTION_CATALOG = {};
 let catalogVersion = null;
 
