@@ -4,6 +4,7 @@ import {
   calculateProductionQuote,
   createProductionQuote,
   getMinimumProductionHours,
+  getProductionHoursBreakdown,
   hasProductionAssistant,
 } from "../../../domain/production/productionQuote.js";
 import { getProductionType } from "../../../domain/production/productionTypes.js";
@@ -22,6 +23,7 @@ export function useProductionQuote(type) {
     production,
     pricing,
     minimumHours: getMinimumProductionHours(quote),
+    hoursBreakdown: getProductionHoursBreakdown(quote),
     hasAssistant: hasProductionAssistant(quote),
     setQuantity: (field, value) => dispatch(quoteAction.setQuantity(field, value)),
     setOption: (field, value) => dispatch(quoteAction.setOption(field, value)),

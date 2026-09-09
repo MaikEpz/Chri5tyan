@@ -24,3 +24,33 @@ test("requiere un exportador PDF válido", () => {
     /quote PDF exporter/i,
   );
 });
+
+test("prepara y descarga por separado sin volver a generar el PDF", async () => {
+  const data = { pricing: { total: 80 } };
+  const artifact = { bytes: new Uint8Array([37, 80, 68, 70]), filename: "quote.pdf", mimeType: "application/pdf" };
+  const downloads = [];
+  let preparations = 0;
+  const useCase = new ExportProductionQuoteUseCase({ quotePdfExporter: {
+    export() {},
+    async prepare(received) { assert.equal(received, data); preparations += 1; return artifact; },
+    download(received) { downloads.push(received); },
+  } });
+  const prepared = await useCase.prepare(data);
+  assert.equal(downloads.length, 0);
+  useCase.download(prepared);
+  useCase.download(prepared);
+  assert.equal(preparations, 1);
+  assert.equal(downloads[0], artifact);
+  assert.equal(downloads[1], artifact);
+});
+
+test("propaga los errores de preparación y descarga", async () => {
+  const failure = new Error("PDF unavailable");
+  const useCase = new ExportProductionQuoteUseCase({ quotePdfExporter: {
+    export() {},
+    async prepare() { throw failure; },
+    download() { throw failure; },
+  } });
+  await assert.rejects(useCase.prepare({}), failure);
+  assert.throws(() => useCase.download({}), failure);
+});

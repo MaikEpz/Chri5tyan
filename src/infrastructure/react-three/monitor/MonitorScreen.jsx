@@ -15,13 +15,14 @@ export function MonitorScreen({
   contentScaleY = 1,
   glowColor = "#d7f7ff",
   guideLabel = "",
+  guideMounted = false,
   guideOffsetXScale = 0,
   guidePrimary = false,
   guideVisible = false,
   idleBackground = "#000000",
   idleCta = "Haz clic para explorar",
-  idleHitAreaHeightScale = 1,
-  idleHitAreaWidthScale = 1,
+  idleHitAreaEnabled = true,
+  idleVisualsVisible = true,
   idleTextColor = "#ffffff",
   isOpen = false,
   isFocused = false,
@@ -68,10 +69,10 @@ export function MonitorScreen({
           <meshBasicMaterial ref={screenMaterialRef} depthTest={screenDepthTest} depthWrite={false} map={texture} side={DoubleSide} toneMapped={false} />
         </mesh>
 
-        {!isOpen && (
+        {!isOpen && idleVisualsVisible && (
           <>
             <ScreenGlow color={glowColor} cornerRadius={cornerRadius} height={pageHeight} hovered={hoveredButton !== null} normalDirection={anchor.normalDirection ?? 1} width={pageWidth} />
-            {guideVisible && <ScreenGuide label={guideLabel} normalDirection={anchor.normalDirection ?? 1} offsetX={pageWidth * guideOffsetXScale} primary={guidePrimary} screenHeight={pageHeight} onActivate={onLogoOpen} />}
+            {guideMounted && <ScreenGuide label={guideLabel} normalDirection={anchor.normalDirection ?? 1} offsetX={pageWidth * guideOffsetXScale} primary={guidePrimary} screenHeight={pageHeight} visible={guideVisible} onActivate={onLogoOpen} />}
             <MonitorVectorLogo color={logoColor} normalDirection={anchor.normalDirection ?? 1} screenWidth={pageWidth} />
             {!unlocking && idleCta && <ScreenCta animateDots={animateCtaDots} color={idleTextColor} disappearing={isFocused} label={idleCta} normalDirection={anchor.normalDirection ?? 1} screenHeight={pageHeight} screenWidth={pageWidth} />}
             {showNotification && !unlocking && <ScreenNotification normalDirection={anchor.normalDirection ?? 1} screenHeight={pageHeight} screenWidth={pageWidth} />}
@@ -85,9 +86,9 @@ export function MonitorScreen({
             <ScreenHitButton position={backButtonPosition} size={[(126 / 1024) * pageWidth, (48 / 390) * pageHeight]} onClick={() => { if (!isFocused) onFocusMonitor(); else onClose(); }} onPointerOut={() => setHoveredButton(null)} onPointerOver={() => setHoveredButton("view-toggle")} />
             {SCREEN_VIEWS.map((screenView, index) => <ScreenHitButton key={screenView.id} position={[0.34 + index * 0.72, buttonY, hitDepth]} size={[0.62, 0.2]} onClick={() => { onActiveViewChange(index); if (!isFocused) onFocusMonitor(); }} onPointerOut={() => setHoveredButton(null)} onPointerOver={() => setHoveredButton(screenView.id)} />)}
           </>
-        ) : (
-          <ScreenHitButton position={[0, 0, hitDepth]} size={[pageWidth * idleHitAreaWidthScale, pageHeight * idleHitAreaHeightScale]} onClick={onLogoOpen} onPointerOut={() => setHoveredButton(null)} onPointerOver={() => setHoveredButton("logo")} />
-        )}
+        ) : idleHitAreaEnabled ? (
+          <ScreenHitButton position={[0, 0, hitDepth]} size={[pageWidth, pageHeight]} onClick={onLogoOpen} onPointerOut={() => setHoveredButton(null)} onPointerOver={() => setHoveredButton("logo")} />
+        ) : null}
       </group>
     </group>
   );

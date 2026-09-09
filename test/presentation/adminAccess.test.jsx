@@ -1,6 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ProductionWorkspace } from "../../src/presentation/features/workspace/ProductionWorkspace.jsx";
+import { configureProductionCatalog } from "../../src/domain/production/productionTypes.js";
+import { DEMO_QUOTE_CONFIGURATION } from "../../src/infrastructure/demo/DemoGateway.js";
+
+configureProductionCatalog(DEMO_QUOTE_CONFIGURATION);
 
 function moderationPage() {
   return {
@@ -77,9 +81,9 @@ describe("acceso administrativo", () => {
 
     renderWorkspace(service);
 
-    expect(await screen.findByRole("heading", { name: "Moderación de registros" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Centro de control" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Administrar" }).getAttribute("data-active")).toBe("true");
-    expect(screen.getByRole("tablist", { name: "Área administrativa" }).parentElement.classList.contains("admin-section-navigation")).toBe(true);
+    expect(screen.getByRole("complementary", { name: "Navegación administrativa" })).toBeTruthy();
   });
 
   it("no muestra la sección administrativa a cuentas CLIENT", () => {
@@ -114,7 +118,7 @@ describe("acceso administrativo", () => {
       },
     });
     renderWorkspace(service);
-    await screen.findByRole("heading", { name: "Moderación de registros" });
+    await screen.findByRole("heading", { name: "Centro de control" });
 
     fireEvent.click(screen.getByRole("button", { name: "Abrir cuenta de Administradora" }));
     fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));

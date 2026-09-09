@@ -10,12 +10,16 @@ import {
 } from "../../src/domain/production/productionQuote.js";
 import {
   PRODUCTION_TYPE,
+  configureProductionCatalog,
   getProductionType,
 } from "../../src/domain/production/productionTypes.js";
+import { DEMO_QUOTE_CONFIGURATION } from "../../src/infrastructure/demo/DemoGateway.js";
 import {
   describeQuoteScene,
   getQuoteSceneLayers,
 } from "../../src/presentation/features/quotes/quoteScene.js";
+
+configureProductionCatalog(DEMO_QUOTE_CONFIGURATION);
 
 function sceneFor(quote) {
   return getQuoteSceneLayers(quote, getProductionType(quote.type));
@@ -34,7 +38,7 @@ test("el set vertical base de $80 tiene una cámara y dos luces", () => {
   assert.deepEqual(layerIds(quote), ["camera-1", "light-1", "light-2"]);
 });
 
-test("el set horizontal base de $250 muestra todo el equipo incluido", () => {
+test("el set horizontal muestra el gaffer desde sus tres luces iniciales", () => {
   const quote = createProductionQuote(PRODUCTION_TYPE.SPOT);
   assert.deepEqual(layerIds(quote), [
     "camera-1",
@@ -86,7 +90,7 @@ test("cada paquete fotográfico agrega más equipo físico", () => {
   const quote = createProductionQuote(PRODUCTION_TYPE.REEL);
   const packageCounts = [
     ["Sin fotografías", 0],
-    ["0 a 5", 1],
+    ["Hasta 5", 1],
     ["5 a 10", 2],
     ["Más de 10", 3],
   ];

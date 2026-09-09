@@ -8,14 +8,22 @@ export function CollapsibleFilters({
   contentClassName = "",
   defaultOpen = false,
   label = "Filtros",
+  leadingControl = null,
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const contentId = useId();
 
   return (
-    <section className={classNames("overflow-hidden rounded-xl border border-white/10 bg-white/3", className)}>
+    <section className={classNames(
+      leadingControl ? "grid gap-x-3 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-start" : "overflow-hidden rounded-xl border border-white/10 bg-white/3",
+      className,
+    )}>
+      {leadingControl}
       <button
-        className="flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 text-left text-sm font-semibold text-white transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white"
+        className={classNames(
+          "flex min-h-12 w-full cursor-pointer items-center gap-3 px-4 text-left text-sm font-semibold text-white transition-colors hover:bg-white/5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-white",
+          leadingControl && "mt-3 rounded-xl border border-white/15 bg-white/3 lg:mt-0 lg:min-h-14 lg:self-stretch",
+        )}
         type="button"
         aria-controls={contentId}
         aria-expanded={open}
@@ -41,13 +49,14 @@ export function CollapsibleFilters({
         id={contentId}
         className={classNames(
           "grid transition-[grid-template-rows,opacity] duration-300 ease-out",
+          leadingControl && "col-span-full",
           open ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0",
         )}
         aria-hidden={!open}
         inert={open ? undefined : true}
       >
         <div className="overflow-hidden">
-          <div className={classNames("border-t border-white/10", contentClassName)}>
+          <div className={classNames(leadingControl ? "mt-3 rounded-xl border border-white/10 bg-white/3" : "border-t border-white/10", contentClassName)}>
             {children}
           </div>
         </div>

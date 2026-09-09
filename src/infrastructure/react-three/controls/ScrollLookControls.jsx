@@ -8,11 +8,13 @@ const MONITOR_FOCUS_DURATION = 1.5;
 const MONITOR_FOCUS_ARC_HEIGHT = 0.22;
 const MONITOR_OVERLAY_INSET = 0.017425;
 const MONITOR_OVERLAY_OFFSET_X = 0;
-const AMBIENT_YAW = THREE.MathUtils.degToRad(1.35);
-const AMBIENT_PITCH = THREE.MathUtils.degToRad(0.55);
-const AMBIENT_POSITION_X = 0.11;
-const AMBIENT_POSITION_Y = 0.075;
-const AMBIENT_POSITION_Z = 0.065;
+const AMBIENT_MOTION_SCALE = 1.05;
+const AMBIENT_SPEED_SCALE = 2;
+const AMBIENT_YAW = THREE.MathUtils.degToRad(1.35 * AMBIENT_MOTION_SCALE);
+const AMBIENT_PITCH = THREE.MathUtils.degToRad(0.55 * AMBIENT_MOTION_SCALE);
+const AMBIENT_POSITION_X = 0.11 * AMBIENT_MOTION_SCALE;
+const AMBIENT_POSITION_Y = 0.075 * AMBIENT_MOTION_SCALE;
+const AMBIENT_POSITION_Z = 0.065 * AMBIENT_MOTION_SCALE;
 
 export function ScrollLookControls({
   cameraPosition,
@@ -20,6 +22,7 @@ export function ScrollLookControls({
   enabled,
   focusAnchor = null,
   onFocusComplete = () => {},
+  onReturnComplete = () => {},
   resetKey = 0,
 }) {
   const { camera, gl } = useThree();
@@ -240,6 +243,7 @@ export function ScrollLookControls({
           returnTargetQuaternion.current,
           "YXZ",
         ).x;
+        onReturnComplete();
       }
       return;
     }
@@ -263,10 +267,10 @@ export function ScrollLookControls({
     );
     const time = clock.getElapsedTime();
     const ambientYaw = (
-      Math.sin(time * 0.32)
-      + Math.sin(time * 0.14 + 1.4) * 0.28
+      Math.sin(time * 0.32 * AMBIENT_SPEED_SCALE)
+      + Math.sin(time * 0.14 * AMBIENT_SPEED_SCALE + 1.4) * 0.28
     ) * AMBIENT_YAW * ambientBlend.current;
-    const ambientPitch = Math.sin(time * 0.23 + 0.8)
+    const ambientPitch = Math.sin(time * 0.23 * AMBIENT_SPEED_SCALE + 0.8)
       * AMBIENT_PITCH
       * ambientBlend.current;
 
@@ -277,13 +281,13 @@ export function ScrollLookControls({
       "YXZ",
     );
     camera.position.fromArray(cameraPosition);
-    camera.position.x += Math.sin(time * 0.2 + 0.5)
+    camera.position.x += Math.sin(time * 0.2 * AMBIENT_SPEED_SCALE + 0.5)
       * AMBIENT_POSITION_X
       * ambientBlend.current;
-    camera.position.y += Math.sin(time * 0.25 + 1.8)
+    camera.position.y += Math.sin(time * 0.25 * AMBIENT_SPEED_SCALE + 1.8)
       * AMBIENT_POSITION_Y
       * ambientBlend.current;
-    camera.position.z += Math.sin(time * 0.16 + 2.6)
+    camera.position.z += Math.sin(time * 0.16 * AMBIENT_SPEED_SCALE + 2.6)
       * AMBIENT_POSITION_Z
       * ambientBlend.current;
   });

@@ -1,4 +1,10 @@
-# Chris Three.js Viewer
+# Chri5tyan
+
+El nombre comercial de la empresa y de la página web es **Chri5tyan**, con el
+número **5** y esta capitalización. Usa este nombre en textos públicos,
+documentación y comunicaciones; no «Proyecto Cris», «Proyecto Cristian» ni «Chris».
+Los nombres históricos de carpetas, archivos y claves internas se conservan por
+compatibilidad y no representan el nombre comercial.
 
 Visor web para cargar `Chris.glb` con React, Three.js, React Three Fiber y drei usando una estructura inspirada en Clean Architecture.
 
@@ -29,9 +35,17 @@ aplicación activa automáticamente el modo de demostración sin solicitudes de
 red. Para conectar el backend local usa `VITE_API_BASE_URL=http://localhost:8080`;
 el backend debe permitir el origen exacto de Vite mediante `CORS_ALLOWED_ORIGINS`.
 
-En el modo de demostración el administrador puede iniciar sesión con el usuario
-`admin` y la contraseña `admin`. Los catálogos, la moderación y las operaciones
-administrativas usan datos temporales en memoria que se reinician al recargar.
+El selector de ubicación de las locaciones utiliza Leaflet y los mapas de
+OpenStreetMap, sin claves ni variables de entorno. Permite colocar o arrastrar
+un marcador, importar enlaces completos o cortos de Google Maps y usar, con
+permiso explícito, la ubicación actual del navegador. El backend resuelve los
+enlaces cortos siguiendo exclusivamente redirecciones HTTPS de Google. La
+dirección se mantiene como un dato manual y obligatorio. El marcador actual se
+puede abrir en una pestaña independiente de Google Maps sin utilizar una clave.
+
+El modo de demostración conserva los catálogos públicos de ejemplo, pero no
+habilita autenticación ni acceso administrativo. Para iniciar sesión y usar las
+vistas de Administración es necesario conectar el backend.
 
 Casting, locaciones y equipos se consultan desde la API. Si el backend no está
 disponible, la interfaz conserva los registros de ejemplo incluidos en el
@@ -39,19 +53,33 @@ frontend. El registro de usuarios, los formularios con imágenes y las
 solicitudes cinematográficas requieren autenticación. Las cotizaciones y su
 PDF continúan funcionando localmente y no se guardan en el backend.
 
+## Términos y privacidad
+
+El registro y, cuando corresponda, el inicio de sesión solicitan aceptación de
+términos y lectura del aviso de privacidad, con evidencia versionada en el
+backend. **Los textos actuales son borradores pendientes de datos legales y
+revisión antes de publicar.** Consulta [alcance, pendientes y despliegue](docs/legal/README.md).
+La lista de datos faltantes y bloqueantes está en
+[IMPORTANTE: antes de publicar](docs/legal/IMPORTANTE-ANTES-DE-PUBLICAR.md).
+
+Los documentos tienen páginas públicas independientes en `terminos/` y
+`privacidad/`, relativas a la raíz del sitio (también bajo la carpeta del
+repositorio en GitHub Pages). El pie las abre en otra pestaña; durante el
+registro se conserva el lector modal. Todas consultan la misma API pública
+configurada mediante `VITE_API_BASE_URL`, sin exigir sesión ni cargar la escena 3D.
+
 ## Verificación de correo
 
-El registro crea una cuenta pendiente y muestra una vista de espera con
-reenvío limitado a una vez por minuto. El correo abre
-`/#/verify-email?token=...`; la aplicación retira inmediatamente el token del
-historial y muestra una página dedicada con los estados verificado, vencido,
-reemplazado, inválido o error de red. Verificar no inicia sesión: al finalizar,
+El registro crea una cuenta pendiente y muestra una vista para ingresar el código
+numérico de seis dígitos, con reenvío limitado a una vez por minuto. El código
+vence en 15 minutos y se bloquea después de cinco intentos incorrectos. Verificar
+no inicia sesión: al finalizar,
 el usuario vuelve al diálogo de acceso con su correo recordado solamente en
 `sessionStorage`.
 
 El backend conserva los envíos en una cola durable y reintenta Gmail ante
-fallos temporales. Para que los enlaces apunten al frontend correcto,
-`FRONTEND_URL` debe coincidir con la URL pública de esta aplicación.
+fallos temporales. Los enlaces se conservan únicamente para la recuperación de
+contraseña; `FRONTEND_URL` debe coincidir con la URL pública de esta aplicación.
 
 ## Navegacion
 
@@ -83,6 +111,24 @@ Después de subir el repositorio, abre **Settings → Pages** en GitHub y selecc
 **GitHub Actions** como origen de publicación. La primera publicación aparecerá en
 la pestaña **Actions**.
 
+### Enlaces directos y códigos QR
+
+La experiencia admite rutas hash, por lo que una recarga funciona también bajo
+el subdirectorio de GitHub Pages. Después de la carga global se conserva la
+animación del mundo 3D y se abre el dispositivo correspondiente:
+
+- `/#/cotizaciones`
+- `/#/casting`
+- `/#/locaciones`
+- `/#/equipos`
+- `/#/portafolio`
+- `/#/portafolio/{slug-publico}`
+
+Los QR se pueden crear externamente con la URL completa publicada. El slug del
+proyecto se genera al crearlo, es único y no cambia cuando se edita el título.
+El backend expone únicamente proyectos activos mediante
+`GET /api/v1/portfolio/by-slug/{slug}`.
+
 ## Estructura
 
 - `src/domain`: entidades del dominio, como `ModelAsset`.
@@ -92,6 +138,20 @@ la pestaña **Actions**.
 
 Las pruebas de arquitectura validan la dirección de las dependencias y evitan
 imports entre features hermanos, salvo desde el compositor del workspace.
+
+## Finalizar cotizaciones
+
+En Reel y Spot, «Continuar» prepara una copia del PDF localmente y abre un diálogo
+con mensaje editable. Permite descargarlo, descargar y abrir WhatsApp, o abrir
+solo el chat. El usuario debe adjuntar el PDF manualmente; no se suben archivos,
+guardan cotizaciones ni envían mensajes automáticamente.
+
+El destinatario se configura al compilar con `VITE_QUOTE_WHATSAPP_NUMBER` (código
+de país y número, sin `+` ni espacios). Si está vacío, se usa `593967014787`.
+La generación se realiza una vez por apertura y el mismo archivo se reutiliza
+para las descargas. Producción cine ofrece contacto directo por WhatsApp y un
+acceso a referencias: cierra la PC, espera al retorno de la cámara al mundo 3D y
+abre el portafolio del iPhone con su secuencia habitual de acercamiento y desbloqueo.
 
 ## Sistema visual
 

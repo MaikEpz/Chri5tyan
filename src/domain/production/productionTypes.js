@@ -1,84 +1,46 @@
-export const PRODUCTION_TYPE = Object.freeze({
-  REEL: "reel",
-  SPOT: "spot",
-  CINEMA: "cinema",
-});
+export const PRODUCTION_TYPE = Object.freeze({ REEL: "reel", SPOT: "spot", CINEMA: "cinema" });
 
-export const PRODUCTION_CATALOG = Object.freeze({
-  [PRODUCTION_TYPE.REEL]: Object.freeze({
-    id: PRODUCTION_TYPE.REEL,
-    name: "Reel",
-    format: "Vertical",
-    basePrice: 80,
-    minimumCameras: 1,
-    minimumLights: 2,
-    maximumCameras: 4,
-    maximumLights: 6,
-    baseHours: 2,
-    hoursPerExtraVideo: 1,
-    makeupByDefault: false,
-    professionalSoundByDefault: false,
-    prices: Object.freeze({
-      additionalCamera: 35,
-      additionalLight: 15,
-      additionalHour: 25,
-      additionalVideo: 40,
-      makeup: 30,
-      professionalSound: 45,
-      productionAssistant: 35,
-      photos: Object.freeze({
-        "Sin fotografías": 0,
-        "0 a 5": 25,
-        "5 a 10": 45,
-        "Más de 10": 75,
-      }),
-      extras: Object.freeze({
-        "Cámara de humo": 30,
-        Drone: 90,
-        Teleprompter: 40,
-      }),
-    }),
-  }),
-  [PRODUCTION_TYPE.SPOT]: Object.freeze({
-    id: PRODUCTION_TYPE.SPOT,
-    name: "Spot publicitario",
-    format: "Horizontal",
-    basePrice: 250,
-    minimumCameras: 2,
-    minimumLights: 3,
-    maximumCameras: 4,
-    maximumLights: 6,
-    baseHours: 3,
-    hoursPerExtraVideo: 2,
-    makeupByDefault: true,
-    professionalSoundByDefault: true,
-    prices: Object.freeze({
-      additionalCamera: 65,
-      additionalLight: 25,
-      additionalHour: 45,
-      additionalVideo: 80,
-      makeup: 0,
-      professionalSound: 0,
-      productionAssistant: 0,
-      photos: Object.freeze({
-        "Sin fotografías": 0,
-        "0 a 5": 35,
-        "5 a 10": 65,
-        "Más de 10": 110,
-      }),
-      extras: Object.freeze({
-        "Cámara de humo": 45,
-        Drone: 140,
-        Teleprompter: 60,
-      }),
-    }),
-  }),
-});
+// Runtime catalog. Commercial data is injected from the public API (or DemoGateway offline).
+export const PRODUCTION_CATALOG = {};
+let catalogVersion = null;
+
+export function configureProductionCatalog(configuration) {
+  if (!configuration?.productions?.length) throw new TypeError("La configuración de cotizaciones no contiene producciones.");
+  for (const key of Object.keys(PRODUCTION_CATALOG)) delete PRODUCTION_CATALOG[key];
+  for (const item of configuration.productions) {
+    const id = String(item.id).toLowerCase();
+    const photoPackages = (item.photoPackages || []).filter((option) => option.active !== false);
+    const extras = (item.extras || []).filter((option) => option.active !== false);
+    PRODUCTION_CATALOG[id] = {
+      ...item,
+      id,
+      basePrice: Number(item.basePrice),
+      prices: {
+        ...Object.fromEntries(Object.entries(item.prices || {}).map(([key, value]) => [key, Number(value)])),
+        photos: Object.fromEntries(photoPackages.map((option) => [option.name, Number(option.price)])),
+        extras: Object.fromEntries(extras.map((option) => [option.name, Number(option.price)])),
+      },
+      photoPackages,
+      extras,
+    };
+  }
+  catalogVersion = String(configuration.version);
+  return PRODUCTION_CATALOG;
+}
+
+export function getProductionCatalogVersion() { return catalogVersion; }
+
+export function getFallbackQuoteConfiguration() {
+  if (!Object.keys(PRODUCTION_CATALOG).length) throw new Error("No existe una configuración de cotizaciones cargada.");
+  return {
+    version: catalogVersion,
+    cinema: { active: true, title: "Conversemos sobre tu proyecto.", description: "Las producciones cinematográficas requieren una propuesta diseñada a medida.", message: "Hola, quisiera conversar sobre un proyecto de producción cine.", whatsappPhone: "+593967014787" },
+    productions: Object.values(PRODUCTION_CATALOG).map((item) => ({ ...item, id: item.id.toUpperCase() })),
+  };
+}
 
 export function getProductionType(type) {
   const productionType = PRODUCTION_CATALOG[type];
-  if (!productionType) {
-    throw new Error(`Tipo de producción desconocido: ${type}`);
-  }
+  if (!productionType) throw new Error(`Tipo de producción desconocido: ${type}`);
   return productionType;
 }

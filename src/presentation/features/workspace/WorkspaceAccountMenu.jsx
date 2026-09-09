@@ -10,6 +10,8 @@ export function WorkspaceAccountMenu({
 }) {
   const [open, setOpen] = useState(false);
   const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
   const controlRef = useRef(null);
   const avatarRef = useRef(null);
   const menuRef = useRef(null);
@@ -21,6 +23,7 @@ export function WorkspaceAccountMenu({
   const closeMenu = ({ restoreFocus = false } = {}) => {
     setOpen(false);
     setConfirmingLogout(false);
+    setLogoutError("");
     if (restoreFocus) {
       requestAnimationFrame(() => avatarRef.current?.focus());
     }
@@ -29,6 +32,8 @@ export function WorkspaceAccountMenu({
   useEffect(() => {
     setOpen(false);
     setConfirmingLogout(false);
+    setLoggingOut(false);
+    setLogoutError("");
   }, [navigationKey, user]);
 
   useEffect(() => {
@@ -65,9 +70,17 @@ export function WorkspaceAccountMenu({
     else setOpen(true);
   };
 
-  const handleLogout = () => {
-    onLogout();
-    closeMenu();
+  const handleLogout = async () => {
+    setLoggingOut(true);
+    setLogoutError("");
+    try {
+      await onLogout();
+      closeMenu();
+    } catch {
+      setLogoutError("No se pudo confirmar el cierre con el servidor. Inténtalo nuevamente.");
+    } finally {
+      setLoggingOut(false);
+    }
   };
 
   const accountActionLabel = user
@@ -124,16 +137,18 @@ export function WorkspaceAccountMenu({
           {confirmingLogout ? (
             <div className="workspace-logout-confirmation" role="group" aria-label="Confirmar cierre de sesión">
               <p>¿Cerrar sesión?</p>
+              {logoutError && <p className="workspace-logout-error" role="alert">{logoutError}</p>}
               <div>
                 <button
                   ref={cancelRef}
                   type="button"
+                  disabled={loggingOut}
                   onClick={() => setConfirmingLogout(false)}
                 >
                   Cancelar
                 </button>
-                <button className="is-danger" type="button" onClick={handleLogout}>
-                  Sí, salir
+                <button className="is-danger" type="button" disabled={loggingOut} onClick={handleLogout}>
+                  {loggingOut ? "Cerrando…" : "Sí, salir"}
                 </button>
               </div>
             </div>

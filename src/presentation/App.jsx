@@ -1,13 +1,14 @@
 import { useState } from "react";
 import { ViewerPage } from "./components/ViewerPage.jsx";
 import { EmailVerificationPage } from "./features/auth/EmailVerificationPage.jsx";
+import { ResetPasswordPage } from "./features/auth/ResetPasswordPage.jsx";
 
 export function App({
   initialAuthRoute,
   authSessionService,
   catalogService,
-  createCinemaRequestUseCase,
   exportProductionQuoteUseCase,
+  quoteWhatsappNumber,
   modelViewerUseCase,
   ViewportComponent,
 }) {
@@ -24,12 +25,22 @@ export function App({
     );
   }
 
+  if (authRoute?.type === "reset-password") {
+    return (
+      <ResetPasswordPage
+        authSessionService={authSessionService}
+        token={authRoute.token}
+        onContinue={() => setAuthRoute(null)}
+      />
+    );
+  }
+
   return (
     <ViewerPage
       authSessionService={authSessionService}
       catalogService={catalogService}
-      createCinemaRequestUseCase={createCinemaRequestUseCase}
       exportProductionQuoteUseCase={exportProductionQuoteUseCase}
+      quoteWhatsappNumber={quoteWhatsappNumber}
       modelAsset={modelAsset}
       ViewportComponent={ViewportComponent}
     />

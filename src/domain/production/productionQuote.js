@@ -1,25 +1,32 @@
+import { locationQuoteRateLabel } from "../catalog/locationRates.js";
 import { getProductionType } from "./productionTypes.js";
 
-export const QUOTE_EXTRA = Object.freeze({
-  SMOKE_MACHINE: "Cámara de humo",
-  DRONE: "Drone",
-  TELEPROMPTER: "Teleprompter",
-});
+export const QUOTE_EXTRA = {
+  SMOKE_MACHINE: "SMOKE_MACHINE",
+  DRONE: "DRONE",
+  TELEPROMPTER: "TELEPROMPTER",
+};
 
-export const PHOTO_PACKAGES = Object.freeze([
-  "Sin fotografías",
-  "0 a 5",
-  "5 a 10",
-  "Más de 10",
-]);
+export const PHOTO_PACKAGES = [];
+
+export function synchronizeQuoteOptions(production) {
+  const photos = production.photoPackages?.filter((item) => item.active !== false).map((item) => item.name);
+  if (photos?.length) PHOTO_PACKAGES.splice(0, PHOTO_PACKAGES.length, ...photos);
+  for (const option of production.extras || []) {
+    if (option.code in QUOTE_EXTRA) QUOTE_EXTRA[option.code] = option.name;
+  }
+}
 
 export const QUOTE_RATE_UNIT = Object.freeze({
   HOURLY: "HOURLY",
+  HALF_DAY: "HALF_DAY",
   DAILY: "DAILY",
+  WORKDAY: "WORKDAY",
 });
 
 export function createProductionQuote(type) {
   const production = getProductionType(type);
+  synchronizeQuoteOptions(production);
   return {
     type: production.id,
     cameras: production.minimumCameras,
@@ -30,7 +37,7 @@ export function createProductionQuote(type) {
     locationSelection: null,
     makeup: production.makeupByDefault,
     professionalSound: production.professionalSoundByDefault,
-    photos: PHOTO_PACKAGES[0],
+    photos: production.photoPackages?.find((item) => item.defaultOption && item.active !== false)?.name || PHOTO_PACKAGES[0],
     extras: [],
   };
 }
@@ -41,7 +48,18 @@ export function getMinimumProductionHours(quote) {
 }
 
 export function hasProductionAssistant(quote) {
-  return quote.lights > 2;
+  const threshold = getProductionType(quote.type).assistantFromLights ?? 3;
+  return threshold != null && quote.lights >= threshold;
+}
+
+export function getProductionHoursBreakdown(quote) {
+  const production = getProductionType(quote.type);
+  const minimumHours = getMinimumProductionHours(quote);
+  return {
+    baseHours: production.baseHours,
+    videoHours: minimumHours - production.baseHours,
+    manualHours: Math.max(0, quote.hours - minimumHours),
+  };
 }
 
 export function calculateProductionQuote(quote) {
@@ -79,9 +97,10 @@ export function calculateProductionQuote(quote) {
   );
   quote.castingSelections.forEach((selection) => {
     const hourly = selection.rate.unit === QUOTE_RATE_UNIT.HOURLY;
+    const rateLabel = selection.rate.unit === QUOTE_RATE_UNIT.HALF_DAY ? "media jornada" : hourly ? "hora" : "jornada completa";
     const line = addPriceLine(
       additions,
-      `${selection.name} · Casting por ${hourly ? "hora" : "jornada"}`,
+      `${selection.name} · Casting por ${rateLabel}`,
       hourly ? quote.hours : 1,
       selection.rate.value,
     );
@@ -102,8 +121,8 @@ export function calculateProductionQuote(quote) {
   if (quote.locationSelection) {
     const line = addPriceLine(
       additions,
-      `${quote.locationSelection.name} · Locación por hora`,
-      quote.hours,
+      `${quote.locationSelection.name} · Locación por ${quote.locationSelection.rate.unit === QUOTE_RATE_UNIT.HOURLY ? "hora" : locationQuoteRateLabel(quote.locationSelection.rate.unit)}`,
+      quote.locationSelection.rate.unit === QUOTE_RATE_UNIT.HOURLY ? quote.hours : 1,
       quote.locationSelection.rate.value,
     );
     selectedResources.location = {
@@ -128,7 +147,7 @@ export function calculateProductionQuote(quote) {
   if (quote.professionalSound && !production.professionalSoundByDefault) {
     addPriceLine(additions, "Sonido profesional", 1, production.prices.professionalSound);
   }
-  if (hasProductionAssistant(quote) && production.minimumLights <= 2) {
+  if (hasProductionAssistant(quote)) {
     addPriceLine(additions, "Gaffer / Asistente", 1, production.prices.productionAssistant);
   }
 
@@ -181,7 +200,8 @@ export function changeQuoteQuantity(quote, field, requestedValue) {
     : normalizedValue;
   const nextQuote = { ...quote, [field]: value };
   if (field === "videos") {
-    nextQuote.hours = Math.max(quote.hours, getMinimumProductionHours(nextQuote));
+    const { manualHours } = getProductionHoursBreakdown(quote);
+    nextQuote.hours = getMinimumProductionHours(nextQuote) + manualHours;
   }
   return nextQuote;
 }
@@ -221,7 +241,11 @@ export function changeQuoteOption(quote, field, requestedValue) {
     if (typeof requestedValue !== "boolean") {
       throw new TypeError(`La opción ${field} debe ser booleana.`);
     }
-    return { ...quote, [field]: requestedValue };
+    const production = getProductionType(quote.type);
+    const included = field === "makeup"
+      ? production.makeupByDefault
+      : production.professionalSoundByDefault;
+    return { ...quote, [field]: included || requestedValue };
   }
 
   if (field === "photos") {
@@ -254,15 +278,12 @@ function normalizeCastingSelection(selection) {
     name: requiredText(selection?.name, "nombre del perfil"),
     specialty: String(selection?.specialty || ""),
     availability: String(selection?.availability || ""),
-    rate: normalizeRate(selection?.rate, true),
+    rate: normalizeRate(selection?.rate, false),
   };
 }
 
 function normalizeLocationSelection(selection) {
-  const rate = normalizeRate(selection?.rate, false);
-  if (rate.unit !== QUOTE_RATE_UNIT.HOURLY) {
-    throw new RangeError("La tarifa de la locación debe ser por hora.");
-  }
+  const rate = normalizeRate(selection?.rate, true);
   return {
     id: requiredText(selection?.id, "locación"),
     name: requiredText(selection?.name, "nombre de la locación"),
@@ -274,9 +295,10 @@ function normalizeLocationSelection(selection) {
   };
 }
 
-function normalizeRate(rate, allowDaily) {
+function normalizeRate(rate, allowWorkday) {
   const unit = rate?.unit;
-  if (unit !== QUOTE_RATE_UNIT.HOURLY && (!allowDaily || unit !== QUOTE_RATE_UNIT.DAILY)) {
+  const isCastingFixedRate = unit === QUOTE_RATE_UNIT.HALF_DAY || unit === QUOTE_RATE_UNIT.DAILY;
+  if (unit !== QUOTE_RATE_UNIT.HOURLY && (!isCastingFixedRate && !(allowWorkday && unit === QUOTE_RATE_UNIT.WORKDAY))) {
     throw new RangeError("La modalidad de tarifa seleccionada no es válida.");
   }
   const value = Number(rate?.value);

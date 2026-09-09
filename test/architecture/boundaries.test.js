@@ -74,8 +74,20 @@ test("presentación no importa adaptadores de infraestructura", async () => {
   assert.deepEqual(violations, []);
 });
 
+test("la aplicación no contiene implementaciones concretas de gateways", async () => {
+  const files = await javascriptFiles(path.join(sourceRoot, "application"));
+  const violations = [];
+  for (const file of files) {
+    const source = await readFile(file, "utf8");
+    if (/export\s+class\s+\w+Gateway\b/.test(source)) {
+      violations.push(path.relative(sourceRoot, file));
+    }
+  }
+  assert.deepEqual(violations, []);
+});
+
 test("presentación solo usa SDK externos aprobados", async () => {
-  const allowedExternalPackages = ["react", "@fontsource/"];
+  const allowedExternalPackages = ["react", "react-phone-number-input", "country-flag-icons", "libphonenumber-js", "leaflet", "@fontsource/"];
   const violations = await findForbiddenSpecifiers("presentation", (specifier) => {
     if (specifier.startsWith(".") || specifier.startsWith("/")) return false;
     return !allowedExternalPackages.some((allowed) => (

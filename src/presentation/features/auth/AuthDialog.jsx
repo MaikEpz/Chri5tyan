@@ -1,10 +1,30 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Button } from "../../components/ui/Button.jsx";
 import { Dialog } from "../../components/ui/Dialog.jsx";
 import { SegmentedControl } from "../../components/ui/SegmentedControl.jsx";
 import { TextField } from "../../components/ui/TextField.jsx";
+import {
+  normalizeInternationalPhoneNumber,
+} from "../../components/forms/internationalPhone.js";
+import { InternationalPhoneField } from "../../components/forms/InternationalPhoneField.jsx";
+import { LegalAcceptancePanel } from "./LegalAcceptancePanel.jsx";
+import { LegalDocumentDialog } from "./LegalDocumentDialog.jsx";
+import { useLegalDocuments } from "./useLegalDocuments.js";
+import { useLegalAcceptance } from "./useLegalAcceptance.js";
+import { validatePassword, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "../../../domain/auth/passwordPolicy.js";
+import { PasswordRequirements } from "./PasswordRequirements.jsx";
 
 const EMAIL_KEY = "chris.verification.email";
+const GENERIC_RECOVERY_MESSAGE = "Si la cuenta existe y puede recibir el correo, enviaremos las instrucciones.";
+
+function yesterdayIsoDate() {
+  const date = new Date();
+  date.setDate(date.getDate() - 1);
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, "0");
+  const day = String(date.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
 
 function maskEmail(email) {
   const [local = "", domain = ""] = String(email).split("@");
@@ -25,6 +45,23 @@ export function AuthDialog({
   const [pending, setPending] = useState(null);
   const [countdown, setCountdown] = useState(0);
   const [resendMessage, setResendMessage] = useState("");
+  const [verificationCode, setVerificationCode] = useState("");
+  const [verificationError, setVerificationError] = useState("");
+  const [verificationComplete, setVerificationComplete] = useState(false);
+  const [recoverySent, setRecoverySent] = useState(false);
+  const [phoneValue, setPhoneValue] = useState();
+  const [phoneError, setPhoneError] = useState("");
+  const [passwordValue, setPasswordValue] = useState("");
+  const [passwordError, setPasswordError] = useState("");
+  const [passwordConfirmation, setPasswordConfirmation] = useState("");
+  const [passwordConfirmationError, setPasswordConfirmationError] = useState("");
+  const [passwordInfoOpen, setPasswordInfoOpen] = useState(false);
+  const [legalAttempt, setLegalAttempt] = useState(0);
+  const { documents: legalDocuments, error: legalError } = useLegalDocuments(authSessionService, open, legalAttempt);
+  const [legalRequired, setLegalRequired] = useState(false);
+  const { confirmed, setConfirmed, resetAcceptance, acceptance } = useLegalAcceptance(legalDocuments);
+  const [legalView, setLegalView] = useState(null);
+  const termsRef = useRef(null);
   const [rememberedEmail, setRememberedEmail] = useState(
     () => sessionStorage.getItem(EMAIL_KEY) || "",
   );
@@ -35,8 +72,30 @@ export function AuthDialog({
       setError("");
       setPending(null);
       setResendMessage("");
+      setVerificationCode("");
+      setVerificationError("");
+      setVerificationComplete(false);
+      setRecoverySent(false);
+      setPhoneValue(undefined);
+      setPhoneError("");
+      setPasswordValue("");
+      setPasswordError("");
+      setPasswordConfirmation("");
+      setPasswordConfirmationError("");
+      setPasswordInfoOpen(false);
+      setLegalRequired(false);
+      resetAcceptance();
+      setLegalView(null);
     }
-  }, [open, initialMode]);
+  }, [open, initialMode, resetAcceptance]);
+
+  useEffect(() => {
+    resetAcceptance();
+  }, [authSessionService, open, legalAttempt, resetAcceptance]);
+
+  useEffect(() => {
+    if (legalRequired && legalDocuments) termsRef.current?.focus();
+  }, [legalRequired, legalDocuments]);
 
   useEffect(() => {
     if (countdown <= 0) return undefined;
@@ -48,34 +107,101 @@ export function AuthDialog({
 
   if (!open) return null;
 
-  const showPending = (email, retryAfterSeconds = 60) => {
+  const showPending = (email, retryAfterSeconds = 0) => {
     const normalized = String(email).trim();
     sessionStorage.setItem(EMAIL_KEY, normalized);
     setRememberedEmail(normalized);
     setPending({ email: normalized, maskedEmail: maskEmail(normalized) });
     setCountdown(retryAfterSeconds);
     setResendMessage("");
+    setVerificationCode("");
+    setVerificationError("");
+    setVerificationComplete(false);
+  };
+
+  const verifyPendingCode = async (event) => {
+    event.preventDefault();
+    if (!pending || !/^\d{6}$/.test(verificationCode)) {
+      setVerificationError("Ingresa los 6 dígitos del código.");
+      return;
+    }
+    setBusy(true);
+    setVerificationError("");
+    try {
+      await authSessionService.verifyEmail(pending.email, verificationCode);
+      setVerificationComplete(true);
+      setCountdown(0);
+      sessionStorage.removeItem(EMAIL_KEY);
+    } catch (verificationFailure) {
+      setVerificationError(verificationFailure?.message || "No pudimos verificar el código.");
+    } finally {
+      setBusy(false);
+    }
   };
 
   const handleSubmit = async (event) => {
     event.preventDefault();
     const values = new FormData(event.currentTarget);
     const email = String(values.get("email") || "").trim();
+    const normalizedPhone = mode === "register"
+      ? normalizeInternationalPhoneNumber(phoneValue)
+      : null;
+
+    setPhoneError("");
+    setPasswordError("");
+    setPasswordConfirmationError("");
+    if (mode === "register") {
+      const validationError = validatePassword(passwordValue);
+      if (validationError) {
+        setPasswordError(validationError);
+        return;
+      }
+      if (!passwordConfirmation) {
+        setPasswordConfirmationError("Confirma tu contraseña.");
+        return;
+      }
+      if (passwordValue !== passwordConfirmation) {
+        setPasswordConfirmationError("Las contraseñas no coinciden.");
+        return;
+      }
+    }
+    if (mode === "register" && !normalizedPhone) {
+      setPhoneError("Ingresa un número válido para el país seleccionado.");
+      return;
+    }
+
+    const needsAcceptance = mode === "register" || (mode === "login" && legalRequired);
+    if (needsAcceptance && !acceptance) {
+      setError("Marca la casilla de términos y privacidad para continuar.");
+      termsRef.current?.focus();
+      return;
+    }
+    const legalAcceptance = needsAcceptance ? acceptance : undefined;
+
     setBusy(true);
     setError("");
     try {
-      if (mode === "login") {
+      if (mode === "forgot") {
+        await authSessionService.forgotPassword(email);
+        setRememberedEmail(email);
+        setRecoverySent(true);
+      } else if (mode === "login") {
         const session = await authSessionService.login({
           email,
           password: values.get("password"),
+          ...(legalAcceptance ? { legalAcceptance } : {}),
         });
         await onAuthenticated(session);
       } else {
         const registration = await authSessionService.register({
-          fullName: values.get("fullName"),
+          givenNames: String(values.get("givenNames") || "").trim(),
+          familyNames: String(values.get("familyNames") || "").trim(),
+          birthDate: values.get("birthDate"),
           email,
           password: values.get("password"),
-          phone: values.get("phone") || "",
+          phoneCountryCode: normalizedPhone.phoneCountryCode,
+          phoneNumber: normalizedPhone.phoneNumber,
+          legalAcceptance,
         });
         if (registration?.verificationRequired) {
           showPending(
@@ -85,13 +211,20 @@ export function AuthDialog({
         }
       }
     } catch (submitError) {
-      if (submitError?.code === "EMAIL_NOT_VERIFIED") {
+      if (["LEGAL_ACCEPTANCE_REQUIRED", "LEGAL_DOCUMENTS_CHANGED"].includes(submitError?.code)) {
+        setLegalRequired(true);
+        resetAcceptance();
+        setError(submitError.message || "Revisa y acepta los documentos actuales para continuar.");
+        setLegalAttempt((value) => value + 1);
+      } else if (submitError?.code === "EMAIL_NOT_VERIFIED") {
         showPending(email);
       } else if (submitError?.code === "ACCOUNT_ALREADY_EXISTS") {
         sessionStorage.setItem(EMAIL_KEY, email);
         setRememberedEmail(email);
         setMode("login");
         setError("La cuenta ya está verificada. Inicia sesión con tu contraseña.");
+      } else if (mode === "register" && submitError?.details?.password) {
+        setPasswordError(submitError.details.password);
       } else {
         setError(submitError?.message || "No se pudo completar la operación.");
       }
@@ -108,7 +241,9 @@ export function AuthDialog({
       const response = await authSessionService.resendVerification(pending.email);
       const seconds = response?.retryAfterSeconds || 60;
       setCountdown(seconds);
-      setResendMessage("Solicitud recibida. Revisa también Spam y Promociones.");
+      setVerificationCode("");
+      setVerificationError("");
+      setResendMessage("Código nuevo solicitado. Revisa también Spam y Promociones.");
     } catch (resendError) {
       setResendMessage(resendError?.message || "No pudimos solicitar otro enlace.");
     } finally {
@@ -117,7 +252,11 @@ export function AuthDialog({
   };
 
   return (
-    <Dialog className="max-w-120 p-[clamp(1.5rem,4vw,2.5rem)]" labelledBy="auth-title">
+    <Dialog
+      className="max-w-120 p-[clamp(1.5rem,4vw,2.5rem)]"
+      labelledBy={pending || mode === "forgot" ? "auth-title" : undefined}
+      aria-label={!pending && mode !== "forgot" ? (mode === "login" ? "Iniciar sesión" : "Crear cuenta") : undefined}
+    >
         <Button
           className="absolute top-4 right-4 text-xl font-normal"
           size="icon"
@@ -125,59 +264,198 @@ export function AuthDialog({
           aria-label="Cerrar"
           onClick={onClose}
         >×</Button>
-        <span className="text-xs font-bold tracking-[0.18em] text-chris-accent uppercase">
-          Cuenta Chris
-        </span>
-        <h2 className="my-3 pr-12 text-3xl font-bold" id="auth-title">
-          {pending ? "Revisa tu correo" : mode === "login" ? "Continúa con tu cuenta" : "Crea tu cuenta"}
-        </h2>
+        {(pending || mode === "forgot") && (
+          <h2 className="my-3 pr-12 text-2xl font-semibold" id="auth-title">
+            {pending ? "Revisa tu correo" : "Recupera tu cuenta"}
+          </h2>
+        )}
 
         {pending ? (
           <div className="mt-6 grid gap-4" role="status">
-            <p className="m-0 leading-relaxed text-chris-muted">Estamos enviando un enlace de verificación a:</p>
-            <strong className="[overflow-wrap:anywhere] text-base text-white">{pending.maskedEmail}</strong>
-            <p className="m-0 leading-relaxed text-chris-muted">El envío puede tardar unos minutos. Revisa también las carpetas Spam y Promociones.</p>
-            <Button disabled={busy || countdown > 0} onClick={resend}>
-              {countdown > 0 ? `Reenviar en ${countdown}s` : busy ? "Solicitando…" : "Reenviar correo"}
-            </Button>
-            {resendMessage && <p className="m-0 text-sm text-chris-muted" role="status">{resendMessage}</p>}
-            <div className="flex flex-wrap gap-2">
-              <Button className="px-0 underline" size="compact" variant="ghost" onClick={() => { setPending(null); setMode("register"); setRememberedEmail(""); }}>
-                Cambiar correo
-              </Button>
-              <Button className="px-0 underline" size="compact" variant="ghost" onClick={() => { setPending(null); setMode("login"); }}>
-                Volver al login
-              </Button>
-            </div>
+            {verificationComplete ? (
+              <>
+                <h3 className="m-0 text-xl font-semibold">Correo verificado</h3>
+                <p className="m-0 leading-relaxed text-chris-muted">Tu cuenta ya está activa. Ahora puedes iniciar sesión.</p>
+                <Button onClick={() => { setPending(null); setMode("login"); setVerificationComplete(false); }}>Iniciar sesión</Button>
+              </>
+            ) : (
+              <>
+                <p className="m-0 leading-relaxed text-chris-muted">Enviamos un código de 6 dígitos a:</p>
+                <strong className="[overflow-wrap:anywhere] text-base text-white">{pending.maskedEmail}</strong>
+                <form className="grid gap-3" onSubmit={verifyPendingCode}>
+                  <TextField
+                    label="Código de verificación"
+                    name="verificationCode"
+                    type="text"
+                    required
+                    inputMode="numeric"
+                    autoComplete="one-time-code"
+                    pattern="[0-9]{6}"
+                    minLength={6}
+                    maxLength={6}
+                    placeholder="000000"
+                    value={verificationCode}
+                    aria-invalid={Boolean(verificationError)}
+                    onChange={(event) => {
+                      setVerificationCode(event.target.value.replace(/\D/g, "").slice(0, 6));
+                      if (verificationError) setVerificationError("");
+                    }}
+                  />
+                  {verificationError && <p className="m-0 text-sm text-chris-danger" role="alert">{verificationError}</p>}
+                  <Button type="submit" disabled={busy}>{busy ? "Verificando…" : "Verificar correo"}</Button>
+                </form>
+                <p className="m-0 text-sm text-white/45">El código vence en 15 minutos. Revisa también Spam y Promociones.</p>
+                <Button disabled={busy || countdown > 0} onClick={resend}>
+                  {countdown > 0 ? `Solicitar otro código en ${countdown}s` : busy ? "Solicitando…" : "Solicitar otro código"}
+                </Button>
+                {resendMessage && <p className="m-0 text-sm text-chris-muted" role="status">{resendMessage}</p>}
+                <div className="flex flex-wrap gap-2">
+                  <Button className="px-0 underline" size="compact" variant="ghost" onClick={() => { setPending(null); setMode("register"); setRememberedEmail(""); }}>
+                    Cambiar correo
+                  </Button>
+                  <Button className="px-0 underline" size="compact" variant="ghost" onClick={() => { setPending(null); setMode("login"); }}>
+                    Volver al login
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
+        ) : mode === "forgot" ? (
+          <>
+            <p className="leading-relaxed text-white/50">
+              Escribe tu correo y te enviaremos un enlace para crear una nueva contraseña.
+            </p>
+            {recoverySent ? (
+              <div className="grid gap-4" role="status">
+                <p className="m-0 leading-relaxed text-chris-muted">{GENERIC_RECOVERY_MESSAGE}</p>
+                <p className="m-0 text-sm text-white/45">Revisa también las carpetas Spam y Promociones.</p>
+                <Button onClick={() => { setMode("login"); setRecoverySent(false); setError(""); }}>
+                  Volver al inicio de sesión
+                </Button>
+              </div>
+            ) : (
+              <form className="grid gap-4" onSubmit={handleSubmit}>
+                <TextField label="Correo" name="email" type="email" required autoComplete="email" defaultValue={rememberedEmail} />
+                {error && <p className="m-0 text-sm text-chris-danger" role="alert">{error}</p>}
+                <Button type="submit" disabled={busy}>
+                  {busy ? "Solicitando…" : "Enviar enlace de recuperación"}
+                </Button>
+                <Button className="justify-self-start px-0 underline" size="compact" variant="ghost" onClick={() => { setMode("login"); setError(""); }}>
+                  Volver al inicio de sesión
+                </Button>
+              </form>
+            )}
+          </>
         ) : (
           <>
-            <p className="leading-relaxed text-white/50">Tu selección y los datos del formulario se conservarán mientras accedes.</p>
-            {mode === "login" && (
-              <p className="rounded-xl border border-chris-accent/25 bg-chris-accent/8 px-4 py-3 text-sm leading-relaxed text-white/75">
-                Acceso temporal de demostración: usuario <strong>admin</strong> y contraseña <strong>admin</strong>.
-              </p>
-            )}
-            <div className="my-6">
+            <div className="mb-6 pt-8">
               <SegmentedControl
                 label="Acceso"
                 value={mode}
-                onChange={setMode}
+                onChange={(nextMode) => { setMode(nextMode); setPasswordValue(""); setPasswordError(""); setPasswordConfirmation(""); setPasswordConfirmationError(""); setPasswordInfoOpen(false); setLegalRequired(false); resetAcceptance(); setError(""); }}
                 items={[["login", "Iniciar sesión"], ["register", "Crear cuenta"]]}
               />
             </div>
             <form className="grid gap-4" onSubmit={handleSubmit}>
-              {mode === "register" && <TextField label="Nombre completo" name="fullName" required maxLength="120" autoComplete="name" />}
+              {mode === "register" && (
+                <>
+                  <TextField label="Nombres" name="givenNames" required maxLength="80" autoComplete="given-name" />
+                  <TextField label="Apellidos" name="familyNames" required maxLength="80" autoComplete="family-name" />
+                  <TextField label="Fecha de nacimiento" name="birthDate" type="date" required max={yesterdayIsoDate()} autoComplete="bday" />
+                </>
+              )}
               <TextField key={`${mode}-${rememberedEmail}`} label="Correo" name="email" type={mode === "login" ? "text" : "email"} required autoComplete={mode === "login" ? "username" : "email"} defaultValue={rememberedEmail} />
-              <TextField label="Contraseña" name="password" type="password" required minLength={mode === "register" ? 8 : undefined} autoComplete={mode === "login" ? "current-password" : "new-password"} />
-              {mode === "register" && <TextField label="Teléfono" hint="Opcional" name="phone" type="tel" autoComplete="tel" />}
+              <TextField
+                key={`password-${mode}`}
+                label="Contraseña"
+                labelAction={mode === "register" ? (
+                  <button
+                    type="button"
+                    className="grid size-6 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-[0.7rem] font-semibold text-white/55 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    aria-label="Ver requisitos de contraseña"
+                    aria-expanded={passwordInfoOpen}
+                    aria-controls="registration-password-requirements"
+                    title="Ver requisitos de contraseña"
+                    onClick={() => setPasswordInfoOpen((current) => !current)}
+                  >i</button>
+                ) : undefined}
+                name="password"
+                type="password"
+                required
+                minLength={mode === "register" ? PASSWORD_MIN_LENGTH : undefined}
+                maxLength={mode === "register" ? PASSWORD_MAX_LENGTH : undefined}
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                value={passwordValue}
+                aria-describedby={mode === "register" && (passwordInfoOpen || passwordValue || passwordError) ? "registration-password-feedback" : undefined}
+                aria-invalid={mode === "register" && Boolean(passwordValue && validatePassword(passwordValue) || passwordError)}
+                onChange={(event) => {
+                  setPasswordValue(event.target.value);
+                  if (passwordError) setPasswordError("");
+                  if (passwordConfirmationError) setPasswordConfirmationError("");
+                }}
+              />
+              {mode === "register" && (
+                <div id="registration-password-feedback" className="grid gap-2">
+                  {passwordInfoOpen && <div id="registration-password-requirements"><PasswordRequirements password={passwordValue} showStatus={false} /></div>}
+                  {(passwordError || (passwordValue && validatePassword(passwordValue))) && <p className="m-0 text-sm text-chris-danger" role="alert">{passwordError || validatePassword(passwordValue)}</p>}
+                </div>
+              )}
+              {mode === "register" && (
+                <>
+                  <TextField
+                    label="Confirmar contraseña"
+                    name="passwordConfirmation"
+                    type="password"
+                    required
+                    minLength={PASSWORD_MIN_LENGTH}
+                    maxLength={PASSWORD_MAX_LENGTH}
+                    autoComplete="new-password"
+                    value={passwordConfirmation}
+                    aria-describedby={passwordConfirmationError ? "registration-password-confirmation-error" : undefined}
+                    aria-invalid={Boolean(passwordConfirmationError)}
+                    onChange={(event) => {
+                      setPasswordConfirmation(event.target.value);
+                      if (passwordConfirmationError) setPasswordConfirmationError("");
+                    }}
+                  />
+                  {passwordConfirmationError && <p id="registration-password-confirmation-error" className="m-0 text-sm text-chris-danger" role="alert">{passwordConfirmationError}</p>}
+                </>
+              )}
+              {mode === "register" && (
+                <InternationalPhoneField
+                  value={phoneValue}
+                  disabled={busy}
+                  error={phoneError}
+                  onChange={(value) => {
+                    setPhoneValue(value);
+                    if (phoneError) setPhoneError("");
+                  }}
+                />
+              )}
+              <LegalAcceptancePanel
+                documents={legalDocuments}
+                error={legalError}
+                required={mode === "register" || legalRequired}
+                busy={busy}
+                termsRef={termsRef}
+                confirmed={confirmed}
+                onConfirmationChange={setConfirmed}
+                onRead={setLegalView}
+                onRetry={() => setLegalAttempt((value) => value + 1)}
+              />
               {error && <p className="m-0 text-sm text-chris-danger" role="alert">{error}</p>}
-              <Button type="submit" disabled={busy}>
+              <Button type="submit" disabled={busy || ((mode === "register" || legalRequired) && !acceptance)}>
                 {busy ? "Procesando…" : mode === "login" ? "Iniciar sesión" : "Crear cuenta"}
               </Button>
+              {mode === "login" && (
+                <Button className="justify-self-start px-0 underline" size="compact" variant="ghost" onClick={() => { setMode("forgot"); setError(""); setRecoverySent(false); }}>
+                  Olvidé mi contraseña
+                </Button>
+              )}
             </form>
           </>
         )}
+        {legalView && legalDocuments && <LegalDocumentDialog documents={legalDocuments} kind={legalView} onClose={() => setLegalView(null)} />}
     </Dialog>
   );
 }

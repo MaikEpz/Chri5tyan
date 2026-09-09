@@ -11,6 +11,7 @@ import {
   getMaterialList,
   getMonitorScreenAnchor,
   getPhoneScreenAnchor,
+  isPhoneScreenMesh,
   isNearlyBlackMaterial,
 } from "./modelUtils.js";
 
@@ -41,10 +42,13 @@ export function LoadedModel({
   onReady,
   onScreenAnchor,
   onPhoneScreenAnchor,
+  onPhoneScreenActivate = () => {},
   onExportedLightsChange,
 }) {
   const groupRef = useRef(null);
+  const camera = useThree((state) => state.camera);
   const renderer = useThree((state) => state.gl);
+  const rootScene = useThree((state) => state.scene);
   const ktx2Loader = useMemo(
     () => getKtx2Loader(renderer, lowPowerMode),
     [lowPowerMode, renderer],
@@ -56,6 +60,26 @@ export function LoadedModel({
   const gltf = useGLTF(source, false, true, configureLoader);
   const [modelLights, setModelLights] = useState({ points: [] });
   const scene = useMemo(() => gltf.scene.clone(true), [gltf.scene]);
+  const handleModelPointerDown = useCallback((event) => {
+    if (!isPhoneScreenMesh(event.object)) return;
+    event.stopPropagation();
+    renderer.domElement.classList.remove("is-phone-screen-hovered");
+    onPhoneScreenActivate();
+  }, [onPhoneScreenActivate, renderer.domElement]);
+  const handleModelPointerMove = useCallback((event) => {
+    if (!isPhoneScreenMesh(event.object)) return;
+    event.stopPropagation();
+    renderer.domElement.classList.add("is-phone-screen-hovered");
+  }, [renderer.domElement]);
+  const handleModelPointerOut = useCallback((event) => {
+    if (!isPhoneScreenMesh(event.object)) return;
+    event.stopPropagation();
+    renderer.domElement.classList.remove("is-phone-screen-hovered");
+  }, [renderer.domElement]);
+
+  useEffect(() => () => {
+    renderer.domElement.classList.remove("is-phone-screen-hovered");
+  }, [renderer.domElement]);
 
   useLayoutEffect(() => {
     const group = groupRef.current;
@@ -70,8 +94,7 @@ export function LoadedModel({
     onExportedLightsChange(containsExportedLights);
     onScreenAnchor(getMonitorScreenAnchor(scene));
     onPhoneScreenAnchor(getPhoneScreenAnchor(scene));
-    onReady();
-  }, [onExportedLightsChange, onPhoneScreenAnchor, onReady, onScreenAnchor, scene]);
+  }, [onExportedLightsChange, onPhoneScreenAnchor, onScreenAnchor, scene]);
 
   useEffect(() => {
     scene.traverse((object) => {
@@ -131,11 +154,21 @@ export function LoadedModel({
         });
       }
     });
-  }, [lowPowerMode, scene]);
+
+    let active = true;
+    Promise.resolve()
+      .then(() => renderer.compileAsync?.(rootScene, camera))
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) onReady();
+      });
+
+    return () => { active = false; };
+  }, [camera, lowPowerMode, onReady, renderer, rootScene, scene]);
 
   return (
     <group ref={groupRef}>
-      <primitive object={scene} />
+      <primitive object={scene} onPointerDown={handleModelPointerDown} onPointerMove={handleModelPointerMove} onPointerOut={handleModelPointerOut} />
       <ModelLightRig lights={modelLights} />
     </group>
   );

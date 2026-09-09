@@ -1,3 +1,4 @@
+import { locationQuoteRateLabel } from "../../domain/catalog/locationRates.js";
 import { QuotePdfExporter } from "../../application/production/QuotePdfExporter.js";
 
 const USD_FORMATTER = new Intl.NumberFormat("en-US", {
@@ -21,10 +22,11 @@ const PAGE = Object.freeze({
 const COLORS = Object.freeze({
   ink: [13, 13, 13],
   paper: [250, 249, 246],
-  muted: [108, 108, 104],
-  line: [220, 219, 214],
-  panel: [242, 241, 237],
+  muted: [70, 70, 66],
+  line: [210, 209, 204],
+  panel: [240, 239, 234],
   white: [255, 255, 255],
+  headerMuted: [215, 215, 210],
 });
 
 function formatUsd(value) {
@@ -60,59 +62,62 @@ async function drawLogo(doc, logoSvg) {
   doc.setPage(pageNumber);
   await svg2pdf(logoElement, doc, {
     x: PAGE.margin,
-    y: 5,
-    width: 48,
-    height: 30.14,
+    y: 12,
+    width: 60,
+    height: 30,
   });
   doc.setPage(pageNumber);
 }
 
 async function drawHeader(doc, production, generatedAt, logoSvg) {
   doc.setFillColor(...COLORS.ink);
-  doc.rect(0, 0, PAGE.width, 48, "F");
+  doc.rect(0, 0, PAGE.width, 52, "F");
 
   await drawLogo(doc, logoSvg);
 
   doc.setTextColor(...COLORS.white);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9);
   doc.setCharSpace(1.2);
-  doc.text("COTIZACIÓN DE PRODUCCIÓN", PAGE.margin, 37.25);
+  doc.text("COTIZACIÓN DE PRODUCCIÓN", PAGE.margin, 42);
   doc.setCharSpace(0);
 
-  doc.setFontSize(9);
-  doc.text(`${production.name} · ${production.format}`, PAGE.width - PAGE.margin, 18, {
+  doc.setFontSize(10);
+  doc.setFont("helvetica", "bold");
+  doc.text(`${production.name} · ${production.format}`, PAGE.width - PAGE.margin, 20, {
     align: "right",
   });
-  doc.setTextColor(190, 190, 186);
-  doc.text(DATE_FORMATTER.format(generatedAt), PAGE.width - PAGE.margin, 28, {
+  doc.setTextColor(...COLORS.headerMuted);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(9);
+  doc.text(DATE_FORMATTER.format(generatedAt), PAGE.width - PAGE.margin, 31, {
     align: "right",
   });
 }
 
 function drawTotal(doc, total) {
   doc.setFillColor(...COLORS.panel);
-  doc.roundedRect(PAGE.margin, 57, PAGE.width - (PAGE.margin * 2), 28, 4, 4, "F");
+  doc.roundedRect(PAGE.margin, 59, PAGE.width - (PAGE.margin * 2), 29, 4, 4, "F");
 
   doc.setTextColor(...COLORS.muted);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(7);
-  doc.text("TOTAL ESTIMADO", PAGE.margin + 7, 68);
+  doc.setFontSize(8.5);
+  doc.text("TOTAL ESTIMADO", PAGE.margin + 8, 71);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
-  doc.text("USD", PAGE.margin + 7, 75);
+  doc.setFontSize(8);
+  doc.text("USD", PAGE.margin + 8, 79);
 
   doc.setTextColor(...COLORS.ink);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(23);
-  doc.text(formatUsd(total), PAGE.width - PAGE.margin - 7, 74, { align: "right" });
+  doc.setFontSize(24);
+  doc.text(formatUsd(total), PAGE.width - PAGE.margin - 8, 77, { align: "right" });
 }
 
 function drawSectionTitle(doc, title, y) {
   doc.setTextColor(...COLORS.muted);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(7);
-  doc.setCharSpace(1);
+  doc.setFontSize(8.5);
+  doc.setCharSpace(0.8);
   doc.text(title.toUpperCase(), PAGE.margin, y);
   doc.setCharSpace(0);
 }
@@ -123,17 +128,17 @@ function drawDetail(doc, label, value, x, y, width) {
 
   doc.setTextColor(...COLORS.muted);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.5);
+  doc.setFontSize(8.5);
   doc.text(label, x, y + 3);
 
   doc.setTextColor(...COLORS.ink);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8.5);
+  doc.setFontSize(9.5);
   doc.text(String(value), x + width, y + 3, { align: "right", maxWidth: width * 0.58 });
 }
 
 function drawConfiguration(doc, quote, production) {
-  drawSectionTitle(doc, "Configuración", 98);
+  drawSectionTitle(doc, "Configuración", 99);
 
   const columnGap = 12;
   const columnWidth = (PAGE.width - (PAGE.margin * 2) - columnGap) / 2;
@@ -154,41 +159,41 @@ function drawConfiguration(doc, quote, production) {
   ];
 
   leftDetails.forEach(([label, value], index) => {
-    drawDetail(doc, label, value, PAGE.margin, 104 + (index * 10), columnWidth);
+    drawDetail(doc, label, value, PAGE.margin, 105 + (index * 10.5), columnWidth);
   });
   rightDetails.forEach(([label, value], index) => {
-    drawDetail(doc, label, value, rightX, 104 + (index * 10), columnWidth);
+    drawDetail(doc, label, value, rightX, 105 + (index * 10.5), columnWidth);
   });
 
   doc.setTextColor(...COLORS.muted);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(7.5);
-  doc.text("Extras", PAGE.margin, 162);
+  doc.setFontSize(8.5);
+  doc.text("Extras", PAGE.margin, 164);
   doc.setTextColor(...COLORS.ink);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8.5);
+  doc.setFontSize(9.5);
   doc.text(
     quote.extras.length > 0 ? quote.extras.join(" · ") : "Sin extras",
     PAGE.width - PAGE.margin,
-    162,
+    164,
     { align: "right", maxWidth: 145 },
   );
 }
 
 function drawBreakdownHeader(doc, y) {
   doc.setFillColor(...COLORS.panel);
-  doc.rect(PAGE.margin, y, PAGE.width - (PAGE.margin * 2), 9, "F");
+  doc.rect(PAGE.margin, y, PAGE.width - (PAGE.margin * 2), 9.5, "F");
   doc.setTextColor(...COLORS.muted);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(7);
-  doc.text("CONCEPTO", PAGE.margin + 4, y + 6);
-  doc.text("CANT.", 152, y + 6, { align: "right" });
-  doc.text("IMPORTE", PAGE.width - PAGE.margin - 4, y + 6, { align: "right" });
+  doc.setFontSize(8);
+  doc.text("CONCEPTO", PAGE.margin + 5, y + 6.5);
+  doc.text("CANT.", 152, y + 6.5, { align: "right" });
+  doc.text("IMPORTE", PAGE.width - PAGE.margin - 5, y + 6.5, { align: "right" });
 }
 
 function drawBreakdown(doc, pricing) {
-  drawSectionTitle(doc, "Desglose", 176);
-  drawBreakdownHeader(doc, 181);
+  drawSectionTitle(doc, "Desglose", 177);
+  drawBreakdownHeader(doc, 182);
 
   const lines = [
     {
@@ -198,17 +203,17 @@ function drawBreakdown(doc, pricing) {
     },
     ...pricing.additions,
   ];
-  let y = 196;
-  const rowHeight = Math.min(5, 50 / Math.max(1, lines.length));
+  let y = 198;
+  const rowHeight = Math.min(5.5, 48 / Math.max(1, lines.length));
 
   lines.forEach((item) => {
     doc.setTextColor(...COLORS.ink);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(rowHeight < 4 ? 7 : 8);
-    doc.text(item.label, PAGE.margin + 4, y, { maxWidth: 112 });
+    doc.setFontSize(rowHeight < 4.5 ? 8 : 9);
+    doc.text(item.label, PAGE.margin + 5, y, { maxWidth: 112 });
     doc.text(String(item.quantity), 152, y, { align: "right" });
     doc.setFont("helvetica", "bold");
-    doc.text(formatUsd(item.total), PAGE.width - PAGE.margin - 4, y, {
+    doc.text(formatUsd(item.total), PAGE.width - PAGE.margin - 5, y, {
       align: "right",
     });
 
@@ -217,15 +222,15 @@ function drawBreakdown(doc, pricing) {
     y += rowHeight;
   });
 
-  const totalY = Math.min(267, Math.max(247, y + 2));
+  const totalY = Math.min(265, Math.max(247, y + 2));
   doc.setFillColor(...COLORS.ink);
-  doc.roundedRect(PAGE.margin, totalY, PAGE.width - (PAGE.margin * 2), 14, 3, 3, "F");
+  doc.roundedRect(PAGE.margin, totalY, PAGE.width - (PAGE.margin * 2), 15, 3, 3, "F");
   doc.setTextColor(...COLORS.white);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
-  doc.text("TOTAL ESTIMADO", PAGE.margin + 6, totalY + 9);
-  doc.setFontSize(13);
-  doc.text(formatUsd(pricing.total), PAGE.width - PAGE.margin - 6, totalY + 9.5, {
+  doc.setFontSize(8.5);
+  doc.text("TOTAL ESTIMADO", PAGE.margin + 6, totalY + 9.5);
+  doc.setFontSize(13.5);
+  doc.text(formatUsd(pricing.total), PAGE.width - PAGE.margin - 6, totalY + 10, {
     align: "right",
   });
 }
@@ -233,31 +238,33 @@ function drawBreakdown(doc, pricing) {
 function drawSelectionCard(doc, { title, subtitle, availability, rateLabel, calculation, total }, y) {
   const width = PAGE.width - (PAGE.margin * 2);
   doc.setFillColor(...COLORS.panel);
-  doc.roundedRect(PAGE.margin, y, width, 27, 3, 3, "F");
+  doc.roundedRect(PAGE.margin, y, width, 29, 3, 3, "F");
 
   doc.setTextColor(...COLORS.ink);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.text(title, PAGE.margin + 6, y + 7, { maxWidth: 105 });
+  doc.setFontSize(10.5);
+  doc.text(title, PAGE.margin + 6, y + 7.5, { maxWidth: 105 });
 
   doc.setTextColor(...COLORS.muted);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
-  doc.text(subtitle || "Selección de cotización", PAGE.margin + 6, y + 12, { maxWidth: 105 });
+  doc.setFontSize(8.5);
+  doc.text(subtitle || "Selección de cotización", PAGE.margin + 6, y + 13.5, { maxWidth: 105 });
   if (availability) {
-    doc.text(`Disponibilidad: ${availability}`, PAGE.margin + 6, y + 17, { maxWidth: 118 });
+    doc.text(`Disponibilidad: ${availability}`, PAGE.margin + 6, y + 19.5, { maxWidth: 118 });
   }
 
   doc.setTextColor(...COLORS.ink);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
-  doc.text(rateLabel, PAGE.width - PAGE.margin - 6, y + 8, { align: "right" });
+  doc.setFontSize(8.5);
+  doc.text(rateLabel, PAGE.width - PAGE.margin - 6, y + 8.5, { align: "right" });
+  doc.setTextColor(...COLORS.muted);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(7);
-  doc.text(calculation, PAGE.width - PAGE.margin - 6, y + 14, { align: "right" });
+  doc.setFontSize(8.5);
+  doc.text(calculation, PAGE.width - PAGE.margin - 6, y + 15, { align: "right" });
+  doc.setTextColor(...COLORS.ink);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(10);
-  doc.text(formatUsd(total), PAGE.width - PAGE.margin - 6, y + 21, { align: "right" });
+  doc.setFontSize(10.5);
+  doc.text(formatUsd(total), PAGE.width - PAGE.margin - 6, y + 22.5, { align: "right" });
 }
 
 async function drawSelectionsPage(doc, pricing, production, generatedAt, logoSvg) {
@@ -268,26 +275,28 @@ async function drawSelectionsPage(doc, pricing, production, generatedAt, logoSvg
   doc.setFillColor(...COLORS.paper);
   doc.rect(0, 0, PAGE.width, PAGE.height, "F");
   await drawHeader(doc, production, generatedAt, logoSvg);
-  drawSectionTitle(doc, "Casting y locación", 62);
+  drawSectionTitle(doc, "Casting y locación", 65);
   doc.setTextColor(...COLORS.muted);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(8);
-  doc.text("Selecciones temporales incluidas únicamente en esta cotización.", PAGE.margin, 69);
+  doc.setFontSize(8.5);
+  doc.text("Selecciones temporales incluidas únicamente en esta cotización.", PAGE.margin, 72);
 
-  let y = 77;
+  let y = 80;
   resources.casting.forEach((selection) => {
     const hourly = selection.rateUnit === "HOURLY";
+    const rateLabel = selection.rateUnit === "HALF_DAY" ? "Media jornada" : hourly ? "Por hora" : "Jornada completa";
+    const calculationUnit = selection.rateUnit === "HALF_DAY" ? "media jornada" : "jornada";
     drawSelectionCard(doc, {
       title: selection.name,
       subtitle: selection.specialty || "Perfil de casting",
       availability: selection.availability,
-      rateLabel: `${hourly ? "Por hora" : "Por jornada"} · ${formatUsd(selection.unitPrice)}${selection.negotiable ? " · negociable" : ""}`,
+      rateLabel: `${rateLabel} · ${formatUsd(selection.unitPrice)}${selection.negotiable ? " · negociable" : ""}`,
       calculation: hourly
         ? `${selection.quantity} h × ${formatUsd(selection.unitPrice)}`
-        : `${selection.quantity} jornada × ${formatUsd(selection.unitPrice)}`,
+        : `${selection.quantity} ${calculationUnit} × ${formatUsd(selection.unitPrice)}`,
       total: selection.total,
     }, y);
-    y += 31;
+    y += 33;
   });
 
   if (resources.location) {
@@ -296,39 +305,45 @@ async function drawSelectionsPage(doc, pricing, production, generatedAt, logoSvg
       title: location.name,
       subtitle: [location.cityName, location.provinceName].filter(Boolean).join(", ") || "Locación",
       availability: location.availability,
-      rateLabel: `Por hora · ${formatUsd(location.unitPrice)}${location.negotiable ? " · negociable" : ""}`,
-      calculation: `${location.quantity} h × ${formatUsd(location.unitPrice)}`,
+      rateLabel: `Referencial por ${locationQuoteRateLabel(location.rateUnit)} · ${formatUsd(location.unitPrice)}${location.negotiable ? " · negociable" : ""}`,
+      calculation: `${location.quantity} ${location.rateUnit === "HOURLY" ? "h" : "uso"} × ${formatUsd(location.unitPrice)}`,
       total: location.total,
     }, y);
-    y += 31;
+    y += 33;
   }
 
-  const totalY = Math.min(267, Math.max(y + 5, 242));
+  const totalY = Math.min(265, Math.max(y + 5, 240));
   doc.setFillColor(...COLORS.ink);
   doc.roundedRect(PAGE.margin, totalY, PAGE.width - (PAGE.margin * 2), 16, 3, 3, "F");
   doc.setTextColor(...COLORS.white);
   doc.setFont("helvetica", "bold");
-  doc.setFontSize(8);
+  doc.setFontSize(8.5);
   doc.text("SUBTOTAL CASTING Y LOCACIÓN", PAGE.margin + 6, totalY + 10);
   doc.setFontSize(13);
   doc.text(formatUsd(resources.total), PAGE.width - PAGE.margin - 6, totalY + 10.5, { align: "right" });
 
   doc.setTextColor(...COLORS.muted);
   doc.setFont("helvetica", "normal");
-  doc.setFontSize(6.5);
-  doc.text("Las tarifas marcadas como negociables utilizan el valor publicado únicamente como estimación.", PAGE.width / 2, 291, { align: "center" });
+  doc.setFontSize(7.5);
+  doc.text("Las tarifas marcadas como negociables utilizan el valor publicado únicamente como estimación.", PAGE.width / 2, 280, { align: "center" });
 }
 
 function drawFooter(doc) {
-  doc.setTextColor(...COLORS.muted);
-  doc.setFont("helvetica", "normal");
-  doc.setFontSize(6.5);
-  doc.text(
-    "Estimación en dólares estadounidenses. El valor final puede ajustarse según locación y requerimientos especiales.",
-    PAGE.width / 2,
-    291,
-    { align: "center", maxWidth: PAGE.width - (PAGE.margin * 2) },
-  );
+  const totalPages = doc.getNumberOfPages();
+  const disclaimerText = "* AVISO: Los precios presentados son únicamente una estimación aproximada y referencial, por lo que no constituyen obligatoriamente el precio final de la producción. El valor definitivo se confirmará tras evaluar los requerimientos específicos y la disponibilidad del proyecto.";
+
+  for (let page = 1; page <= totalPages; page += 1) {
+    doc.setPage(page);
+    doc.setTextColor(...COLORS.muted);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.5);
+    doc.text(
+      disclaimerText,
+      PAGE.width / 2,
+      287,
+      { align: "center", maxWidth: PAGE.width - (PAGE.margin * 2) },
+    );
+  }
 }
 
 function drawPageNumbers(doc) {
@@ -338,8 +353,8 @@ function drawPageNumbers(doc) {
     doc.setPage(page);
     doc.setTextColor(...COLORS.muted);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(6.5);
-    doc.text(`Página ${page} de ${totalPages}`, PAGE.width - PAGE.margin, 276, { align: "right" });
+    doc.setFontSize(7.5);
+    doc.text(`Página ${page} de ${totalPages}`, PAGE.width - PAGE.margin, 278, { align: "right" });
   }
 }
 
@@ -364,8 +379,8 @@ export async function createProductionQuotePdf({
   drawTotal(doc, pricing.total);
   drawConfiguration(doc, quote, production);
   drawBreakdown(doc, pricing);
-  drawFooter(doc);
   await drawSelectionsPage(doc, pricing, production, generatedAt, logoSvg);
+  drawFooter(doc);
   drawPageNumbers(doc);
 
   return doc;
@@ -377,13 +392,39 @@ export class JsPdfQuoteExporter extends QuotePdfExporter {
     this.logoSvg = logoSvg;
   }
 
-  async export(data) {
+  async prepare(data) {
+    const generatedAt = data.generatedAt ?? new Date();
     const doc = await createProductionQuotePdf({
       ...data,
+      generatedAt,
       logoSvg: this.logoSvg,
     });
-    const date = new Date().toISOString().slice(0, 10);
-    const filename = `cotizacion-chris-${slugify(data.production.name)}-${date}.pdf`;
-    doc.save(filename);
+    const date = generatedAt.toISOString().slice(0, 10);
+    const filename = `cotizacion-Chri5tyan-${slugify(data.production.name)}-${date}.pdf`;
+    return {
+      bytes: new Uint8Array(doc.output("arraybuffer")),
+      filename,
+      mimeType: "application/pdf",
+    };
+  }
+
+  download({ bytes, filename, mimeType }) {
+    const url = URL.createObjectURL(new Blob([bytes], { type: mimeType }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename;
+    link.hidden = true;
+    try {
+      document.body.append(link);
+      link.click();
+    } finally {
+      link.remove();
+      // Give the browser time to consume the file before releasing its URL.
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+    }
+  }
+
+  async export(data) {
+    this.download(await this.prepare(data));
   }
 }

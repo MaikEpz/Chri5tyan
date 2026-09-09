@@ -23,12 +23,17 @@ export function getFullscreenApi(documentRef) {
 }
 
 export function useFullscreenMode(documentRef = document) {
-  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [isNativeFullscreen, setIsNativeFullscreen] = useState(false);
+  const [isFallbackFullscreen, setIsFallbackFullscreen] = useState(false);
   const [isSupported, setIsSupported] = useState(false);
 
   useEffect(() => {
     const api = getFullscreenApi(documentRef);
-    const handleChange = () => setIsFullscreen(Boolean(api.getElement()));
+    const handleChange = () => {
+      const nativeActive = Boolean(api.getElement());
+      setIsNativeFullscreen(nativeActive);
+      if (nativeActive) setIsFallbackFullscreen(false);
+    };
 
     setIsSupported(Boolean(api.request && api.exit));
     handleChange();
@@ -41,27 +46,51 @@ export function useFullscreenMode(documentRef = document) {
     };
   }, [documentRef]);
 
+  useEffect(() => {
+    const root = documentRef.documentElement;
+    root.classList.toggle("is-visual-fullscreen", isFallbackFullscreen);
+    return () => root.classList.remove("is-visual-fullscreen");
+  }, [documentRef, isFallbackFullscreen]);
+
   const toggle = useCallback(async () => {
     const api = getFullscreenApi(documentRef);
 
-    try {
-      if (api.getElement()) {
+    if (isFallbackFullscreen) {
+      setIsFallbackFullscreen(false);
+      return true;
+    }
+
+    if (api.getElement()) {
+      try {
         if (!api.exit) {
           throw new Error("Fullscreen exit is unavailable.");
         }
         await api.exit();
-      } else {
+        return true;
+      } catch (error) {
+        console.warn("No se pudo salir del modo de pantalla completa.", error);
+        return false;
+      }
+    }
+
+    try {
         if (!api.request) {
           throw new Error("Fullscreen request is unavailable.");
         }
         await api.request({ navigationUI: "hide" });
-      }
       return true;
     } catch (error) {
-      console.warn("No se pudo cambiar el modo de pantalla completa.", error);
-      return false;
+      console.info("El navegador no permite pantalla completa nativa; se usará el modo inmersivo visual.", error);
+      setIsFallbackFullscreen(true);
+      return true;
     }
-  }, [documentRef]);
+  }, [documentRef, isFallbackFullscreen]);
 
-  return { isFullscreen, isSupported, toggle };
+  return {
+    isFallbackFullscreen,
+    isFullscreen: isNativeFullscreen || isFallbackFullscreen,
+    isNativeFullscreen,
+    isSupported,
+    toggle,
+  };
 }

@@ -14,10 +14,20 @@ export function imageMultipart(data, images = []) {
   return formData;
 }
 
-export function portfolioMultipart(data, media, cover) {
+export function castingMultipart(data, media = {}) {
   const formData = new FormData();
   formData.append("data", new Blob([JSON.stringify(data)], { type: "application/json" }));
-  if (media) formData.append("media", media);
-  if (cover) formData.append("cover", cover);
+  if (media.headshot) formData.append("headshot", media.headshot);
+  if (media.fullBodyPhoto) formData.append("fullBodyPhoto", media.fullBodyPhoto);
+  if (media.profilePhoto) formData.append("profilePhoto", media.profilePhoto);
+  Array.from(media.additionalPhotos || []).forEach((photo) => formData.append("additionalPhotos", photo));
+  if (media.reel) formData.append("reel", media.reel);
+  return formData;
+}
+
+export function portfolioMultipart(data, mediaFiles = []) {
+  const formData = new FormData();
+  formData.append("data", new Blob([JSON.stringify(data)], { type: "application/json" }));
+  Array.from(mediaFiles || []).forEach((file) => formData.append("mediaFiles", file));
   return formData;
 }

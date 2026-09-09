@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "../ui/Button.jsx";
 import { Notice } from "../ui/Notice.jsx";
+import { requestErrorMessage } from "../forms/requestErrorMessage.js";
 
 export function useCatalogPage(request, { debounceMs = 300, preserveOnError = false } = {}) {
   const [records, setRecords] = useState([]);
@@ -31,7 +32,7 @@ export function useCatalogPage(request, { debounceMs = 300, preserveOnError = fa
       setFallback(result.fallback);
     } catch (loadError) {
       if (loadError?.name !== "AbortError" && generation === generationRef.current) {
-        setError(loadError?.message || "No se pudo cargar el catálogo.");
+        setError(requestErrorMessage(loadError, "No se pudo cargar el catálogo."));
         if (!append && !preserveOnError) setRecords([]);
       }
     } finally {

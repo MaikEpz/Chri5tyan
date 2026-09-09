@@ -72,16 +72,24 @@ export class ApiClient {
     if (response.status === 204) return null;
 
     const payload = await response.json().catch(() => null);
-    if (!response.ok) {
+    if (!response.ok || payload?.success === false) {
+      const fallbackMessages = {
+        401: "Tu sesión expiró. Inicia sesión de nuevo para continuar.",
+        403: "No tienes permiso para realizar esta operación.",
+        413: "Los archivos superan el tamaño total permitido. Reduce su tamaño e inténtalo de nuevo.",
+        502: "El servidor no está disponible temporalmente. Inténtalo de nuevo.",
+        503: "El servicio no está disponible temporalmente. Inténtalo de nuevo.",
+      };
       throw new ApiError(
-        payload?.message || "El servidor no pudo completar la operación.",
+        payload?.message || fallbackMessages[response.status] || "El servidor no pudo completar la operación.",
         {
           status: response.status,
           code: payload?.code,
-          details: payload?.details,
+          details: payload?.validationErrors || payload?.details || {},
         },
       );
     }
+    if (payload == null) throw new ApiError("El servidor devolvió una respuesta no válida. No se pudo confirmar el resultado.", { status: response.status, code: "INVALID_RESPONSE" });
     return payload?.data ?? payload;
   }
 }

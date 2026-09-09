@@ -1,5 +1,7 @@
+import { locationRatesSummary, numericLocationRates } from "../../domain/catalog/locationRates.js";
 import { getCityById, getProvinceById } from "../../domain/catalog/locationCatalogs.js";
 import { SAMPLE_CASTING, SAMPLE_EQUIPMENT, SAMPLE_LOCATIONS } from "./sampleRecords.js";
+import { formatLocationAvailability, normalizeLocationAvailability } from "../../domain/catalog/locationAvailability.js";
 
 const SAMPLE_BY_KEY = new Map([...SAMPLE_CASTING, ...SAMPLE_LOCATIONS, ...SAMPLE_EQUIPMENT].map((record) => [record.id, record]));
 
@@ -27,6 +29,19 @@ function mapImages(record, gateway) {
   return [...(record.images || [])].sort((left, right) => (left.sortOrder ?? 0) - (right.sortOrder ?? 0)).map((item) => ({ ...item, url: gateway.resolveMediaUrl(item.url) }));
 }
 
+function equipmentFulfillment(record) {
+  const fulfillment = record.fulfillment;
+  return {
+    studioPickupAvailable: fulfillment?.studioPickupAvailable ?? true,
+    deliveryAvailable: fulfillment?.deliveryAvailable ?? false,
+    deliveryFee: fulfillment?.deliveryFee == null ? null : Number(fulfillment.deliveryFee),
+  };
+}
+
+function mapMediaItem(item, gateway) {
+  return item ? { ...item, url: gateway.resolveMediaUrl(item.url) } : null;
+}
+
 function sampleRecord(record) {
   const sample = SAMPLE_BY_KEY.get(record.sampleKey);
   if (!sample) return null;
@@ -35,29 +50,90 @@ function sampleRecord(record) {
 }
 
 export function mapCasting(record, gateway) {
-  return sampleRecord(record) ?? {
+  const sample = sampleRecord(record);
+  if (sample) {
+    return {
+      ...sample,
+      kind: "casting",
+      avatarImageUrl: sample.imageUrl,
+      coverImageUrl: sample.imageUrl,
+    };
+  }
+  const headshot = mapMediaItem(record.headshot, gateway);
+  const fullBodyPhoto = mapMediaItem(record.fullBodyPhoto, gateway);
+  const profilePhoto = mapMediaItem(record.profilePhoto, gateway);
+  const additionalPhotos = [...(record.additionalPhotos || [])]
+    .sort((left, right) => (left.sortOrder ?? 0) - (right.sortOrder ?? 0))
+    .map((item) => mapMediaItem(item, gateway));
+  const photos = [headshot, fullBodyPhoto, profilePhoto, ...additionalPhotos].filter(Boolean);
+  return {
     id: record.id,
-    imageUrl: record.images?.[0]?.url ? gateway.resolveMediaUrl(record.images[0].url) : null,
-    images: mapImages(record, gateway),
-    initials: initials(record.fullName),
-    name: record.fullName,
+    imageUrl: photos[0]?.url || null,
+    images: photos,
+    kind: "casting",
+    avatarImageUrl: headshot?.url || null,
+    coverImageUrl: additionalPhotos[0]?.url || fullBodyPhoto?.url || profilePhoto?.url || headshot?.url || null,
+    initials: initials(record.artisticName || record.fullName),
+    name: record.artisticName || record.fullName,
+    fullName: record.fullName,
+    artisticName: record.artisticName,
+    age: record.age,
+    heightCm: record.heightCm,
+    gender: record.gender,
+    skinTone: record.skinTone,
+    culture: record.culture,
+    contactEmail: record.contactEmail,
+    socialLinks: record.socialLinks || [],
     specialty: "Talento audiovisual",
-    details: [`${record.age} años`, `${(record.heightCm / 100).toFixed(2)} m`, record.experience],
-    cardDetails: [`${record.age} años`, `${(record.heightCm / 100).toFixed(2)} m`],
-    summary: record.experience,
+    details: [
+      `${record.age} años`, `${(record.heightCm / 100).toFixed(2)} m`,
+      record.artisticProfiles?.map((item) => item.name).join(", "),
+      record.hairColor?.name && `Cabello ${record.hairColor.name}`,
+      record.eyeColor?.name && `Ojos ${record.eyeColor.name}`,
+      record.shirtSize?.name && `Camiseta ${record.shirtSize.name}`,
+      record.pantsSize != null && `Pantalón ${record.pantsSize}`,
+      record.shoeSize != null && `Zapatos ${record.shoeSize}`,
+      record.experienceLevel?.name,
+      record.languages?.map((item) => item.name).join(", "),
+      record.aboutMe,
+    ].filter(Boolean),
+    cardDetails: [`${record.age} años`, `${(record.heightCm / 100).toFixed(2)} m`, record.artisticProfiles?.map((item) => item.name).join(", ")].filter(Boolean),
+    summary: record.aboutMe,
     availability: record.availability,
-    budget: [rateLabel(record.rates?.hourly, "hora"), rateLabel(record.rates?.daily, "jornada")].filter(Boolean).join(" · "),
+    budget: [
+      rateLabel(record.rates?.hourly, "hora"),
+      rateLabel(record.rates?.halfDay, "media jornada"),
+      rateLabel(record.rates?.daily, "jornada completa"),
+    ].filter(Boolean).join(" · "),
     rates: {
       hourly: numericRate(record.rates?.hourly),
+      halfDay: numericRate(record.rates?.halfDay),
       daily: numericRate(record.rates?.daily),
     },
+    shirtSize: record.shirtSize,
+    pantsSize: record.pantsSize,
+    shoeSize: record.shoeSize,
+    hairColor: record.hairColor,
+    eyeColor: record.eyeColor,
+    artisticProfiles: record.artisticProfiles || [],
+    languages: record.languages || [],
+    experienceLevel: record.experienceLevel,
+    aboutMe: record.aboutMe,
+    headshot,
+    fullBodyPhoto,
+    profilePhoto,
+    additionalPhotos,
+    reel: mapMediaItem(record.reel, gateway),
     isSample: false,
   };
 }
 
 export function mapLocation(record, gateway) {
+  const category = record.category ?? record.categories?.[0] ?? null;
   const sample = sampleRecord(record);
-  if (sample) return sample;
+  const weeklyAvailability = normalizeLocationAvailability(record.availability ?? sample?.weeklyAvailability);
+  const availability = formatLocationAvailability(weeklyAvailability);
+  if (sample) return { ...sample, kind: "location", availability, weeklyAvailability, productionFeatures: record.productionFeatures, restrictions: record.restrictions, ...(record.rates ? { rates: numericLocationRates(record.rates), budget: locationRatesSummary(record) } : {}), category, cardDetails: [...(sample.cardDetails || []), ...(category ? [category.name] : [])] };
   const provinceName = record.provinceName || getProvinceById(record.provinceId)?.name || record.province;
   const cityName = record.cityName || getCityById(record.cityId)?.name || record.city;
   return {
@@ -70,12 +146,20 @@ export function mapLocation(record, gateway) {
     provinceName,
     cityId: record.cityId,
     cityName,
+    address: record.address,
+    mapLocation: record.mapLocation,
     specialty: [cityName, provinceName].filter(Boolean).join(", ") || "Locación audiovisual",
     details: [[cityName, provinceName].filter(Boolean).join(", "), record.address].filter(Boolean),
-    cardDetails: [record.address].filter(Boolean),
+    category,
+    cardDetails: [category?.name, record.address].filter(Boolean),
     summary: record.description,
-    availability: record.availability,
-    budget: `${money(record.hourlyBudget, "hora")}${record.hourlyBudgetNegotiable ? " · negociable" : ""}`,
+    availability,
+    weeklyAvailability,
+    kind: "location",
+    productionFeatures: record.productionFeatures,
+    restrictions: record.restrictions,
+    budget: locationRatesSummary(record),
+    rates: numericLocationRates(record.rates),
     hourlyBudget: record.hourlyBudget == null ? null : Number(record.hourlyBudget),
     hourlyBudgetNegotiable: Boolean(record.hourlyBudgetNegotiable),
     isSample: false,
@@ -83,24 +167,58 @@ export function mapLocation(record, gateway) {
 }
 
 export function mapEquipment(record, gateway) {
-  return sampleRecord(record) ?? {
+  const availabilityLabels = { AVAILABLE: "Disponible", LIMITED: "Disponibilidad limitada", UNAVAILABLE: "No disponible" };
+  const sample = sampleRecord(record);
+  if (sample) {
+    return {
+      ...sample,
+      code: record.code || null,
+      fulfillment: equipmentFulfillment(record),
+      cardDetails: record.code
+        ? [`Código ${record.code}`, ...(sample.cardDetails || [])]
+        : sample.cardDetails || [],
+    };
+  }
+  return {
     id: record.id,
+    kind: "equipment",
     imageUrl: record.images?.[0]?.url ? gateway.resolveMediaUrl(record.images[0].url) : null,
     images: mapImages(record, gateway),
     initials: initials(record.name),
     name: record.name,
-    specialty: record.category,
+    code: record.code || null,
+    categoryId: record.categoryId,
+    categoryName: record.categoryName,
+    specialty: record.categoryName,
     details: String(record.specifications || "").split(",").map((detail) => detail.trim()).filter(Boolean),
-    cardDetails: [],
+    cardDetails: record.code ? [`Código ${record.code}`] : [],
     summary: record.specifications,
-    availability: record.availability,
+    availabilityStatus: record.availabilityStatus,
+    availabilityNotes: record.availabilityNotes,
+    availability: [availabilityLabels[record.availabilityStatus], record.availabilityNotes].filter(Boolean).join(" · "),
+    dailyRate: Number(record.dailyRate),
+    fulfillment: equipmentFulfillment(record),
     budget: money(record.dailyRate, "día"),
     isSample: false,
   };
 }
 
 export function mapModerationRecord(record, kind, gateway) {
-  return { ...record, kind, media: mapImages(record, gateway) };
+  if (kind !== "casting") return { ...record, kind, media: mapImages(record, gateway) };
+  const headshot = mapMediaItem(record.headshot, gateway);
+  const fullBodyPhoto = mapMediaItem(record.fullBodyPhoto, gateway);
+  const profilePhoto = mapMediaItem(record.profilePhoto, gateway);
+  const additionalPhotos = (record.additionalPhotos || []).map((item) => mapMediaItem(item, gateway));
+  return {
+    ...record,
+    kind,
+    headshot,
+    fullBodyPhoto,
+    profilePhoto,
+    additionalPhotos,
+    reel: mapMediaItem(record.reel, gateway),
+    media: [headshot, fullBodyPhoto, profilePhoto, ...additionalPhotos].filter(Boolean),
+  };
 }
 
 function resolveMedia(item, gateway) {
@@ -108,11 +226,22 @@ function resolveMedia(item, gateway) {
 }
 
 export function mapEquipmentAdmin(record, gateway) {
-  return { ...record, images: (record.images || []).map((item) => resolveMedia(item, gateway)) };
+  return { ...record, category: record.categoryName, availability: record.availabilityNotes, images: (record.images || []).map((item) => resolveMedia(item, gateway)) };
 }
 
 export function mapPortfolio(record, gateway) {
-  return { ...record, media: resolveMedia(record.media, gateway), cover: resolveMedia(record.cover, gateway) };
+  const mediaItems = (record.mediaItems || []).map((item) => resolveMedia(item, gateway));
+  return {
+    ...record,
+    category: record.categoryName,
+    mediaItems,
+    featuredMedia: resolveMedia(record.featuredMedia || record.media, gateway),
+    media: resolveMedia(record.media, gateway),
+    cover: resolveMedia(record.cover, gateway),
+    images: (record.images || []).map((item) => resolveMedia(item, gateway)),
+    location: record.location || null,
+    castingProfiles: record.castingProfiles || [],
+  };
 }
 
 export function mapPage(response, mapper, gateway) {

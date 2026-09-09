@@ -4,8 +4,8 @@ import { useFrame } from "@react-three/fiber";
 import { AdditiveBlending, BufferGeometry, CanvasTexture, DoubleSide, LinearFilter, MathUtils, SRGBColorSpace, Vector3 } from "three";
 import { drawCta, drawPhoneUnlockSlider } from "./monitorCanvas.js";
 
-export function ScreenGuide({ label, normalDirection, offsetX, primary, screenHeight, onActivate }) {
-  return <Html center position={[offsetX, screenHeight * (primary ? 0.82 : 0.76), 0.02 * normalDirection]} zIndexRange={[60, 20]}><button className="screen-guide-callout" data-primary={primary || undefined} type="button" onClick={(event) => { event.stopPropagation(); onActivate(); }}><strong key={label}>{label}</strong></button></Html>;
+export function ScreenGuide({ label, normalDirection, offsetX, primary, screenHeight, visible = true, onActivate }) {
+  return <Html center position={[offsetX, screenHeight * (primary ? 0.82 : 0.76), 0.02 * normalDirection]} style={{ pointerEvents: "none" }} zIndexRange={[60, 20]}><button className="screen-guide-callout" data-primary={primary || undefined} data-visible={visible} tabIndex={visible ? 0 : -1} type="button" onClick={(event) => { event.stopPropagation(); if (visible) onActivate(); }}><strong key={label}>{label}</strong></button></Html>;
 }
 
 export function ScreenGlow({ color, cornerRadius, height, hovered, normalDirection, width }) {
@@ -79,18 +79,25 @@ export function PhoneUnlockBar({ normalDirection, screenHeight, screenWidth, unl
   const renderedRef = useRef(-1);
   const surface = useMemo(() => {
     const canvas = document.createElement("canvas");
-    canvas.width = 1024;
-    canvas.height = 240;
+    canvas.width = 512;
+    canvas.height = 120;
     const texture = new CanvasTexture(canvas);
     texture.colorSpace = SRGBColorSpace;
     texture.minFilter = LinearFilter;
     texture.magFilter = LinearFilter;
+    texture.generateMipmaps = false;
     return { canvas, context: canvas.getContext("2d"), texture };
   }, []);
   useEffect(() => { drawPhoneUnlockSlider(surface, 0); return () => surface.texture.dispose(); }, [surface]);
   useFrame((_, delta) => {
     progressRef.current = unlocking ? Math.min(1, progressRef.current + delta / 0.68) : 0;
-    if (renderedRef.current !== progressRef.current) { renderedRef.current = progressRef.current; drawPhoneUnlockSlider(surface, progressRef.current); }
+    const renderedProgress = unlocking
+      ? Math.round(progressRef.current * 24) / 24
+      : 0;
+    if (renderedRef.current !== renderedProgress) {
+      renderedRef.current = renderedProgress;
+      drawPhoneUnlockSlider(surface, renderedProgress);
+    }
     if (materialRef.current) materialRef.current.opacity = 1 - Math.max(0, progressRef.current - 0.82) / 0.18;
   });
   const width = screenWidth * 0.84;

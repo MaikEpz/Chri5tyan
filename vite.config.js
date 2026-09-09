@@ -7,6 +7,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   build: {
     rolldownOptions: {
+      input: {
+        main: "index.html",
+        terms: "terminos/index.html",
+        privacy: "privacidad/index.html",
+      },
       output: {
         codeSplitting: {
           groups: [
@@ -19,6 +24,9 @@ export default defineConfig({
             {
               name: "react-three",
               test: /node_modules[\\/]@react-three[\\/]/,
+              // Keep shared React dependencies out of the 3D-only chunk so
+              // public legal pages do not download the renderer and Three.js.
+              includeDependenciesRecursively: false,
               priority: 20,
             },
             {

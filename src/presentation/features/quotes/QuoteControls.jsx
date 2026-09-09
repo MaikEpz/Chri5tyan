@@ -42,13 +42,14 @@ export function QuantityControl({
   );
 }
 
-export function ToggleControl({ label, hint, checked, onChange }) {
+export function ToggleControl({ label, hint, checked, onChange, disabled = false }) {
   return (
-    <label className="toggle-row">
+    <label className={`toggle-row${disabled ? " is-disabled" : ""}`}>
       <span>{label}<small>{hint}</small></span>
       <input
         type="checkbox"
         checked={checked}
+        disabled={disabled}
         onChange={(event) => onChange(event.target.checked)}
       />
       <i aria-hidden="true" />

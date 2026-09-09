@@ -40,13 +40,14 @@ export function drawCta(surface, color, label) {
 
 export function drawPhoneUnlockSlider(surface, progress) {
   const { canvas, context, texture } = surface;
+  const resolutionScale = canvas.width / 1024;
   const easedProgress = progress < 0.5 ? 2 * progress * progress : 1 - Math.pow(-2 * progress + 2, 2) / 2;
-  const trackX = 8;
-  const trackY = 18;
-  const trackWidth = canvas.width - 16;
-  const trackHeight = canvas.height - 36;
+  const trackX = 8 * resolutionScale;
+  const trackY = 18 * resolutionScale;
+  const trackWidth = canvas.width - 16 * resolutionScale;
+  const trackHeight = canvas.height - 36 * resolutionScale;
   const trackRadius = trackHeight / 2;
-  const knobMargin = 12;
+  const knobMargin = 12 * resolutionScale;
   const knobSize = trackHeight - knobMargin * 2;
   const knobX = MathUtils.lerp(trackX + knobMargin, trackX + trackWidth - knobMargin - knobSize, easedProgress);
   const knobY = trackY + knobMargin;
@@ -57,17 +58,17 @@ export function drawPhoneUnlockSlider(surface, progress) {
   trackGradient.addColorStop(1, "rgba(45,45,49,0.97)");
   drawRoundedRect(context, trackX, trackY, trackWidth, trackHeight, trackRadius, trackGradient);
   context.strokeStyle = "rgba(255,255,255,0.14)";
-  context.lineWidth = 3;
+  context.lineWidth = 3 * resolutionScale;
   strokeRoundedRect(context, trackX, trackY, trackWidth, trackHeight, trackRadius);
   context.fillStyle = `rgba(255,255,255,${Math.max(0, 0.84 * (1 - progress * 1.35))})`;
-  context.font = "550 44px Inter, Arial, sans-serif";
+  context.font = `550 ${44 * resolutionScale}px Inter, Arial, sans-serif`;
   context.letterSpacing = "0px";
   context.textAlign = "center";
   context.textBaseline = "middle";
   context.fillText("Deslizar para desbloquear", trackX + trackWidth * 0.61, trackY + trackHeight * 0.52);
   context.shadowColor = "rgba(0,0,0,0.38)";
-  context.shadowBlur = 22;
-  context.shadowOffsetY = 8;
+  context.shadowBlur = 22 * resolutionScale;
+  context.shadowOffsetY = 8 * resolutionScale;
   drawRoundedRect(context, knobX, knobY, knobSize, knobSize, knobSize / 2, "#ffffff");
   context.shadowColor = "transparent";
   context.shadowBlur = 0;
@@ -86,7 +87,7 @@ export function drawMonitorPage(context, width, height, view, activeView, isFocu
   context.font = "800 22px Inter, Arial, sans-serif";
   context.fillText(isFocused ? "Volver" : "Abrir", isFocused ? 58 : 64, 65);
   context.font = "800 34px Inter, Arial, sans-serif";
-  context.fillText("Chris", 190, 66);
+  context.fillText("Chri5tyan", 190, 66);
   SCREEN_VIEWS.forEach((screenView, index) => {
     const x = 520 + index * 150;
     const active = index === activeView;

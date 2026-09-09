@@ -1,35 +1,55 @@
-import { Suspense, useCallback, useEffect, useState } from "react";
+import { Suspense, useCallback, useEffect, useRef, useState } from "react";
+import chrisLogoUrl from "../../assets/branding/chris-logo.svg";
 import {
   shouldShowFullscreenButton,
   shouldShowFullscreenSuggestion,
 } from "../fullscreenUi.js";
 import { useFullscreenMode } from "../hooks/useFullscreenMode.js";
 import { useMonitorExperience } from "../hooks/useMonitorExperience.js";
-import {
-  shouldShowViewerOnboarding,
-  viewerOnboardingStore,
-} from "../viewerOnboarding.js";
+import { usePublicExperienceRoute } from "../hooks/usePublicExperienceRoute.js";
+import { HOME_EXPERIENCE_ROUTE, publicExperienceRouteKey } from "../../application/navigation/publicExperienceRoute.js";
 import { FullscreenMonitor } from "./monitor/FullscreenMonitor.jsx";
+import { preloadMonitorExperience } from "./monitor/monitorExperiencePreload.js";
 
 export function ViewerPage({
   authSessionService,
   catalogService,
-  createCinemaRequestUseCase,
   exportProductionQuoteUseCase,
+  quoteWhatsappNumber,
   modelAsset,
+  preloadMonitorExperienceFn = preloadMonitorExperience,
   ViewportComponent,
 }) {
   const fullscreen = useFullscreenMode();
   const monitor = useMonitorExperience();
+  const publicNavigation = usePublicExperienceRoute();
+  const publicRoute = publicNavigation.route;
+  const publicRouteKey = publicExperienceRouteKey(publicRoute);
+  const pendingPortfolioRef = useRef(false);
+  const pendingRouteSourceRef = useRef(null);
+  const processedRouteRef = useRef(null);
+  const [portfolioTransition, setPortfolioTransition] = useState(false);
+  const [portfolioRequestKey, setPortfolioRequestKey] = useState(0);
+  const [screenRequest, setScreenRequest] = useState({ key: 0, source: null });
+  const [routeReturnRequestKey, setRouteReturnRequestKey] = useState(0);
   const [worldReady, setWorldReady] = useState(false);
+  const [monitorExperienceReady, setMonitorExperienceReady] = useState(false);
   const [suggestionDismissed, setSuggestionDismissed] = useState(false);
-  const [onboardingRequested, setOnboardingRequested] = useState(
-    () => !viewerOnboardingStore.hasSeen(),
-  );
+  const [fallbackNoticeDismissed, setFallbackNoticeDismissed] = useState(false);
   const [isMobile, setIsMobile] = useState(() => (
     window.matchMedia("(pointer: coarse), (max-width: 768px)").matches
   ));
   const handleWorldReady = useCallback(() => setWorldReady(true), []);
+
+  useEffect(() => {
+    let active = true;
+    preloadMonitorExperienceFn()
+      .catch(() => undefined)
+      .finally(() => {
+        if (active) setMonitorExperienceReady(true);
+      });
+    return () => { active = false; };
+  }, [preloadMonitorExperienceFn]);
 
   useEffect(() => {
     const mobileQuery = window.matchMedia("(pointer: coarse), (max-width: 768px)");
@@ -46,6 +66,10 @@ export function ViewerPage({
     }
   }, [fullscreen.isFullscreen]);
 
+  useEffect(() => {
+    if (!fullscreen.isFallbackFullscreen) setFallbackNoticeDismissed(false);
+  }, [fullscreen.isFallbackFullscreen]);
+
   const dismissFullscreenSuggestion = useCallback(() => {
     setSuggestionDismissed(true);
   }, []);
@@ -55,56 +79,101 @@ export function ViewerPage({
     void fullscreen.toggle();
   }, [fullscreen.toggle]);
 
-  const completeOnboarding = useCallback(() => {
-    viewerOnboardingStore.markSeen();
-    setOnboardingRequested(false);
-  }, []);
-
   const handleMonitorOpen = useCallback((source) => {
-    completeOnboarding();
+    pendingPortfolioRef.current = false;
+    pendingRouteSourceRef.current = null;
+    setPortfolioTransition(false);
     monitor.openMonitor(source);
-  }, [completeOnboarding, monitor.openMonitor]);
+    if (publicRoute.kind === "home") {
+      publicNavigation.navigate(source === "phone"
+        ? { kind: "portfolio", projectSlug: null }
+        : { kind: "desktop", section: "quotes" });
+    }
+  }, [monitor.openMonitor, publicNavigation.navigate, publicRoute.kind]);
+
+  const handlePortfolioRequest = useCallback(() => {
+    pendingPortfolioRef.current = true;
+    pendingRouteSourceRef.current = "phone";
+    setPortfolioTransition(true);
+    publicNavigation.navigate({ kind: "portfolio", projectSlug: null });
+  }, [publicNavigation.navigate]);
+
+  const handleCameraReturnComplete = useCallback(() => {
+    const requestedSource = pendingRouteSourceRef.current;
+    if (!pendingPortfolioRef.current && !requestedSource) return;
+    const isPortfolioRequest = pendingPortfolioRef.current;
+    pendingPortfolioRef.current = false;
+    pendingRouteSourceRef.current = null;
+    if (isPortfolioRequest) {
+      setPortfolioRequestKey((key) => key + 1);
+    } else if (requestedSource) {
+      setScreenRequest((current) => ({ key: current.key + 1, source: requestedSource }));
+    }
+  }, []);
 
   const handleMonitorClose = useCallback(() => {
     monitor.requestClose();
   }, [monitor.requestClose]);
 
-  const onboardingCandidate = shouldShowViewerOnboarding({
-    monitorOpen: monitor.open,
-    onboardingRequested,
-    worldReady,
-  });
+  const experienceReady = worldReady && monitorExperienceReady;
+  useEffect(() => {
+    if (!experienceReady || processedRouteRef.current === publicRouteKey) return;
+    const previousRouteKey = processedRouteRef.current;
+    processedRouteRef.current = publicRouteKey;
+    if (publicRoute.kind === "home") {
+      // La ruta inicial puede terminar de procesarse en el mismo ciclo en que
+      // comienza una transición PC -> iPhone. No borremos esa intención ya
+      // confirmada: la cámara debe terminar primero su retorno al mundo.
+      if (!portfolioTransition) {
+        pendingPortfolioRef.current = false;
+        pendingRouteSourceRef.current = null;
+      }
+      if (previousRouteKey && previousRouteKey !== "#/" && monitor.open && !monitor.closing) {
+        setRouteReturnRequestKey((key) => key + 1);
+      }
+      return;
+    }
+
+    const requestedSource = publicRoute.kind === "portfolio" ? "phone" : "desktop";
+    if (monitor.open) {
+      if (monitor.source === requestedSource) return;
+      pendingRouteSourceRef.current = requestedSource;
+      setPortfolioTransition(true);
+      setRouteReturnRequestKey((key) => key + 1);
+      return;
+    }
+    if (!monitor.closing && !portfolioTransition) {
+      setScreenRequest((current) => ({ key: current.key + 1, source: requestedSource }));
+    }
+  }, [experienceReady, monitor.closing, monitor.open, monitor.source, portfolioTransition, publicRoute, publicRouteKey]);
+  const deviceGuidesVisible = experienceReady && !monitor.open && !portfolioTransition;
 
   const showFullscreenSuggestion = shouldShowFullscreenSuggestion({
     isFullscreen: fullscreen.isFullscreen,
     isMobile,
-    monitorOpen: monitor.open,
+    monitorOpen: monitor.open || portfolioTransition,
     suggestionDismissed,
-    worldReady,
+    worldReady: experienceReady && publicRoute.kind === "home",
   });
-  const showOnboarding = onboardingCandidate && !showFullscreenSuggestion;
-  const showFullscreenButton = shouldShowFullscreenButton({ monitorOpen: monitor.open })
+  const showFullscreenButton = shouldShowFullscreenButton({ monitorOpen: monitor.open || portfolioTransition })
     && !showFullscreenSuggestion;
-  const showHelpButton = worldReady
-    && !monitor.open
-    && !showFullscreenSuggestion;
-  const toggleOnboarding = () => {
-    if (showOnboarding) {
-      completeOnboarding();
-      return;
-    }
-
-    setOnboardingRequested(true);
-  };
   return (
     <main className="viewer-shell">
       <Suspense fallback={<ViewerLoadingState modelName={modelAsset.name} />}>
         <ViewportComponent
           modelAsset={modelAsset}
+          experienceReady={experienceReady}
+          worldReady={worldReady}
+          immersiveOverlayVisible={monitor.open && monitor.ready}
           activeMonitorView={monitor.activeView}
           cameraResetKey={monitor.cameraResetKey}
+          portfolioRequestKey={portfolioRequestKey}
+          screenRequestKey={screenRequest.key}
+          screenRequestSource={screenRequest.source}
+          onCameraReturnComplete={handleCameraReturnComplete}
           monitorContentVisible={monitor.contentVisible}
-          onboardingVisible={showOnboarding}
+          onboardingMounted={experienceReady}
+          onboardingVisible={deviceGuidesVisible}
           onActiveMonitorViewChange={monitor.setActiveView}
           onMonitorClose={handleMonitorClose}
           onMonitorOpen={handleMonitorOpen}
@@ -115,32 +184,32 @@ export function ViewerPage({
       <FullscreenMonitor
         authSessionService={authSessionService}
         catalogService={catalogService}
-        createCinemaRequestUseCase={createCinemaRequestUseCase}
         exportProductionQuoteUseCase={exportProductionQuoteUseCase}
+        quoteWhatsappNumber={quoteWhatsappNumber}
         isClosing={monitor.closing}
         isVisible={monitor.open && monitor.ready}
         origin={monitor.origin}
         source={monitor.source}
+        routeReturnRequestKey={routeReturnRequestKey}
+        workspaceSection={publicRoute.kind === "desktop" ? publicRoute.section : null}
+        workspaceRouteSource={publicNavigation.source}
+        portfolioProjectSlug={publicRoute.kind === "portfolio" ? publicRoute.projectSlug : null}
         onClose={handleMonitorClose}
+        onRequestPortfolio={handlePortfolioRequest}
+        onRouteBack={() => publicNavigation.navigate(HOME_EXPERIENCE_ROUTE)}
+        onWorkspaceSectionChange={(section) => publicNavigation.navigate({ kind: "desktop", section })}
+        onPortfolioProjectChange={(projectSlug) => publicNavigation.navigate({ kind: "portfolio", projectSlug })}
         onEnterComplete={monitor.showContent}
         onExitComplete={monitor.finishClose}
       />
+      {fullscreen.isFallbackFullscreen && !fallbackNoticeDismissed && (
+        <FullscreenFallbackNotice onDismiss={() => setFallbackNoticeDismissed(true)} />
+      )}
       {showFullscreenSuggestion && (
         <FullscreenSuggestion
           onAccept={acceptFullscreenSuggestion}
           onDismiss={dismissFullscreenSuggestion}
         />
-      )}
-      {showHelpButton && (
-        <button
-          className="viewer-help-toggle"
-          type="button"
-          aria-label={showOnboarding ? "Ocultar guía" : "Mostrar guía"}
-          aria-pressed={showOnboarding}
-          onClick={toggleOnboarding}
-        >
-          ?
-        </button>
       )}
       {showFullscreenButton && (
         <FullscreenButton
@@ -152,11 +221,27 @@ export function ViewerPage({
   );
 }
 
+function FullscreenFallbackNotice({ onDismiss }) {
+  return (
+    <section className="fullscreen-fallback-notice" role="status">
+      <div>
+        <strong>Modo inmersivo activado</strong>
+        <span>Este navegador no permite ocultar completamente sus barras.</span>
+      </div>
+      <button type="button" onClick={onDismiss}>Entendido</button>
+    </section>
+  );
+}
+
 function ViewerLoadingState({ modelName }) {
   return (
-    <section className="viewer-stage grid place-items-center bg-[#050607]" aria-label={`Visor 3D del modelo ${modelName}`}>
-      <span className="text-xs font-semibold tracking-[0.16em] text-white/55 uppercase" role="status">
-        Preparando experiencia…
+    <section className="logo-loader" aria-label={`Preparando visor 3D del modelo ${modelName}`} role="status">
+      <div className="logo-loader-mark" style={{ "--logo-load-progress": "0%" }} aria-hidden="true">
+        <img className="logo-loader-base" src={chrisLogoUrl} alt="" />
+        <img className="logo-loader-fill" src={chrisLogoUrl} alt="" />
+      </div>
+      <span className="logo-loader-label">
+        Preparando
       </span>
     </section>
   );

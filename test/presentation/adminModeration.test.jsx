@@ -1,19 +1,20 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { AdminModerationView } from "../../src/presentation/features/admin/AdminModerationView.jsx";
+import { LocationsView } from "../../src/presentation/features/locations/LocationsView.jsx";
 
 const CASTING_PENDING = {
   id: "casting-1",
   kind: "casting",
   fullName: "Ana Torres",
   age: 27,
-  sex: { id: "sex-f", name: "Femenino" },
+  gender: { id: "gender-f", name: "Femenino" },
   heightCm: 168,
   skinTone: { id: "skin-1", name: "Trigueño" },
-  cultures: [{ id: "culture-1", name: "Mestiza" }],
+  culture: { id: "culture-1", name: "Mestiza" },
   experience: "Publicidad y cine",
   availability: "Fines de semana",
-  rates: { currency: "USD", hourly: null, daily: { value: 120, negotiable: true } },
+  rates: { currency: "USD", hourly: null, halfDay: { value: 65, negotiable: false }, daily: { value: 120, negotiable: true } },
   status: "PENDING",
   rejectionReason: null,
   media: [],
@@ -263,4 +264,56 @@ describe("AdminModerationView", () => {
       expect.any(AbortSignal),
     ));
   });
+});
+
+it("permite al administrador reemplazar tarifas, valida importes y muestra errores", async () => {
+  const catalogService = {
+    listLocationsModeration: vi.fn(async () => page([{ ...LOCATION_PENDING, rates: { daily: { value: 120.5, negotiable: true } } }])),
+    updateLocationRates: vi.fn().mockRejectedValueOnce(Object.assign(new Error("Datos inválidos"), { details: { "halfDay.value": "Importe no válido" } })).mockResolvedValue({}),
+  };
+  render(<AdminModerationView catalogService={catalogService} initialResource="location" />);
+  fireEvent.click(await screen.findByRole("button", { name: "Editar tarifas" }));
+  expect(screen.getByLabelText("Tarifa por día").value).toBe("120.5");
+  fireEvent.click(screen.getByLabelText("Por día"));
+  fireEvent.click(screen.getByRole("button", { name: "Guardar tarifas" }));
+  expect((await screen.findByRole("alert")).textContent).toContain("Selecciona al menos una");
+  expect(catalogService.updateLocationRates).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByLabelText("Por media jornada"));
+  fireEvent.change(screen.getByLabelText("Tarifa por media jornada"), { target: { value: "50.25" } });
+  fireEvent.click(screen.getByRole("button", { name: "Guardar tarifas" }));
+  expect((await screen.findByRole("alert")).textContent).toContain("Importe no válido");
+  expect(screen.getByLabelText("Tarifa por media jornada").value).toBe("50.25");
+  fireEvent.click(screen.getByRole("button", { name: "Guardar tarifas" }));
+  await waitFor(() => expect(catalogService.updateLocationRates).toHaveBeenLastCalledWith("location-1", { workday: null, daily: null, halfDay: { value: 50.25, negotiable: false } }));
+  await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+});
+
+it("permite abrir y cerrar el editor de ficha completo sin romper las reglas de hooks", async () => {
+  const catalogService = {
+    listLocationsModeration: vi.fn(async () => page([LOCATION_PENDING])),
+    listCastingModeration: vi.fn(async () => page([])),
+    getManagedCatalogs: vi.fn().mockResolvedValue({ locationCategories: [{ id: "cat-house", name: "Casa", active: true }] }),
+    getProvinces: vi.fn().mockReturnValue([{ id: "p1", name: "Pichincha" }]),
+    getCities: vi.fn().mockReturnValue([{ id: "c1", name: "Quito" }]),
+    listLocations: vi.fn().mockResolvedValue({ records: [], hasMore: false }),
+    listMyLocations: vi.fn().mockResolvedValue({ records: [], hasMore: false }),
+  };
+
+  render(
+    <AdminModerationView
+      catalogService={catalogService}
+      initialResource="location"
+      user={{ id: "u1", role: "ADMIN" }}
+      LocationEditor={LocationsView}
+    />
+  );
+
+  const editBtn = await screen.findByRole("button", { name: "Editar ficha" });
+  fireEvent.click(editBtn);
+
+  expect(await screen.findByText("Edición de locación")).toBeTruthy();
+  const backBtn = screen.getByRole("button", { name: /Volver/ });
+  fireEvent.click(backBtn);
+
+  expect(await screen.findByRole("heading", { name: "Casa del Río" })).toBeTruthy();
 });

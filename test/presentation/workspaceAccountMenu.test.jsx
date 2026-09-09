@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { WorkspaceAccountMenu } from "../../src/presentation/features/workspace/WorkspaceAccountMenu.jsx";
 
@@ -52,7 +52,7 @@ describe("WorkspaceAccountMenu", () => {
     expect(onLogout).not.toHaveBeenCalled();
   });
 
-  it("confirma la salida y vuelve al icono de acceso", () => {
+  it("confirma la salida y vuelve al icono de acceso", async () => {
     const onLogout = vi.fn();
 
     function AccountHarness() {
@@ -75,9 +75,27 @@ describe("WorkspaceAccountMenu", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
     fireEvent.click(screen.getByRole("button", { name: "Sí, salir" }));
 
-    expect(onLogout).toHaveBeenCalledOnce();
+    await waitFor(() => expect(onLogout).toHaveBeenCalledOnce());
     expect(screen.getByRole("button", { name: "Iniciar sesión" })).toBeTruthy();
     expect(screen.queryByRole("dialog", { name: "Cuenta de usuario" })).toBeNull();
+  });
+
+  it("informa el fallo y conserva la cuenta si el servidor no confirma el cierre", async () => {
+    render(
+      <WorkspaceAccountMenu
+        user={USER}
+        navigationKey="quotes"
+        onLogin={vi.fn()}
+        onLogout={vi.fn().mockRejectedValue(new Error("Sin conexión"))}
+      />,
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "Abrir cuenta de Usuario Prueba" }));
+    fireEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
+    fireEvent.click(screen.getByRole("button", { name: "Sí, salir" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("No se pudo confirmar");
+    expect(screen.getByText("usuario@example.com")).toBeTruthy();
   });
 
   it("cierra el menú con Escape, clic exterior y cambio de sección", () => {

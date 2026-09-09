@@ -12,6 +12,19 @@ function memoryStorage() {
   };
 }
 
+test("consulta documentos sin crear sesión y no persiste un login pendiente de aceptación", async () => {
+  const store = new BrowserSessionStore({ storage: memoryStorage() });
+  const signal = new AbortController().signal;
+  const documents = { version: "v1", contentHash: "hash" };
+  const service = new AuthSessionService({ sessionStore: store, authGateway: {
+    getLegalDocuments: async (receivedSignal) => { assert.equal(receivedSignal, signal); return documents; },
+    login: async () => { throw Object.assign(new Error("Aceptación pendiente"), { code: "LEGAL_ACCEPTANCE_REQUIRED" }); },
+  } });
+  assert.equal(await service.getLegalDocuments(signal), documents);
+  await assert.rejects(service.login({}), { code: "LEGAL_ACCEPTANCE_REQUIRED" });
+  assert.equal(store.get(), null);
+});
+
 test("persiste la sesión autenticada hasta su expiración", async () => {
   let now = 1_000;
   const store = new BrowserSessionStore({
@@ -99,6 +112,41 @@ test("elimina la sesión cuando el backend rechaza el token", async () => {
   assert.equal(store.get(), null);
 });
 
+test("revoca el token en el backend antes de eliminar la sesión local", async () => {
+  const store = new BrowserSessionStore({ storage: memoryStorage(), now: () => 1_000 });
+  store.set({ accessToken: "token", expiresAt: 20_000, user: { id: "user-1" } });
+  let backendSessionWasPresent = false;
+  const service = new AuthSessionService({
+    sessionStore: store,
+    authGateway: {
+      logout: async () => {
+        backendSessionWasPresent = store.getToken() === "token";
+      },
+    },
+  });
+
+  await service.logout();
+
+  assert.equal(backendSessionWasPresent, true);
+  assert.equal(store.get(), null);
+});
+
+test("conserva la sesión y propaga el error si el backend no confirma el cierre", async () => {
+  const store = new BrowserSessionStore({ storage: memoryStorage(), now: () => 1_000 });
+  store.set({ accessToken: "token", expiresAt: 20_000, user: { id: "user-1" } });
+  const service = new AuthSessionService({
+    sessionStore: store,
+    authGateway: {
+      logout: async () => {
+        throw new Error("Servidor no disponible");
+      },
+    },
+  });
+
+  await assert.rejects(service.logout(), /Servidor no disponible/);
+  assert.equal(store.getToken(), "token");
+});
+
 test("restaurar sin sesión no entra en un ciclo de notificaciones", async () => {
   const store = new BrowserSessionStore({
     storage: memoryStorage(),
@@ -150,13 +198,34 @@ test("verifica y reenvía mediante el gateway sin crear sesión", async () => {
   const store = new BrowserSessionStore({ storage: memoryStorage(), now: () => 1_000 });
   const service = new AuthSessionService({
     authGateway: {
-      verifyEmail: async (token) => ({ status: "VERIFIED", token }),
+      verifyEmail: async (email, code) => ({ status: "VERIFIED", email, code }),
       resendVerification: async (email) => ({ accepted: true, email }),
     },
     sessionStore: store,
   });
 
-  assert.equal((await service.verifyEmail("signed-token")).status, "VERIFIED");
+  assert.equal((await service.verifyEmail("client@example.com", "482731")).status, "VERIFIED");
   assert.equal((await service.resendVerification("client@example.com")).accepted, true);
+  assert.equal(store.get(), null);
+});
+
+test("solicita y completa la recuperación sin crear una sesión", async () => {
+  const calls = [];
+  const store = new BrowserSessionStore({ storage: memoryStorage(), now: () => 1_000 });
+  const service = new AuthSessionService({
+    authGateway: {
+      forgotPassword: async (email) => calls.push(["forgot", email]),
+      resetPassword: async (token, password) => calls.push(["reset", token, password]),
+    },
+    sessionStore: store,
+  });
+
+  await service.forgotPassword("client@example.com");
+  await service.resetPassword("reset-token", "new-password");
+
+  assert.deepEqual(calls, [
+    ["forgot", "client@example.com"],
+    ["reset", "reset-token", "new-password"],
+  ]);
   assert.equal(store.get(), null);
 });

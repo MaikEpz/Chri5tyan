@@ -27,12 +27,26 @@ function authenticationCancelled() {
 export function ProductionWorkspace({
   authSessionService,
   catalogService,
-  createCinemaRequestUseCase,
   exportProductionQuoteUseCase,
+  quoteWhatsappNumber,
+  interactive = true,
+  requestedSection = null,
+  routeSource = "internal",
   onBack,
+  onSectionChange = () => {},
+  onReady,
+  onOpenPortfolio,
 }) {
   const workspaceRef = useRef(null);
-  const [activeSection, setActiveSection] = useState(WORKSPACE_SECTIONS[0].id);
+  const mountedInactiveRef = useRef(!interactive);
+  const explicitPublicSectionRef = useRef(
+    routeSource === "external" && WORKSPACE_SECTIONS.some((section) => section.id === requestedSection),
+  );
+  const [activeSection, setActiveSection] = useState(
+    () => WORKSPACE_SECTIONS.some((section) => section.id === requestedSection)
+      ? requestedSection
+      : WORKSPACE_SECTIONS[0].id,
+  );
   const [session, setSession] = useState(() => authSessionService.getSession());
   const [authOpen, setAuthOpen] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
@@ -44,13 +58,43 @@ export function ProductionWorkspace({
 
   useEffect(() => authSessionService.subscribe(setSession), [authSessionService]);
   useEffect(() => {
-    void authSessionService.restore();
-  }, [authSessionService]);
+    if (!interactive) return undefined;
+    if (!mountedInactiveRef.current) {
+      void authSessionService.restore();
+      return undefined;
+    }
+
+    const restoreTimeout = window.setTimeout(() => {
+      void authSessionService.restore();
+    }, 700);
+    return () => window.clearTimeout(restoreTimeout);
+  }, [authSessionService, interactive]);
   useEffect(() => {
-    if (isAdmin) setActiveSection("admin");
+    if (!onReady) return undefined;
+    let firstFrame = 0;
+    let secondFrame = 0;
+    const settleTimeout = window.setTimeout(() => {
+      firstFrame = window.requestAnimationFrame(() => {
+        secondFrame = window.requestAnimationFrame(onReady);
+      });
+    }, 220);
+    return () => {
+      window.clearTimeout(settleTimeout);
+      if (firstFrame) window.cancelAnimationFrame(firstFrame);
+      if (secondFrame) window.cancelAnimationFrame(secondFrame);
+    };
+  }, [onReady]);
+  useEffect(() => {
+    if (isAdmin && !explicitPublicSectionRef.current) setActiveSection("admin");
     else setActiveSection((current) => (current === "admin" ? "quotes" : current));
   }, [isAdmin]);
   useEffect(() => {
+    if (routeSource !== "external" || !WORKSPACE_SECTIONS.some((section) => section.id === requestedSection)) return;
+    explicitPublicSectionRef.current = true;
+    setActiveSection(requestedSection);
+  }, [requestedSection, routeSource]);
+  useEffect(() => {
+    if (!interactive) return undefined;
     const workspace = workspaceRef.current;
     const scrollContainer = workspace?.closest(".monitor-app");
     const mobileQuery = window.matchMedia?.("(max-width: 900px)");
@@ -104,7 +148,7 @@ export function ProductionWorkspace({
       scrollContainer.removeEventListener("scroll", handleScroll);
       mobileQuery.removeEventListener?.("change", handleViewportChange);
     };
-  }, []);
+  }, [interactive]);
 
   useEffect(() => {
     if (authOpen) setHeaderHidden(false);
@@ -151,7 +195,7 @@ export function ProductionWorkspace({
           </span>
           <span className="workspace-back-label">Volver</span>
         </button>
-        <span className="workspace-brand" aria-label="Chris">
+        <span className="workspace-brand" aria-label="Chri5tyan">
           <img src={chrisLogoUrl} alt="" aria-hidden="true" />
         </span>
         <nav className="workspace-navigation" aria-label="Navegación principal">
@@ -161,7 +205,11 @@ export function ProductionWorkspace({
                 key={section.id}
                 type="button"
                 data-active={activeSection === section.id}
-                onClick={() => setActiveSection(section.id)}
+                onClick={() => {
+                  explicitPublicSectionRef.current = section.id !== "admin";
+                  setActiveSection(section.id);
+                  if (section.id !== "admin") onSectionChange(section.id);
+                }}
               >
                 {section.label}
               </button>
@@ -171,9 +219,10 @@ export function ProductionWorkspace({
             user={session?.user ?? null}
             navigationKey={activeSection}
             onLogin={() => setAuthOpen(true)}
-            onLogout={() => {
+            onLogout={async () => {
+              await authSessionService.logout();
               setActiveSection("quotes");
-              authSessionService.logout();
+              onSectionChange("quotes");
             }}
           />
         </nav>
@@ -183,10 +232,9 @@ export function ProductionWorkspace({
           {activeSection === "quotes" && (
             <QuotesView
               catalogService={catalogService}
-              createCinemaRequestUseCase={createCinemaRequestUseCase}
               exportProductionQuoteUseCase={exportProductionQuoteUseCase}
-              runProtected={runProtected}
-              user={session?.user ?? null}
+              quoteWhatsappNumber={quoteWhatsappNumber}
+              onOpenPortfolio={onOpenPortfolio}
             />
           )}
           {activeSection === "casting" && (
@@ -197,16 +245,33 @@ export function ProductionWorkspace({
             />
           )}
           {activeSection === "locations" && (
-            <LocationsView catalogService={catalogService} runProtected={runProtected} />
+            <LocationsView
+              catalogService={catalogService}
+              runProtected={runProtected}
+              user={session?.user ?? null}
+            />
           )}
           {activeSection === "equipment" && (
-            <EquipmentView catalogService={catalogService} />
+            <EquipmentView catalogService={catalogService} runProtected={runProtected} />
           )}
           {activeSection === "admin" && isAdmin && (
-            <AdminView catalogService={catalogService} />
+            <AdminView
+              catalogService={catalogService}
+              user={session?.user ?? null}
+              runProtected={runProtected}
+              CastingEditor={CastingView}
+              LocationEditor={LocationsView}
+            />
           )}
         </Suspense>
       </main>
+      <footer className="workspace-legal-footer" aria-label="Información legal">
+        <span>Chri5tyan</span>
+        <nav aria-label="Documentos legales">
+          <a href="./terminos/" target="_blank" rel="noopener noreferrer" title="Abrir términos y condiciones en otra pestaña">Términos y condiciones</a>
+          <a href="./privacidad/" target="_blank" rel="noopener noreferrer" title="Abrir privacidad en otra pestaña">Privacidad</a>
+        </nav>
+      </footer>
       {authOpen && (
         <Suspense fallback={null}>
           <AuthDialog

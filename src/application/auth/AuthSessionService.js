@@ -38,15 +38,29 @@ export class AuthSessionService {
     return this.authGateway.register(account);
   }
 
-  async verifyEmail(token) {
-    return this.authGateway.verifyEmail(token);
+  getLegalDocuments(signal) {
+    return this.authGateway.getLegalDocuments(signal);
+  }
+
+  async verifyEmail(email, code) {
+    return this.authGateway.verifyEmail(email, code);
   }
 
   async resendVerification(email) {
     return this.authGateway.resendVerification(email);
   }
 
-  logout() {
+  async forgotPassword(email) {
+    return this.authGateway.forgotPassword(email);
+  }
+
+  async resetPassword(token, newPassword) {
+    return this.authGateway.resetPassword(token, newPassword);
+  }
+
+  async logout() {
+    if (!this.sessionStore.get()) return;
+    await this.authGateway.logout();
     this.sessionStore.clear();
   }
 

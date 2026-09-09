@@ -47,6 +47,54 @@ test("usa los ejemplos locales cuando el catálogo no está disponible", async (
   assert.equal(result.fallback, true);
 });
 
+test("expone el código interno del equipo en el catálogo público", async () => {
+  const service = new CatalogService({
+    catalogGateway: {
+      listEquipment: async () => ({
+        content: [{
+          id: "equipment-coded",
+          name: "Sony FX3",
+          code: "CAM-001",
+          categoryName: "Cámara",
+          specifications: "4K",
+          availabilityStatus: "AVAILABLE",
+          dailyRate: 80,
+          fulfillment: { studioPickupAvailable: true, deliveryAvailable: true, deliveryFee: "12.50" },
+          images: [],
+        }],
+        last: true,
+      }),
+      resolveMediaUrl: (path) => path,
+    },
+  });
+
+  const [equipment] = (await service.listEquipment({ page: 0 })).records;
+
+  assert.equal(equipment.code, "CAM-001");
+  assert.deepEqual(equipment.cardDetails, ["Código CAM-001"]);
+  assert.deepEqual(equipment.fulfillment, { studioPickupAvailable: true, deliveryAvailable: true, deliveryFee: 12.5 });
+});
+
+test("conserva el código remoto en equipos visuales precargados", async () => {
+  const service = new CatalogService({
+    catalogGateway: {
+      listEquipment: async () => ({
+        content: [{
+          id: "seeded-equipment",
+          sampleKey: "equipment-sony-fx3",
+          code: "CAM-SEED-01",
+        }],
+        last: true,
+      }),
+    },
+  });
+
+  const [equipment] = (await service.listEquipment({ page: 0 })).records;
+
+  assert.equal(equipment.code, "CAM-SEED-01");
+  assert.ok(equipment.cardDetails.includes("Código CAM-SEED-01"));
+});
+
 test("no oculta errores de validación del servidor con datos locales", async () => {
   const service = new CatalogService({
     catalogGateway: {
@@ -87,7 +135,7 @@ test("separa textos narrativos de los datos compactos del catálogo público", a
           fullName: "Ana Torres",
           age: 27,
           heightCm: 168,
-          experience: "Experiencia extensa en publicidad, cine y producciones internacionales.",
+          aboutMe: "Experiencia extensa en publicidad, cine y producciones internacionales.",
           availability: "Fines de semana",
           rates: {},
           images: [],
@@ -102,6 +150,36 @@ test("separa textos narrativos de los datos compactos del catálogo público", a
   assert.equal(result.records[0].summary, "Experiencia extensa en publicidad, cine y producciones internacionales.");
   assert.deepEqual(result.records[0].cardDetails, ["27 años", "1.68 m"]);
   assert.ok(result.records[0].details.includes(result.records[0].summary));
+});
+
+test("separa el headshot del casting y la portada elegida para la tarjeta", async () => {
+  const service = new CatalogService({
+    catalogGateway: {
+      listCasting: async () => ({
+        content: [{
+          id: "casting-images",
+          fullName: "Ana Torres",
+          age: 27,
+          heightCm: 168,
+          availability: "Disponible",
+          rates: {},
+          headshot: { id: "headshot", url: "/headshot.jpg" },
+          fullBodyPhoto: { id: "body", url: "/body.jpg" },
+          additionalPhotos: [
+            { id: "cover", url: "/cover.jpg", sortOrder: 0 },
+            { id: "other", url: "/other.jpg", sortOrder: 1 },
+          ],
+        }],
+        last: true,
+      }),
+      resolveMediaUrl: (path) => `https://api.example.com${path}`,
+    },
+  });
+
+  const [record] = (await service.listCasting({ page: 0 })).records;
+  assert.equal(record.kind, "casting");
+  assert.equal(record.avatarImageUrl, "https://api.example.com/headshot.jpg");
+  assert.equal(record.coverImageUrl, "https://api.example.com/cover.jpg");
 });
 
 test("usa el catálogo geográfico local solamente como respaldo recuperable", async () => {
@@ -124,10 +202,10 @@ test("adapta la cola administrativa y resuelve sus archivos en orden", async () 
         id: "casting-1",
         fullName: "Ana Torres",
         status: "PENDING",
-        images: [
-          { id: "media-2", url: "/media/2.jpg", sortOrder: 2 },
-          { id: "media-1", url: "/media/1.jpg", sortOrder: 1 },
-        ],
+        headshot: { id: "media-1", url: "/media/1.jpg", sortOrder: 0 },
+        fullBodyPhoto: { id: "media-2", url: "/media/2.jpg", sortOrder: 0 },
+        profilePhoto: null,
+        additionalPhotos: [],
       }],
       page: 0,
       totalElements: 21,
@@ -177,7 +255,10 @@ test("obtiene el perfil propio más reciente con sus archivos resueltos", async 
           id: "casting-own",
           fullName: "Perfil propio",
           status: "APPROVED",
-          images: [{ id: "media-1", url: "/media/1", sortOrder: 0 }],
+          headshot: { id: "media-1", url: "/media/1", sortOrder: 0 },
+          fullBodyPhoto: null,
+          profilePhoto: null,
+          additionalPhotos: [],
         }],
       }),
       resolveMediaUrl: (path) => `https://api.example.com${path}`,
@@ -204,7 +285,7 @@ test("informa que la cuenta todavía no tiene perfil de casting", async () => {
 test("resuelve los archivos de equipos administrativos y piezas de portafolio", async () => {
   const gateway = {
     listEquipmentAdmin: async () => ({
-      content: [{ id: "equipment-1", images: [{ id: "image-1", url: "/media/equipment" }] }],
+      content: [{ id: "equipment-1", code: "CAM-001", images: [{ id: "image-1", url: "/media/equipment" }] }],
       page: 0,
       totalElements: 1,
       totalPages: 1,
@@ -230,6 +311,54 @@ test("resuelve los archivos de equipos administrativos y piezas de portafolio", 
   const portfolio = await service.listPortfolio({ page: 0 });
 
   assert.equal(equipment.records[0].images[0].url, "https://api.example.com/media/equipment");
+  assert.equal(equipment.records[0].code, "CAM-001");
   assert.equal(portfolio.records[0].media.url, "https://api.example.com/media/video");
   assert.equal(portfolio.records[0].cover.url, "https://api.example.com/media/cover");
+});
+
+test("carga todas las páginas administrativas de locaciones y castings para el portafolio", async () => {
+  const locationCalls = [];
+  const castingCalls = [];
+  const response = (content, page, last) => ({ content, page, totalElements: 2, totalPages: 2, last });
+  const service = new CatalogService({
+    catalogGateway: {
+      listLocationsAdmin: async (parameters) => {
+        locationCalls.push(parameters);
+        return response([{ id: `location-${parameters.page}`, images: [], status: "APPROVED" }], parameters.page, parameters.page === 1);
+      },
+      listCastingAdmin: async (parameters) => {
+        castingCalls.push(parameters);
+        return response([{ id: `casting-${parameters.page}`, additionalPhotos: [], status: "APPROVED" }], parameters.page, parameters.page === 1);
+      },
+    },
+  });
+
+  const [locations, castings] = await Promise.all([
+    service.listPortfolioLocations(),
+    service.listPortfolioCastings(),
+  ]);
+
+  assert.deepEqual(locations.map((item) => item.id), ["location-0", "location-1"]);
+  assert.deepEqual(castings.map((item) => item.id), ["casting-0", "casting-1"]);
+  assert.deepEqual(locationCalls.map(({ status, page }) => ({ status, page })), [{ status: undefined, page: 0 }, { status: undefined, page: 1 }]);
+  assert.deepEqual(castingCalls.map(({ status, page }) => ({ status, page })), [{ status: undefined, page: 0 }, { status: undefined, page: 1 }]);
+});
+
+test("abre fichas de relaciones demo sin enviar identificadores no UUID al backend", async () => {
+  let remoteRequests = 0;
+  const service = new CatalogService({
+    catalogGateway: {
+      getCasting: async () => { remoteRequests += 1; throw new Error("No debería consultar el backend"); },
+      getLocation: async () => { remoteRequests += 1; throw new Error("No debería consultar el backend"); },
+    },
+  });
+
+  const casting = await service.getCasting("casting-ana-torres");
+  const location = await service.getLocation("location-loft-urdesa");
+
+  assert.equal(casting.name, "Ana T.");
+  assert.equal(casting.isSample, true);
+  assert.equal(location.name, "Loft Centro Histórico");
+  assert.equal(location.productionFeatures.wifiAvailable, true);
+  assert.equal(remoteRequests, 0);
 });

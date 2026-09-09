@@ -4,12 +4,9 @@ import {
   hasProductionAssistant,
 } from "../../../domain/production/productionQuote.js";
 
-const PHOTO_LAYER_COUNTS = Object.freeze({
-  [PHOTO_PACKAGES[0]]: 0,
-  [PHOTO_PACKAGES[1]]: 1,
-  [PHOTO_PACKAGES[2]]: 2,
-  [PHOTO_PACKAGES[3]]: 3,
-});
+
+// A visual limit only: every selected profile remains in pricing and the PDF.
+export const MAX_VISIBLE_CASTING = 4;
 
 function createRepeatedLayers(kind, count, asset = kind) {
   return Array.from({ length: count }, (_, index) => ({
@@ -29,7 +26,7 @@ export function getQuoteSceneLayers(quote, production) {
     production.maximumLights,
     Math.max(production.minimumLights, quote.lights),
   );
-  const castingCount = quote.castingSelections.length;
+  const castingCount = Math.min(quote.castingSelections.length, MAX_VISIBLE_CASTING);
   const layers = [
     ...createRepeatedLayers("camera", cameraCount),
     ...createRepeatedLayers("light", lightCount, "softbox"),
@@ -46,7 +43,7 @@ export function getQuoteSceneLayers(quote, production) {
     layers.push({ id: "gaffer", kind: "gaffer", asset: "gaffer", slot: 0 });
   }
 
-  const photoCount = PHOTO_LAYER_COUNTS[quote.photos] ?? 0;
+  const photoCount = Math.max(0, Math.min(3, PHOTO_PACKAGES.indexOf(quote.photos)));
   layers.push(...createRepeatedLayers("photo", photoCount));
 
   if (quote.extras.includes(QUOTE_EXTRA.SMOKE_MACHINE)) {
@@ -80,7 +77,7 @@ export function describeQuoteScene(quote, production) {
         : "personas de casting"}`,
     );
   }
-  if (quote.makeup) details.push("estación de maquillaje");
+  if (quote.makeup) details.push("artista de maquillaje con brochas y paleta");
   if (quote.professionalSound) details.push("sonido profesional");
   if (hasProductionAssistant(quote)) details.push("gaffer o asistente");
   if (quote.photos !== PHOTO_PACKAGES[0]) {

@@ -20,9 +20,14 @@ const DESKTOP_ACTIONS = [
 export function ViewerScene({
   activeMonitorView = 0,
   cameraResetKey = 0,
+  portfolioRequestKey = 0,
+  screenRequestKey = 0,
+  screenRequestSource = null,
+  onCameraReturnComplete,
   lowPowerMode = false,
   modelAsset,
   monitorContentVisible = false,
+  onboardingMounted = false,
   onboardingVisible = false,
   onActiveMonitorViewChange = () => {},
   onMonitorClose = () => {},
@@ -40,21 +45,44 @@ export function ViewerScene({
   const [phoneScreenAnchor, setPhoneScreenAnchor] = useState(null);
   const [focusedScreen, setFocusedScreen] = useState(null);
   const [phoneUnlocking, setPhoneUnlocking] = useState(false);
+  const [phoneContentShown, setPhoneContentShown] = useState(false);
   const [hasModelLights, setHasModelLights] = useState(false);
   const [viewResetKey, setViewResetKey] = useState(0);
   const [desktopActionIndex, setDesktopActionIndex] = useState(0);
   const phoneUnlockTimeoutRef = useRef(null);
+  const monitorOpenFrameRef = useRef(null);
   const lastCameraResetKeyRef = useRef(cameraResetKey);
+  const lastPortfolioRequestKeyRef = useRef(portfolioRequestKey);
+  const lastScreenRequestKeyRef = useRef(screenRequestKey);
   const handleModelReady = useCallback(() => {
     setModelReady(true);
     onWorldReady();
   }, [onWorldReady]);
   const handleScreenOpen = useCallback((screen) => {
     setFocusedScreen(screen);
-    onMonitorOpen(screen);
+    window.cancelAnimationFrame(monitorOpenFrameRef.current);
+    monitorOpenFrameRef.current = window.requestAnimationFrame(() => {
+      monitorOpenFrameRef.current = null;
+      onMonitorOpen(screen);
+    });
   }, [onMonitorOpen]);
+
+  useEffect(() => {
+    if (portfolioRequestKey === lastPortfolioRequestKeyRef.current || !phoneScreenAnchor) return;
+    lastPortfolioRequestKeyRef.current = portfolioRequestKey;
+    handleScreenOpen(PHONE_SCREEN);
+  }, [handleScreenOpen, phoneScreenAnchor, portfolioRequestKey]);
+  useEffect(() => {
+    if (screenRequestKey === lastScreenRequestKeyRef.current || !screenRequestSource) return;
+    const anchor = screenRequestSource === PHONE_SCREEN ? phoneScreenAnchor : screenAnchor;
+    if (!anchor) return;
+    lastScreenRequestKeyRef.current = screenRequestKey;
+    handleScreenOpen(screenRequestSource);
+  }, [handleScreenOpen, phoneScreenAnchor, screenAnchor, screenRequestKey, screenRequestSource]);
   const handleScreenFocus = useCallback((screen) => setFocusedScreen(screen), []);
   const handleReturnToNormal = useCallback(() => {
+    window.cancelAnimationFrame(monitorOpenFrameRef.current);
+    monitorOpenFrameRef.current = null;
     window.clearTimeout(phoneUnlockTimeoutRef.current);
     phoneUnlockTimeoutRef.current = null;
     setPhoneUnlocking(false);
@@ -89,10 +117,18 @@ export function ViewerScene({
     setViewResetKey((currentKey) => currentKey + 1);
   }, [cameraResetKey]);
 
-  useEffect(
-    () => () => window.clearTimeout(phoneUnlockTimeoutRef.current),
-    [],
-  );
+  useEffect(() => {
+    if (focusedScreen !== PHONE_SCREEN) {
+      setPhoneContentShown(false);
+      return;
+    }
+    if (monitorContentVisible) setPhoneContentShown(true);
+  }, [focusedScreen, monitorContentVisible]);
+
+  useEffect(() => () => {
+    window.clearTimeout(phoneUnlockTimeoutRef.current);
+    window.cancelAnimationFrame(monitorOpenFrameRef.current);
+  }, []);
 
   useEffect(() => {
     const actionInterval = window.setInterval(() => {
@@ -117,6 +153,7 @@ export function ViewerScene({
         onReady={handleModelReady}
         onScreenAnchor={setScreenAnchor}
         onPhoneScreenAnchor={setPhoneScreenAnchor}
+        onPhoneScreenActivate={() => handleScreenOpen(PHONE_SCREEN)}
         onExportedLightsChange={setHasModelLights}
       />
       {!lowPowerMode && <WindowGodRays enabled={modelReady && !focusedScreen} />}
@@ -124,6 +161,7 @@ export function ViewerScene({
         activeView={activeMonitorView}
         anchor={screenAnchor}
         guideLabel={desktopAction}
+        guideMounted={onboardingMounted}
         guidePrimary
         guideVisible={onboardingVisible}
         idleCta="Explorar"
@@ -141,12 +179,13 @@ export function ViewerScene({
         contentScaleY={0.95}
         glowColor="#ffffff"
         guideLabel="Ver portafolio"
+        guideMounted={onboardingMounted}
         guideOffsetXScale={0.88}
         guideVisible={onboardingVisible}
         idleBackground="#000000"
         idleCta=""
-        idleHitAreaHeightScale={1.344}
-        idleHitAreaWidthScale={1.86}
+        idleHitAreaEnabled={false}
+        idleVisualsVisible={!phoneContentShown}
         idleTextColor="#ffffff"
         isOpen={monitorContentVisible && focusedScreen === PHONE_SCREEN}
         isFocused={focusedScreen === PHONE_SCREEN}
@@ -165,6 +204,7 @@ export function ViewerScene({
         enabled={modelReady}
         focusAnchor={focusedScreen ? activeAnchor : null}
         onFocusComplete={handleFocusComplete}
+        onReturnComplete={onCameraReturnComplete}
         resetKey={viewResetKey}
       />
     </>

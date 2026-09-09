@@ -24,7 +24,7 @@ export const SCREEN_VIEWS = [
     id: "home",
     label: "Inicio",
     accent: "#ffffff",
-    eyebrow: "Chris Studio",
+    eyebrow: "Chri5tyan",
     title: "Panel creativo",
     copy: "Una experiencia web compacta dentro del monitor.",
     stat: "Live",

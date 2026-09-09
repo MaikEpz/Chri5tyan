@@ -153,6 +153,12 @@
   font-size: 0.82rem;
 }
 
+.workspace-logout-confirmation .workspace-logout-error {
+  color: #ff9b9b;
+  font-size: 0.72rem;
+  line-height: 1.35;
+}
+
 .workspace-logout-confirmation > div {
   display: grid;
   grid-template-columns: 1fr 1fr;

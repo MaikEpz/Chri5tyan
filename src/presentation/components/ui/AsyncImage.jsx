@@ -68,20 +68,26 @@ export function AsyncImage({
 export function AsyncVideo({
   className = "",
   errorMessage = "No se pudo cargar el video",
+  mediaRef,
   onError,
   onLoadedData,
+  onReady,
   poster,
   src,
   wrapperClassName = "",
   ...videoProps
 }) {
   const videoRef = useRef(null);
+  const callbacksRef = useRef({ mediaRef, onError, onLoadedData, onReady });
   const [status, setStatus] = useState(src ? "loading" : "error");
+  callbacksRef.current = { mediaRef, onError, onLoadedData, onReady };
 
   const resolveCachedVideo = useCallback((video) => {
     videoRef.current = video;
+    callbacksRef.current.mediaRef?.(video);
     if (!video || !src || video.readyState < 2) return;
     setStatus("loaded");
+    callbacksRef.current.onReady?.(video);
   }, [src]);
 
   useEffect(() => {
@@ -93,7 +99,7 @@ export function AsyncVideo({
     <span className={classNames("async-image-frame", wrapperClassName)} data-image-state={status} aria-busy={status === "loading" || undefined}>
       {status === "loading" && <span className="async-image-skeleton" aria-hidden="true" />}
       {status === "error" && <span className="async-image-error" role="img" aria-label={errorMessage}>{errorMessage}</span>}
-      {src && <video {...videoProps} key={`${src}:${poster || ""}`} ref={resolveCachedVideo} className={classNames("async-image-content", className)} src={src} poster={poster} onLoadedData={(event) => { setStatus("loaded"); onLoadedData?.(event); }} onError={(event) => { setStatus("error"); onError?.(event); }} />}
+      {src && <video {...videoProps} key={`${src}:${poster || ""}`} ref={resolveCachedVideo} className={classNames("async-image-content", className)} src={src} poster={poster} onLoadedData={(event) => { setStatus("loaded"); callbacksRef.current.onReady?.(event.currentTarget); callbacksRef.current.onLoadedData?.(event); }} onError={(event) => { setStatus("error"); callbacksRef.current.onError?.(event); }} />}
     </span>
   );
 }

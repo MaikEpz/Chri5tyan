@@ -1,9 +1,7 @@
+import { locationQuoteRateLabel } from "../../../domain/catalog/locationRates.js";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useDesktopQuoteVisualPortal } from "./useDesktopQuoteVisualPortal.js";
 import { createPortal } from "react-dom";
-import {
-  PHOTO_PACKAGES,
-  QUOTE_EXTRA,
-} from "../../../domain/production/productionQuote.js";
 import {
   ConfigSection,
   QuantityControl,
@@ -12,9 +10,9 @@ import {
 } from "./QuoteControls.jsx";
 import { QuoteStudioPreview } from "./QuoteStudioPreview.jsx";
 import { QuoteResourceExplorer } from "./QuoteResourceExplorer.jsx";
+import { QuoteCompletionDialog } from "./QuoteCompletionDialog.jsx";
 import { useProductionQuote } from "./useProductionQuote.js";
 
-const AVAILABLE_EXTRAS = Object.freeze(Object.values(QUOTE_EXTRA));
 const USD_FORMATTER = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
@@ -78,65 +76,11 @@ function useQuoteStickyViewportEffects({ contentRef, isDesktop, visualRef }) {
   }, [contentRef, isDesktop, visualRef]);
 }
 
-function useDesktopQuoteVisualPortal(visualRef) {
-  const [isDesktop, setIsDesktop] = useState(() => window.innerWidth > 900);
-  const [portalTarget, setPortalTarget] = useState(null);
-  const placeholderRef = useRef(null);
-
-  useEffect(() => {
-    if (typeof window.matchMedia !== "function") {
-      const updateDesktopMode = () => setIsDesktop(window.innerWidth > 900);
-      window.addEventListener("resize", updateDesktopMode);
-      updateDesktopMode();
-      return () => window.removeEventListener("resize", updateDesktopMode);
-    }
-
-    const mediaQuery = window.matchMedia("(min-width: 901px)");
-    const updateDesktopMode = () => setIsDesktop(mediaQuery.matches);
-    mediaQuery.addEventListener("change", updateDesktopMode);
-    updateDesktopMode();
-    return () => mediaQuery.removeEventListener("change", updateDesktopMode);
-  }, []);
-
-  useLayoutEffect(() => {
-    setPortalTarget(
-      isDesktop ? document.querySelector(".monitor-immersive-shell") : null,
-    );
-  }, [isDesktop]);
-
-  useLayoutEffect(() => {
-    if (!portalTarget) return undefined;
-    const placeholder = placeholderRef.current;
-    const visual = visualRef.current;
-    if (!placeholder || !visual) return undefined;
-
-    const updatePlacement = () => {
-      const rect = placeholder.getBoundingClientRect();
-      visual.style.setProperty("--quote-desktop-left", `${rect.left}px`);
-      visual.style.setProperty("--quote-desktop-width", `${rect.width}px`);
-    };
-
-    const resizeObserver = typeof ResizeObserver === "undefined"
-      ? null
-      : new ResizeObserver(updatePlacement);
-    resizeObserver?.observe(placeholder);
-    window.addEventListener("resize", updatePlacement);
-    updatePlacement();
-
-    return () => {
-      resizeObserver?.disconnect();
-      window.removeEventListener("resize", updatePlacement);
-      visual.style.removeProperty("--quote-desktop-left");
-      visual.style.removeProperty("--quote-desktop-width");
-    };
-  }, [portalTarget, visualRef]);
-
-  return { isDesktop, placeholderRef, portalTarget };
-}
 
 export function QuoteConfigurator({
   catalogService,
   exportProductionQuoteUseCase,
+  quoteWhatsappNumber,
   intro,
   type,
   tabs,
@@ -146,6 +90,7 @@ export function QuoteConfigurator({
     production,
     pricing,
     minimumHours,
+    hoursBreakdown,
     hasAssistant,
     setQuantity,
     setOption,
@@ -215,7 +160,9 @@ export function QuoteConfigurator({
             />
             <div className={`info-row${hasAssistant ? " is-active" : ""}`}>
               <span>{hasAssistant ? "✓" : "i"}</span>
-              {hasAssistant ? "Gaffer / Asistente incluido" : "Gaffer desde 3 luces"}
+              {hasAssistant
+                ? `Gaffer / Asistente · ${additionalPrice(production.prices.productionAssistant)}`
+                : `Gaffer desde 3 luces · ${additionalPrice(production.prices.productionAssistant)}`}
             </div>
           </ConfigSection>
 
@@ -227,12 +174,18 @@ export function QuoteConfigurator({
               priceHint={additionalPrice(production.prices.additionalHour, "c/u")}
               onChange={(value) => setQuantity("hours", value)}
             />
+            <p className="config-note" aria-live="polite">
+              {hoursBreakdown.videoHours > 0
+                ? `Incluye ${hoursBreakdown.videoHours} h extra por videos adicionales.`
+                : null}
+            </p>
             <ToggleControl
               label="Maquillaje"
               hint={production.makeupByDefault
                 ? "Incluido en el precio base"
                 : additionalPrice(production.prices.makeup)}
               checked={quote.makeup}
+              disabled={production.makeupByDefault}
               onChange={(value) => setOption("makeup", value)}
             />
             <ToggleControl
@@ -241,6 +194,7 @@ export function QuoteConfigurator({
                 ? "Incluido en el precio base"
                 : additionalPrice(production.prices.professionalSound)}
               checked={quote.professionalSound}
+              disabled={production.professionalSoundByDefault}
               onChange={(value) => setOption("professionalSound", value)}
             />
           </ConfigSection>
@@ -254,12 +208,12 @@ export function QuoteConfigurator({
               onChange={(value) => setQuantity("videos", value)}
             />
             <p className="config-note">
-              Cada video adicional suma edición y {production.hoursPerExtraVideo} {production.hoursPerExtraVideo === 1 ? "hora" : "horas"} de producción.
+              Cada video adicional suma {production.hoursPerExtraVideo === 1 ? "una hora" : `${production.hoursPerExtraVideo} horas`} de producción.
             </p>
-            <div className="select-field">
+            <div className="select-field photo-package-field">
               <span>Fotografías</span>
               <PhotoPackageSelect
-                options={PHOTO_PACKAGES}
+                options={(production.photoPackages || []).filter((item) => item.active !== false).map((item) => item.name)}
                 prices={production.prices.photos}
                 value={quote.photos}
                 onChange={(value) => setOption("photos", value)}
@@ -267,7 +221,19 @@ export function QuoteConfigurator({
             </div>
           </ConfigSection>
 
-          <ConfigSection title="Talento y espacios" index="04">
+          <ConfigSection title="Extras" index="04">
+            {(production.extras || []).filter((item) => item.active !== false).map((item) => item.name).map((extra) => (
+              <ToggleControl
+                key={extra}
+                label={extra}
+                hint={additionalPrice(production.prices.extras[extra])}
+                checked={quote.extras.includes(extra)}
+                onChange={() => toggleExtra(extra)}
+              />
+            ))}
+          </ConfigSection>
+
+          <ConfigSection title="Talento y espacios" index="05">
             <QuoteResourceControl
               label="Casting"
               value={quote.castingSelections.length
@@ -280,34 +246,18 @@ export function QuoteConfigurator({
               label="Locación"
               value={quote.locationSelection?.name || "Elige el espacio para la producción"}
               meta={quote.locationSelection
-                ? `1 locación · ${formatUsd(quote.locationSelection.rate.value)} / hora`
+                ? `1 locación · ${formatUsd(quote.locationSelection.rate.value)} / ${locationQuoteRateLabel(quote.locationSelection.rate.unit)}`
                 : "0 locaciones"}
               onClick={() => setResourceExplorerTab("locations")}
             />
           </ConfigSection>
         </div>
 
-        <section className="config-card extras-card">
-          <div><span className="config-kicker">05</span><h3>Extras</h3></div>
-          <div className="option-chips">
-            {AVAILABLE_EXTRAS.map((extra) => (
-              <button
-                key={extra}
-                type="button"
-                data-selected={quote.extras.includes(extra)}
-                onClick={() => toggleExtra(extra)}
-              >
-                <span>{quote.extras.includes(extra) ? "✓" : "+"}</span>
-                {extra}
-                <small>+{formatUsd(production.prices.extras[extra])}</small>
-              </button>
-            ))}
-          </div>
-        </section>
           </div>
 
           <QuoteSummary
             exportProductionQuoteUseCase={exportProductionQuoteUseCase}
+            quoteWhatsappNumber={quoteWhatsappNumber}
             quote={quote}
             production={production}
             pricing={pricing}
@@ -383,6 +333,7 @@ function PhotoPackageSelect({ options, prices, value, onChange }) {
         ref={triggerRef}
         className="photo-select-trigger"
         type="button"
+        aria-label={`Fotografías: ${value}, ${describePrice(value)}`}
         aria-expanded={open}
         aria-haspopup="listbox"
         onClick={() => setOpen((current) => !current)}
@@ -418,13 +369,14 @@ function PhotoPackageSelect({ options, prices, value, onChange }) {
 
 function QuoteSummary({
   exportProductionQuoteUseCase,
+  quoteWhatsappNumber,
   quote,
   production,
   pricing,
 }) {
   const summaryRef = useRef(null);
-  const [isGeneratingPdf, setIsGeneratingPdf] = useState(false);
-  const [pdfError, setPdfError] = useState("");
+  const continueRef = useRef(null);
+  const [completionSnapshot, setCompletionSnapshot] = useState(null);
 
   useLayoutEffect(() => {
     const summary = summaryRef.current;
@@ -462,17 +414,8 @@ function QuoteSummary({
     };
   }, []);
 
-  const handleDownloadPdf = async () => {
-    setIsGeneratingPdf(true);
-    setPdfError("");
-    try {
-      await exportProductionQuoteUseCase.execute({ quote, production, pricing });
-    } catch (error) {
-      console.error("No se pudo generar la cotización en PDF.", error);
-      setPdfError("No se pudo generar el PDF. Inténtalo nuevamente.");
-    } finally {
-      setIsGeneratingPdf(false);
-    }
+  const handleContinue = () => {
+    setCompletionSnapshot(structuredClone({ quote, production, pricing, generatedAt: new Date() }));
   };
 
   return (
@@ -513,18 +456,23 @@ function QuoteSummary({
         ))}
       </div>
       <button
+        ref={continueRef}
         className="primary-action"
         type="button"
-        aria-busy={isGeneratingPdf}
-        disabled={isGeneratingPdf}
-        onClick={handleDownloadPdf}
+        onClick={handleContinue}
       >
-        {isGeneratingPdf
-          ? "Generando PDF…"
-          : `Continuar · ${formatUsd(pricing.total)}`}
+        {`Continuar · ${formatUsd(pricing.total)}`}
       </button>
-      {pdfError && <small className="quote-pdf-error" role="alert">{pdfError}</small>}
       <small>Estimación interactiva en dólares estadounidenses. El valor final puede ajustarse según locación y requerimientos especiales.</small>
+      {completionSnapshot && (
+        <QuoteCompletionDialog
+          snapshot={completionSnapshot}
+          exportProductionQuoteUseCase={exportProductionQuoteUseCase}
+          whatsappNumber={quoteWhatsappNumber}
+          returnFocusRef={continueRef}
+          onClose={() => setCompletionSnapshot(null)}
+        />
+      )}
     </aside>
   );
 }

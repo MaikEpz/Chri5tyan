@@ -1,24 +1,53 @@
-import { useState } from "react";
-import { PRODUCTION_TYPE } from "../../../domain/production/productionTypes.js";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import cinemaProductionImage from "../../../assets/quotes/cinema-production.webp";
+import { configureProductionCatalog, getFallbackQuoteConfiguration, PRODUCTION_TYPE } from "../../../domain/production/productionTypes.js";
 import { Tabs } from "../../components/layout/Tabs.jsx";
-import { ViewIntro } from "../../components/layout/ViewIntro.jsx";
+import { Button } from "../../components/ui/Button.jsx";
 import { QuoteConfigurator } from "./QuoteConfigurator.jsx";
+import { useDesktopQuoteVisualPortal } from "./useDesktopQuoteVisualPortal.js";
 
 export function QuotesView({
   catalogService,
-  createCinemaRequestUseCase,
   exportProductionQuoteUseCase,
-  runProtected,
-  user,
+  quoteWhatsappNumber,
+  onOpenPortfolio,
 }) {
-  const [productionType, setProductionType] = useState(PRODUCTION_TYPE.REEL);
+  const synchronousFallback = typeof catalogService.getProductionQuoteConfiguration !== "function" ? getFallbackQuoteConfiguration() : null;
+  const [productionType, setProductionType] = useState(() => synchronousFallback?.productions?.[0]?.id?.toLowerCase() || null);
+  const [configuration, setConfiguration] = useState(synchronousFallback);
+  const [loadError, setLoadError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    if (typeof catalogService.getProductionQuoteConfiguration !== "function") {
+      configureProductionCatalog(synchronousFallback);
+      return undefined;
+    }
+    const controller = new AbortController();
+    setLoadError("");
+    const request = catalogService.getProductionQuoteConfiguration(controller.signal);
+    Promise.resolve(request)
+      .then((value) => {
+        if (controller.signal.aborted) return;
+        configureProductionCatalog(value);
+        setConfiguration(value);
+        const first = value.productions?.[0]?.id?.toLowerCase();
+        setProductionType((current) => current && value.productions.some((item) => item.id.toLowerCase() === current) ? current : first || (value.cinema?.active ? PRODUCTION_TYPE.CINEMA : null));
+      })
+      .catch((error) => { if (error?.name !== "AbortError") setLoadError(error?.message || "No se pudo cargar la configuración de cotizaciones."); });
+    return () => controller.abort();
+  }, [catalogService, reloadKey]);
+
+  if (loadError) return <div className="workspace-view"><section className="config-card"><h2>No pudimos cargar las cotizaciones</h2><p>{loadError}</p><Button onClick={() => setReloadKey((value) => value + 1)}>Reintentar</Button></section></div>;
+  if (!configuration || !productionType) return <div className="workspace-view"><p role="status">Cargando configuración de cotizaciones…</p></div>;
 
   const intro = (
-    <ViewIntro
-      eyebrow="Cotizaciones"
-      title="Diseña tu producción"
-      copy="Configura los recursos. Los mínimos se ajustan automáticamente según el proyecto."
-    />
+    <header className="quote-intro">
+      <span>Cotizaciones</span>
+      <h1>Diseña tu producción</h1>
+      <p>Configura los recursos. Los mínimos se ajustan automáticamente según el proyecto.</p>
+    </header>
   );
 
   const tabs = (
@@ -27,9 +56,8 @@ export function QuotesView({
       value={productionType}
       onChange={setProductionType}
       items={[
-        [PRODUCTION_TYPE.REEL, "Reel vertical"],
-        [PRODUCTION_TYPE.SPOT, "Spot horizontal"],
-        [PRODUCTION_TYPE.CINEMA, "Producción cine"],
+        ...configuration.productions.map((item) => [item.id.toLowerCase(), `${item.name.replace(/ publicitario$/i, "")} ${item.format.toLocaleLowerCase("es")}`]),
+        ...(configuration.cinema?.active ? [[PRODUCTION_TYPE.CINEMA, "Producción cine"]] : []),
       ]}
     />
   );
@@ -37,21 +65,18 @@ export function QuotesView({
   return (
     <div className="workspace-view quotes-workspace-view">
       {productionType === PRODUCTION_TYPE.CINEMA ? (
-        <div className="cinema-layout">
-          <aside className="cinema-intro-column">
-            {tabs}
-            {intro}
-          </aside>
+        <CinemaLayout tabs={tabs}>
           <CinemaContact
-            createCinemaRequestUseCase={createCinemaRequestUseCase}
-            runProtected={runProtected}
-            user={user}
+            cinema={configuration.cinema}
+            whatsappNumber={configuration.cinema.whatsappPhone || quoteWhatsappNumber}
+            onOpenPortfolio={onOpenPortfolio}
           />
-        </div>
+        </CinemaLayout>
       ) : (
         <QuoteConfigurator
           catalogService={catalogService}
           exportProductionQuoteUseCase={exportProductionQuoteUseCase}
+          quoteWhatsappNumber={configuration.cinema?.whatsappPhone || quoteWhatsappNumber}
           intro={intro}
           key={productionType}
           tabs={tabs}
@@ -62,84 +87,75 @@ export function QuotesView({
   );
 }
 
-function CinemaContact({ createCinemaRequestUseCase, runProtected, user }) {
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState("");
-  const [error, setError] = useState("");
+function CinemaLayout({ children, tabs }) {
+  const visualRef = useRef(null);
+  const { placeholderRef, portalTarget } = useDesktopQuoteVisualPortal(visualRef);
+  const visualColumn = (
+    <aside
+      ref={visualRef}
+      className={`quote-visual-column cinema-visual-column${portalTarget ? " is-desktop-portal" : ""}`}
+    >
+      {tabs}
+      <figure className="quote-cinema-stage">
+        <img
+          src={cinemaProductionImage}
+          alt="Cámara de cine e iluminación profesional en un set de rodaje"
+          width="1536"
+          height="1024"
+        />
+      </figure>
+    </aside>
+  );
 
-  const handleSubmit = async (event) => {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const values = new FormData(form);
-    const request = {
-      projectTitle: values.get("projectTitle"),
-      description: values.get("description"),
-      estimatedDate: values.get("estimatedDate") || null,
-      referencesUrl: values.get("referencesUrl") || null,
-      contactPhone: values.get("contactPhone"),
-    };
-    setBusy(true);
-    setError("");
-    setMessage("");
-    try {
-      await runProtected(() => createCinemaRequestUseCase.execute(request));
-      setMessage("Solicitud recibida. Nos pondremos en contacto contigo.");
-      form.reset();
-    } catch (submitError) {
-      if (submitError?.code !== "AUTH_CANCELLED") {
-        setError(submitError?.message || "No se pudo enviar la solicitud.");
-      }
-    } finally {
-      setBusy(false);
-    }
-  };
+  return (
+    <>
+      <div className="cinema-layout">
+        {portalTarget
+          ? <div ref={placeholderRef} className="quote-visual-placeholder" aria-hidden="true" />
+          : visualColumn}
+        <div className="quote-content-column">
+          {children}
+        </div>
+      </div>
+      {portalTarget && createPortal(visualColumn, portalTarget)}
+    </>
+  );
+}
 
-  const today = new Date().toISOString().slice(0, 10);
+function CinemaContact({ cinema, whatsappNumber, onOpenPortfolio }) {
+  const number = String(whatsappNumber ?? "").replace(/[+\s()-]/g, "");
+  const validNumber = /^[1-9]\d{7,14}$/.test(number);
+  const message = cinema.message;
 
   return (
     <section className="cinema-contact">
       <span className="config-kicker">Producción cine</span>
-      <h2>Conversemos sobre tu proyecto.</h2>
-      <p>Las producciones cinematográficas requieren una propuesta diseñada a medida.</p>
-      <form className="cinema-request-form" onSubmit={handleSubmit}>
-        <label>
-          <span>Título del proyecto</span>
-          <input name="projectTitle" required maxLength="160" />
-        </label>
-        <label>
-          <span>Fecha estimada</span>
-          <input name="estimatedDate" type="date" min={today} />
-        </label>
-        <label className="is-wide">
-          <span>Descripción</span>
-          <textarea name="description" required maxLength="5000" />
-        </label>
-        <label>
-          <span>Enlace de referencias</span>
-          <input name="referencesUrl" type="url" maxLength="500" />
-        </label>
-        <label>
-          <span>Teléfono de contacto</span>
-          <input
-            key={user?.phone || "empty-phone"}
-            defaultValue={user?.phone || ""}
-            name="contactPhone"
-            type="tel"
-            required
-          />
-        </label>
-        {(message || error) && (
-          <p
-            className={`form-feedback is-wide${error ? " is-error" : ""}`}
-            role={error ? "alert" : "status"}
-          >
-            {error || message}
-          </p>
-        )}
-        <button className="primary-action" type="submit" disabled={busy}>
-          {busy ? "Enviando…" : "Enviar solicitud"}
-        </button>
-      </form>
+      <h2>{cinema.title}</h2>
+      <p>{cinema.description}</p>
+      <a
+        className="mt-5 inline-flex min-h-12 w-full items-center justify-center gap-3 rounded-xl border border-white/20 bg-neutral-950 px-5 py-3 text-sm font-semibold text-white transition-colors hover:border-white/35 hover:bg-neutral-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-disabled:opacity-40 sm:w-auto"
+        href={validNumber ? `https://wa.me/${number}?text=${encodeURIComponent(message)}` : undefined}
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="Hablemos por WhatsApp sobre producción cine"
+        title="Hablemos por WhatsApp"
+        aria-disabled={!validNumber}
+      >
+        <svg aria-hidden="true" className="shrink-0" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="M20.5 11.7a8.5 8.5 0 0 1-12.7 7.4L3 20.5l1.4-4.7a8.5 8.5 0 1 1 16.1-4.1Z" />
+          <path d="m8.2 7.2 1.4-.2 1.1 2.6-1.2 1.2a8.3 8.3 0 0 0 3.7 3.3l1.1-1.3 2.5 1.2-.2 1.5c-.2.9-1.3 1.3-2.2 1.1-4.2-.9-7.3-4.1-7.6-7.1-.1-1 .5-2 1.4-2.3Z" />
+        </svg>
+        <span>Hablemos por WhatsApp</span>
+      </a>
+      {!validNumber && <p role="status" className="mt-2 text-sm">Contacto de WhatsApp no disponible.</p>}
+      <section className="mt-8 rounded-2xl bg-white/5 p-5" aria-label="Referencias de producción">
+        <h3 className="text-base font-medium text-white">Referencias</h3>
+        <p className="mt-1 mb-4 text-sm">Conoce nuestro trabajo en el portafolio.</p>
+        <Button variant="secondary" className="min-h-12 w-full gap-3 text-sm sm:w-auto" onClick={onOpenPortfolio} disabled={!onOpenPortfolio}>
+          Ver portafolio
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+        </Button>
+      </section>
     </section>
   );
 }

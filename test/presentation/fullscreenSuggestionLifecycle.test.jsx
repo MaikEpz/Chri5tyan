@@ -1,19 +1,32 @@
 import { useEffect } from "react";
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerPage } from "../../src/presentation/components/ViewerPage.jsx";
 
-function ReadyViewport({ onMonitorClose, onMonitorOpen, onWorldReady }) {
+function ReadyViewport({
+  onboardingMounted,
+  onboardingVisible,
+  onMonitorClose,
+  onMonitorOpen,
+  onMonitorReady,
+  onWorldReady,
+}) {
   useEffect(() => onWorldReady(), [onWorldReady]);
   return (
     <section aria-label="Visor de prueba">
+      <span
+        data-testid="guide-state"
+        data-mounted={onboardingMounted}
+        data-visible={onboardingVisible}
+      />
       <button type="button" onClick={() => onMonitorOpen("desktop")}>Abrir monitor</button>
+      <button type="button" onClick={() => onMonitorReady({ height: 100, left: 0, top: 0, width: 100 })}>Monitor listo</button>
       <button type="button" onClick={onMonitorClose}>Cerrar monitor</button>
     </section>
   );
 }
 
-function renderViewer() {
+function renderViewer(preloadMonitorExperienceFn = () => Promise.resolve()) {
   return render(
     <ViewerPage
       authSessionService={{}}
@@ -21,12 +34,14 @@ function renderViewer() {
       createCinemaRequestUseCase={{}}
       exportProductionQuoteUseCase={{}}
       modelAsset={{ name: "Chris" }}
+      preloadMonitorExperienceFn={preloadMonitorExperienceFn}
       ViewportComponent={ReadyViewport}
     />,
   );
 }
 
 beforeEach(() => {
+  window.history.replaceState(null, "", "/");
   localStorage.clear();
   sessionStorage.clear();
   vi.stubGlobal("matchMedia", vi.fn(() => ({
@@ -39,10 +54,20 @@ beforeEach(() => {
 
 afterEach(() => {
   cleanup();
+  window.history.replaceState(null, "", "/");
   vi.unstubAllGlobals();
 });
 
 describe("aviso móvil de pantalla completa", () => {
+  it("espera a que el mundo y los contenidos estén preparados", async () => {
+    let finishPreload;
+    renderViewer(() => new Promise((resolve) => { finishPreload = resolve; }));
+
+    expect(screen.queryByRole("dialog", { name: "¿Pantalla completa?" })).toBeNull();
+    await act(async () => finishPreload());
+    expect(await screen.findByRole("dialog", { name: "¿Pantalla completa?" })).toBeTruthy();
+  });
+
   it("aparece en la primera carga y no vuelve tras descartarlo durante la sesión", async () => {
     renderViewer();
 
@@ -54,5 +79,37 @@ describe("aviso móvil de pantalla completa", () => {
     fireEvent.click(screen.getByRole("button", { name: "Cerrar monitor" }));
 
     expect(screen.queryByRole("dialog", { name: "¿Pantalla completa?" })).toBeNull();
+  });
+
+  it("activa un modo visual aislado cuando el navegador no ofrece la API nativa", async () => {
+    renderViewer();
+
+    fireEvent.click(await screen.findByRole("button", { name: "Activar" }));
+
+    expect(await screen.findByText("Modo inmersivo activado")).toBeTruthy();
+    expect(document.documentElement.classList.contains("is-visual-fullscreen")).toBe(true);
+    fireEvent.click(screen.getByRole("button", { name: "Entendido" }));
+    expect(screen.queryByText("Modo inmersivo activado")).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Salir de pantalla completa" }));
+    await waitFor(() => expect(document.documentElement.classList.contains("is-visual-fullscreen")).toBe(false));
+  });
+
+  it("mantiene siempre disponibles las etiquetas de la PC y el iPhone", async () => {
+    renderViewer();
+    fireEvent.click(await screen.findByRole("button", { name: "Ahora no" }));
+    const guideState = screen.getByTestId("guide-state");
+
+    await waitFor(() => expect(guideState.dataset.visible).toBe("true"));
+    expect(guideState.dataset.mounted).toBe("true");
+    expect(screen.queryByRole("button", { name: /guía/i })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir monitor" }));
+
+    expect(guideState.dataset.mounted).toBe("true");
+    expect(guideState.dataset.visible).toBe("false");
+
+    fireEvent.click(screen.getByRole("button", { name: "Monitor listo" }));
+    expect(guideState.dataset.mounted).toBe("true");
+    expect(localStorage.getItem("chris.viewer.onboarding.v1")).toBeNull();
   });
 });

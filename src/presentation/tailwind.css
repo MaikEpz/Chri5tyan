@@ -25,6 +25,19 @@
   textarea {
     font: inherit;
   }
+
+  /* Edge inserts its own reveal control in the input's shadow DOM. Password
+     fields already have the accessible Chri5tyan control beside the input. */
+  input[type="password"]::-ms-reveal {
+    display: none;
+  }
+}
+
+@layer components {
+  .chris-checkbox-input:checked + .chris-checkbox-control svg {
+    opacity: 1 !important;
+    transform: scale(1) !important;
+  }
 }
 
 @layer utilities {
@@ -44,5 +57,181 @@
   .quote-resource-scroll::-webkit-scrollbar-thumb {
     border-radius: 999px;
     background: rgb(255 255 255 / 0.22);
+  }
+}
+/* Public casting results form the bento; each card remains a single image tile. */
+.casting-bento-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-flow: dense;
+  gap: 1rem;
+}
+
+.casting-bento-image,
+.casting-bento-image img {
+  transition: filter 360ms ease, transform 460ms cubic-bezier(.2,.75,.25,1);
+}
+
+.casting-bento-shade {
+  background: linear-gradient(180deg, transparent 28%, rgba(0, 0, 0, .16) 48%, rgba(0, 0, 0, .88) 100%);
+  transition: background-color 280ms ease;
+}
+
+.casting-bento-content {
+  transition: transform 360ms cubic-bezier(.2,.75,.25,1);
+}
+
+.casting-bento-reveal {
+  max-height: 0;
+  overflow: hidden;
+  opacity: 0;
+  transform: translateY(.75rem);
+  transition: max-height 360ms cubic-bezier(.2,.75,.25,1), opacity 220ms ease, transform 360ms cubic-bezier(.2,.75,.25,1);
+}
+
+@media (min-width: 768px) {
+  .casting-bento-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: 18rem;
+  }
+
+  .casting-bento-grid.is-trio > .casting-bento-card:first-of-type,
+  .casting-bento-grid.is-pattern-1 > .casting-bento-card:nth-of-type(6n + 1) {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+
+  .casting-bento-grid.is-pattern-2 > .casting-bento-card:nth-of-type(6n + 1),
+  .casting-bento-grid.is-pattern-5 > .casting-bento-card:nth-of-type(6n + 1),
+  .casting-bento-grid.is-pattern-5 > .casting-bento-card:nth-of-type(6n + 4) {
+    grid-column: span 2;
+  }
+
+  .casting-bento-grid.is-pattern-2 > .casting-bento-card:nth-of-type(6n + 2),
+  .casting-bento-grid.is-pattern-3 > .casting-bento-card:nth-of-type(6n + 1) {
+    grid-row: span 2;
+  }
+
+  .casting-bento-grid.is-pattern-4 > .casting-bento-card:nth-of-type(6n + 2) {
+    grid-column: span 2;
+    grid-row: span 2;
+  }
+}
+
+@media (min-width: 1280px) {
+  .casting-bento-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .casting-bento-grid.is-pattern-1 > .casting-bento-card:nth-of-type(6n + 4) {
+    grid-column: span 2;
+  }
+
+  .casting-bento-grid.is-pattern-2 > .casting-bento-card:nth-of-type(6n + 1) {
+    grid-column: span 2;
+    grid-row: span 1;
+  }
+
+  .casting-bento-grid.is-pattern-3 > .casting-bento-card:nth-of-type(6n + 2),
+  .casting-bento-grid.is-pattern-3 > .casting-bento-card:nth-of-type(6n + 5) {
+    grid-column: span 2;
+  }
+
+  .casting-bento-grid.is-pattern-5 > .casting-bento-card:nth-of-type(6n + 5) {
+    grid-column: span 2;
+  }
+}
+
+@media (min-width: 768px) {
+  .casting-bento-grid.is-single > .casting-bento-card,
+  .casting-bento-grid.is-pair > .casting-bento-card {
+    grid-column: auto;
+    grid-row: span 1;
+  }
+
+  .casting-bento-grid.is-single {
+    grid-template-columns: minmax(0, 42rem);
+    justify-content: center;
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .casting-bento-card:hover .casting-bento-image,
+  .casting-bento-card:focus-within .casting-bento-image {
+    filter: brightness(.48);
+    transform: scale(1.035);
+  }
+
+  .casting-bento-card:hover .casting-bento-shade,
+  .casting-bento-card:focus-within .casting-bento-shade {
+    background-color: rgba(0, 0, 0, .28);
+  }
+
+  .casting-bento-card:hover .casting-bento-content,
+  .casting-bento-card:focus-within .casting-bento-content {
+    transform: translateY(-.25rem);
+  }
+
+  .casting-bento-card:hover .casting-bento-reveal,
+  .casting-bento-card:focus-within .casting-bento-reveal {
+    max-height: 9rem;
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .casting-bento-card.is-scroll-active .casting-bento-image {
+    filter: brightness(.48);
+    transform: scale(1.035);
+  }
+
+  .casting-bento-card.is-scroll-active .casting-bento-shade {
+    background-color: rgba(0, 0, 0, .28);
+  }
+
+  .casting-bento-card.is-scroll-active .casting-bento-content {
+    transform: translateY(-.25rem);
+  }
+
+  .casting-bento-card.is-scroll-active .casting-bento-reveal {
+    max-height: 9rem;
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .location-bento-card:hover .casting-bento-reveal,
+  .location-bento-card:focus-within .casting-bento-reveal {
+    max-height: 11rem;
+  }
+
+  .admin-moderation-card:hover .casting-bento-reveal,
+  .admin-moderation-card:focus-within .casting-bento-reveal,
+  .admin-equipment-bento-card:hover .casting-bento-reveal,
+  .admin-equipment-bento-card:focus-within .casting-bento-reveal {
+    max-height: 18rem;
+  }
+}
+
+@media (hover: none), (pointer: coarse) {
+  .location-bento-card.is-scroll-active .casting-bento-reveal {
+    max-height: 11rem;
+  }
+
+  .admin-moderation-card.is-scroll-active .casting-bento-reveal,
+  .admin-equipment-bento-card.is-scroll-active .casting-bento-reveal {
+    max-height: 18rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .casting-bento-image,
+  .casting-bento-image img,
+  .casting-bento-content,
+  .casting-bento-reveal,
+  .casting-bento-shade {
+    transition: none;
   }
 }

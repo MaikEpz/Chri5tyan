@@ -1,9 +1,12 @@
+import { LocationProductionSummary } from "../../components/catalog/LocationProductionSummary.jsx";
+import { locationQuoteRateLabel } from "../../../domain/catalog/locationRates.js";
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   canQuoteLocation,
   createCastingQuoteSelection,
   createLocationQuoteSelection,
   getCastingQuoteRates,
+  getLocationQuoteRates,
 } from "../../../application/production/quoteResourceSelections.js";
 import { QUOTE_RATE_UNIT } from "../../../domain/production/productionQuote.js";
 import { getCatalogImage } from "../../components/catalog/catalogImages.js";
@@ -21,7 +24,8 @@ import { TextField } from "../../components/ui/TextField.jsx";
 const USD = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-  maximumFractionDigits: 0,
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 2,
 });
 
 function formatUsd(value) {
@@ -40,9 +44,10 @@ function ResourceImage({ record }) {
 }
 
 function rateOptions(record) {
+  const labels = { HOURLY: "Hora", HALF_DAY: "Media jornada", DAILY: "Jornada completa" };
   return getCastingQuoteRates(record).map((rate) => ({
     ...rate,
-    label: rate.unit === QUOTE_RATE_UNIT.HOURLY ? "Hora" : "Jornada",
+    label: labels[rate.unit],
   }));
 }
 
@@ -220,7 +225,7 @@ export function QuoteResourceExplorer({
               onProvinceChange={(value) => { setProvinceId(value); setCityId(""); }}
               onQueryChange={setLocationQuery}
               onClear={() => setDraftLocation(null)}
-              onSelect={(record) => setDraftLocation(createLocationQuoteSelection(record))}
+              onSelect={(record, rate) => setDraftLocation(createLocationQuoteSelection(record, rate))}
             />
           )}
         </div>
@@ -243,7 +248,7 @@ function CastingCatalog({ catalog, availability, query, rateUnit, selections, on
     <div className="grid gap-4">
       <TextField aria-label="Buscar casting para la cotización" placeholder="Buscar casting" type="search" value={query} onChange={(event) => onQueryChange(event.target.value)} />
       <CollapsibleFilters activeCount={[availability, rateUnit].filter(Boolean).length} contentClassName="grid gap-3 p-4 sm:grid-cols-2">
-        <SelectField label="Modalidad" value={rateUnit} onChange={(event) => onRateUnitChange(event.target.value)}><option value="">Cualquiera</option><option value="HOURLY">Por hora</option><option value="DAILY">Por jornada</option></SelectField>
+        <SelectField label="Modalidad" value={rateUnit} onChange={(event) => onRateUnitChange(event.target.value)}><option value="">Cualquiera</option><option value="HOURLY">Por hora</option><option value="HALF_DAY">Por media jornada</option><option value="DAILY">Por jornada completa</option></SelectField>
         <TextField label="Disponibilidad" value={availability} onChange={(event) => onAvailabilityChange(event.target.value)} />
       </CollapsibleFilters>
       <CatalogLoadState {...catalog} hasMore={false} onLoadMore={catalog.loadMore} />
@@ -295,7 +300,7 @@ function LocationCatalog({ catalog, availability, cities, cityId, geographyError
         {catalog.records.map((record) => {
           const unavailable = !canQuoteLocation(record);
           const isSelected = selected?.id === record.id;
-          return <article className={`grid overflow-hidden rounded-2xl bg-white/4 transition-colors ${isSelected ? "ring-2 ring-white/55" : "hover:bg-white/7"}`} key={record.id}><ResourceImage record={record} /><div className="grid gap-3 p-4"><div><span className="text-xs text-white/45">{[record.cityName, record.provinceName].filter(Boolean).join(", ")}</span><h3 className="text-lg font-semibold">{record.name}</h3></div><p className="m-0 text-xs text-white/50">{record.availability}</p><strong className="text-sm">{unavailable ? "Tarifa no disponible" : `${formatUsd(record.hourlyBudget)} / hora${record.hourlyBudgetNegotiable ? " · negociable" : ""}`}</strong><Button className="w-full" disabled={unavailable} variant={isSelected ? "secondary" : "primary"} onClick={() => isSelected ? onClear() : onSelect(record)}>{isSelected ? "Quitar locación" : "Elegir locación"}</Button></div></article>;
+          return <article className={`grid overflow-hidden rounded-2xl bg-white/4 transition-colors ${isSelected ? "ring-2 ring-white/55" : "hover:bg-white/7"}`} key={record.id}><ResourceImage record={record} /><div className="grid gap-3 p-4"><div><span className="text-xs text-white/45">{[record.cityName, record.provinceName].filter(Boolean).join(", ")}</span><h3 className="text-lg font-semibold">{record.name}</h3></div><p className="m-0 text-xs text-white/50">{record.availability}</p><LocationProductionSummary record={record} /><strong className="text-sm">Tarifas referenciales</strong><div className="flex flex-wrap gap-2">{getLocationQuoteRates(record).map((rate) => <button type="button" key={rate.unit} className="rounded-full border border-white/20 px-3 py-2 text-xs aria-pressed:bg-white aria-pressed:text-black" aria-pressed={isSelected && selected.rate.unit === rate.unit} onClick={() => onSelect(record, rate)}>Por {locationQuoteRateLabel(rate.unit)} · {formatUsd(rate.value)}{rate.negotiable ? " · Negociable" : ""}</button>)}</div>{unavailable && <Notice tone="warning">Tarifa no disponible</Notice>}<Button className="w-full" disabled={unavailable} variant={isSelected ? "secondary" : "primary"} onClick={() => isSelected ? onClear() : onSelect(record)}>{isSelected ? "Quitar locación" : "Elegir locación"}</Button></div></article>;
         })}
         {catalog.loadingMore && <LoadingSkeletons className="is-inline" count={2} label="Cargando más locaciones" variant="choice" />}
       </div>}
@@ -305,5 +310,6 @@ function LocationCatalog({ catalog, availability, cities, cityId, geographyError
 }
 
 function SelectionSummary({ casting, location, onRemoveCasting, onRemoveLocation }) {
-  return <div className="grid gap-6"><div><span className="text-xs font-bold tracking-wide text-white/40 uppercase">Casting ({casting.length})</span><div className="mt-3 grid gap-2">{casting.length ? casting.map((item) => <div className="grid grid-cols-[1fr_auto] items-center gap-2 rounded-xl bg-white/5 p-3" key={item.id}><span className="min-w-0"><strong className="block truncate text-sm">{item.name}</strong><small className="text-white/45">{item.rate.unit === QUOTE_RATE_UNIT.HOURLY ? "Hora" : "Jornada"} · {formatUsd(item.rate.value)}{item.rate.negotiable ? "*" : ""}</small></span><button className="size-8 rounded-full text-white/45 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white" type="button" aria-label={`Quitar ${item.name}`} onClick={() => onRemoveCasting(item.id)}>×</button></div>) : <p className="text-sm text-white/35">Sin perfiles elegidos.</p>}</div></div><div><span className="text-xs font-bold tracking-wide text-white/40 uppercase">Locación ({location ? 1 : 0})</span>{location ? <div className="mt-3 grid grid-cols-[1fr_auto] items-center gap-2 rounded-xl bg-white/5 p-3"><span className="min-w-0"><strong className="block truncate text-sm">{location.name}</strong><small className="text-white/45">{formatUsd(location.rate.value)} / hora</small></span><button className="size-8 rounded-full text-white/45 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white" type="button" aria-label={`Quitar ${location.name}`} onClick={onRemoveLocation}>×</button></div> : <p className="mt-3 text-sm text-white/35">Sin locación elegida.</p>}</div><p className="text-xs leading-relaxed text-white/35">* Tarifa publicada como negociable. El total usa el valor mostrado como estimación.</p></div>;
+  const rateLabels = { HOURLY: "Hora", HALF_DAY: "Media jornada", DAILY: "Jornada completa" };
+  return <div className="grid gap-6"><div><span className="text-xs font-bold tracking-wide text-white/40 uppercase">Casting ({casting.length})</span><div className="mt-3 grid gap-2">{casting.length ? casting.map((item) => <div className="grid grid-cols-[1fr_auto] items-center gap-2 rounded-xl bg-white/5 p-3" key={item.id}><span className="min-w-0"><strong className="block truncate text-sm">{item.name}</strong><small className="text-white/45">{rateLabels[item.rate.unit]} · {formatUsd(item.rate.value)}{item.rate.negotiable ? "*" : ""}</small></span><button className="size-8 rounded-full text-white/45 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white" type="button" aria-label={`Quitar ${item.name}`} onClick={() => onRemoveCasting(item.id)}>×</button></div>) : <p className="text-sm text-white/35">Sin perfiles elegidos.</p>}</div></div><div><span className="text-xs font-bold tracking-wide text-white/40 uppercase">Locación ({location ? 1 : 0})</span>{location ? <div className="mt-3 grid grid-cols-[1fr_auto] items-center gap-2 rounded-xl bg-white/5 p-3"><span className="min-w-0"><strong className="block truncate text-sm">{location.name}</strong><small className="text-white/45">{formatUsd(location.rate.value)} / {locationQuoteRateLabel(location.rate.unit)}</small></span><button className="size-8 rounded-full text-white/45 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white" type="button" aria-label={`Quitar ${location.name}`} onClick={onRemoveLocation}>×</button></div> : <p className="mt-3 text-sm text-white/35">Sin locación elegida.</p>}</div><p className="text-xs leading-relaxed text-white/35">* Tarifa publicada como negociable. El total es referencial: las modalidades fijas incluyen un uso, sin convertir las horas a jornadas o días. Confirma la duración con el propietario.</p></div>;
 }

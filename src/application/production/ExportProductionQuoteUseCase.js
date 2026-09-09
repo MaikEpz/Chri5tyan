@@ -9,4 +9,12 @@ export class ExportProductionQuoteUseCase {
   execute(quoteData) {
     return this.quotePdfExporter.export(quoteData);
   }
+
+  prepare(quoteData) {
+    return this.quotePdfExporter.prepare(quoteData);
+  }
+
+  download(preparedPdf) {
+    return this.quotePdfExporter.download(preparedPdf);
+  }
 }

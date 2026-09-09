@@ -17,14 +17,16 @@ test("aplicación convierte el catálogo en comandos de cotización sin datos vi
     imageUrl: "/ana.jpg",
     rates: {
       hourly: { value: 20, negotiable: true },
+      halfDay: { value: 70, negotiable: true },
       daily: { value: 120, negotiable: false },
     },
   };
   const rates = getCastingQuoteRates(casting);
-  const selection = createCastingQuoteSelection(casting, rates[1]);
+  const selection = createCastingQuoteSelection(casting, rates[2]);
 
   assert.deepEqual(rates.map((rate) => rate.unit), [
     QUOTE_RATE_UNIT.HOURLY,
+    QUOTE_RATE_UNIT.HALF_DAY,
     QUOTE_RATE_UNIT.DAILY,
   ]);
   assert.equal("imageUrl" in selection, false);

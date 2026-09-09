@@ -21,6 +21,7 @@ const PHONE_SCREEN_UP = new THREE.Vector3(
   0.009417415774787543,
   0.2215846592413386,
 );
+const PHONE_SCREEN_MATERIAL = "pIJKfZsazmcpEiU";
 
 export function cloneMaterial(material) {
   if (Array.isArray(material)) return material.map((entry) => entry?.clone?.() ?? entry);
@@ -33,6 +34,13 @@ export function getMaterialList(material) {
 
 export function isNearlyBlackMaterial(material) {
   return material.color && material.color.r < 0.08 && material.color.g < 0.08 && material.color.b < 0.08;
+}
+
+export function isPhoneScreenMesh(object) {
+  return Boolean(
+    object?.isMesh
+    && getMaterialList(object.material).some((material) => material.name === PHONE_SCREEN_MATERIAL),
+  );
 }
 
 export function getMonitorScreenAnchor(scene) {
@@ -56,7 +64,7 @@ export function getPhoneScreenAnchor(scene) {
   scene.traverse((object) => {
     if (phonePanel || !object.isMesh) return;
     const hasPhoneMaterial = getMaterialList(object.material).some(
-      (material) => material.name === "pIJKfZsazmcpEiU",
+      (material) => material.name === PHONE_SCREEN_MATERIAL,
     );
     if (hasPhoneMaterial) phonePanel = object;
   });

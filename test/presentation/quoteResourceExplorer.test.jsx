@@ -10,6 +10,7 @@ const CASTING = {
   imageUrl: "/ana.jpg",
   rates: {
     hourly: { value: 20, negotiable: true },
+    halfDay: { value: 70, negotiable: true },
     daily: { value: 120, negotiable: false },
   },
 };
@@ -51,7 +52,7 @@ describe("explorador de recursos de cotización", () => {
 
     await screen.findByRole("heading", { name: "Ana Torres" });
     fireEvent.click(screen.getByRole("button", { name: "Seleccionar" }));
-    fireEvent.click(screen.getByRole("button", { name: "Jornada · $120" }));
+    fireEvent.click(screen.getByRole("button", { name: "Media jornada · $70*" }));
     fireEvent.click(screen.getByRole("tab", { name: "Locación · 0" }));
     await screen.findByRole("heading", { name: "Loft Urdesa" });
     fireEvent.click(screen.getByRole("button", { name: "Elegir locación" }));
@@ -62,7 +63,7 @@ describe("explorador de recursos de cotización", () => {
     expect(applied.castingSelections[0]).toMatchObject({
       id: "casting-ana",
       name: "Ana Torres",
-      rate: { unit: "DAILY", value: 120 },
+      rate: { unit: "HALF_DAY", value: 70 },
     });
     expect(applied.locationSelection).toMatchObject({
       id: "location-loft",
@@ -143,4 +144,15 @@ describe("explorador de recursos de cotización", () => {
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(document.activeElement).toBe(trigger);
   });
+});
+
+it("elige cualquiera de las tres tarifas referenciales de locación y conserva decimales", async () => {
+  const catalogService = service();
+  catalogService.listLocations.mockResolvedValue({ records: [{ ...LOCATION, rates: { workday: { value: 50 }, daily: { value: 90.25 }, halfDay: { value: 30, negotiable: true } } }], hasMore: false });
+  const onApply = vi.fn();
+  render(<QuoteResourceExplorer initialTab="locations" catalogService={catalogService} castingSelections={[]} locationSelection={null} onApply={onApply} onClose={() => {}} />);
+  fireEvent.click(await screen.findByRole("button", { name: "Por día · $90.25" }));
+  fireEvent.click(screen.getByRole("button", { name: "Aplicar selección" }));
+  expect(onApply.mock.calls[0][0].locationSelection.rate).toEqual({ unit: "DAILY", value: 90.25, negotiable: false });
+  expect(screen.queryByRole("button", { name: /histórica/ })).toBeNull();
 });
