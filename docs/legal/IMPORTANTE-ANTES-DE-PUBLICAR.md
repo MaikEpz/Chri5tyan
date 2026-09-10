@@ -58,7 +58,7 @@ el entorno de producción cumpla lo descrito:
   Cloudflare y Google.
 - [ ] Se prueba el procedimiento de derechos y el procedimiento de incidentes con
   los responsables reales.
-- [ ] Se verifica `VITE_API_BASE_URL`, CORS, dominio, correo SMTP y secretos de producción.
+- [ ] Se verifica `VITE_API_BASE_URL`, CORS, dominio, correo mediante Resend y secretos de producción.
 
 ## Controles técnicos implementados
 

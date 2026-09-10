@@ -102,17 +102,20 @@ npm start
 
 El servidor escucha el puerto proporcionado por Railway mediante la variable `PORT`.
 
-## Publicar en Cloudflare Pages
+## Publicar en Cloudflare Workers
 
 Conecta el repositorio `MaikEpz/Chri5tyan` mediante la integración Git de
-Cloudflare Pages y usa esta configuración:
+**Workers & Pages** y usa esta configuración:
 
 - Rama de producción: `main`.
-- Framework: React (Vite).
 - Comando de compilación: `npm run build`.
-- Directorio de salida: `dist`.
-- Directorio raíz: `/`.
+- Comando de despliegue: `npx wrangler deploy`.
+- Comando de ramas no productivas: `npx wrangler versions upload`.
+- Ruta: `/`.
 - Node.js: `22.16.0` mediante `NODE_VERSION`.
+
+`wrangler.jsonc` publica `dist` como activos estáticos y aplica el fallback de
+SPA. Cloudflare crea automáticamente el token de despliegue durante la conexión.
 
 Configura `VITE_QUOTE_WHATSAPP_NUMBER=593967014787` en producción. Define
 `VITE_API_BASE_URL=https://api.chri5tyan.productions` únicamente cuando ese
@@ -127,7 +130,7 @@ usar esa misma dirección como `FRONTEND_URL` para los enlaces de correo.
 ### Enlaces directos y códigos QR
 
 La experiencia admite rutas hash, por lo que una recarga funciona directamente
-en Cloudflare Pages. Después de la carga global se conserva la
+en Cloudflare Workers. Después de la carga global se conserva la
 animación del mundo 3D y se abre el dispositivo correspondiente:
 
 - `/#/cotizaciones`

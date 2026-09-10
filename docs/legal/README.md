@@ -22,7 +22,7 @@ decida obtener.
 - Sitio: `https://www.chri5tyan.productions`.
 - El responsable aprobó publicar el domicilio, teléfono y correo; confirmación
   comunicada por el desarrollador el 2026-09-09.
-- Infraestructura: Cloudflare Pages y R2; Railway US East Metal para backend,
+- Infraestructura: Cloudflare Workers y R2; Railway US East Metal para backend,
   PostgreSQL y Redis; Google/Gmail para correo.
 - Solo se publican perfiles de casting declarados de personas adultas.
 - Los campos públicos de casting, locaciones y portafolio corresponden al alcance
@@ -72,7 +72,7 @@ vigente reciben `428 LEGAL_ACCEPTANCE_REQUIRED` antes de obtener un JWT.
 
 Completar [la verificación operativa](IMPORTANTE-ANTES-DE-PUBLICAR.md): aprobación
 del responsable, configuración y prueba de respaldos, acuerdos de proveedores,
-R2 privado, secretos, CORS, SMTP y simulación de derechos e incidentes.
+R2 privado, secretos, CORS, Resend mediante HTTPS y simulación de derechos e incidentes.
 
 Referencias oficiales empleadas: [LOPDP](https://spdp.gob.ec/wp-content/uploads/2024/12/03.pdf.pdf),
 [Reglamento General](https://spdp.gob.ec/wp-content/uploads/2024/12/04.pdf.pdf),
