@@ -1,12 +1,10 @@
-# IMPORTANTE: términos y privacidad pendientes de cierre
+# Verificación operativa antes de publicar términos y privacidad
 
-> **NO PUBLICAR LOS BORRADORES COMO TEXTOS LEGALES DEFINITIVOS.**
-> La UI y el flujo de aceptación de cuenta están implementados para pruebas.
-> Esto no certifica cumplimiento legal ni habilita por sí solo la publicación
-> de datos sensibles, fotografías o perfiles. No quitar el aviso de borrador
-> solamente para ocultar que aún faltan decisiones.
+> La versión `2026-09-09-v1` está marcada como final en la aplicación. Antes de
+> recibir datos reales deben completarse las verificaciones operativas de este
+> documento. Esta revisión no constituye certificación jurídica.
 
-Actualizado: 2026-08-30. Marca: **Chri5tyan**.
+Actualizado: 2026-09-09. Marca: **Chri5tyan**.
 
 ## Qué ya funciona
 
@@ -44,55 +42,47 @@ rediseñar la UI ni añadir casillas de cuenta.
 | Atención de acceso/corrección/eliminación | Administrador, por los canales del responsable |
 | Ejecución técnica de eliminaciones | Desarrollador de soporte, bajo instrucciones del responsable |
 
-## Datos y decisiones que faltan completar
+## Verificaciones operativas pendientes del despliegue
 
-No inventar estos valores ni convertir automáticamente la propuesta en compromiso.
+Los textos ya incorporan las decisiones confirmadas. Estas tareas verifican que
+el entorno de producción cumpla lo descrito:
 
-- [ ] Confirmación del dueño para publicar el domicilio completo facilitado.
-- [ ] Proveedores definitivos de frontend, backend, base de datos, imágenes/videos,
-  correo y, si se utiliza, autenticación externa; nombre de la entidad contratada.
-- [ ] País/región de cada tratamiento y respaldo, subencargados y garantías de
-  transferencias que correspondan. **Railway es solo una opción en evaluación.**
-- [ ] Conservación por tipo de dato: cuentas, perfiles, archivos, aceptaciones,
-  moderación, tokens, registros y respaldos. **Un año es provisional.**
-- [ ] Desde cuándo se cuenta cada plazo, qué ocurre al vencerlo y qué excepciones
-  justificadas se aplican. No se ha programado borrado automático.
-- [ ] Procedimiento de derechos: verificación proporcional de identidad, registro
-  de solicitudes, plazos de respuesta, coordinación de soporte y confirmación al usuario.
-- [ ] Revisar finalidad y base jurídica de cada tratamiento y el alcance exacto
-  de los datos públicos, especialmente contacto, características de casting,
-  fotografías, videos y dirección de locaciones.
-- [ ] Cómo comprobar la edad declarada en casting; la validación numérica actual
-  no comprueba documentos de identidad. Definir por separado la edad de cuentas.
-- [ ] Evaluar si corresponde delegado de protección de datos y, de ser así, su contacto.
-- [ ] Revisión y aprobación de los textos definitivos por el responsable con la
-  asesoría que corresponda. Contrato de soporte pendiente fuera de esta implementación.
+- [x] El responsable aprobó expresamente los textos y la publicación del domicilio,
+  teléfono y correo indicados. Confirmación comunicada por el desarrollador el
+  2026-09-09; conservar además la evidencia original del cliente en el expediente
+  del proyecto.
+- [ ] Railway queda configurado en US East Metal para API, PostgreSQL y Redis.
+- [ ] Los respaldos de PostgreSQL tienen rotación máxima de 90 días y se prueba una restauración.
+- [ ] El bucket R2 permanece privado y se comprueba carga, URL firmada y eliminación.
+- [ ] Se conservan las condiciones o acuerdos de tratamiento aplicables de Railway,
+  Cloudflare y Google.
+- [ ] Se prueba el procedimiento de derechos y el procedimiento de incidentes con
+  los responsables reales.
+- [ ] Se verifica `VITE_API_BASE_URL`, CORS, dominio, correo SMTP y secretos de producción.
 
-## Importante: estos pendientes NO se resuelven solo rellenando texto
+## Controles técnicos implementados
 
-- **Autorización de publicación y datos sensibles:** las casillas de cuenta no
-  la implementan. Falta definir el alcance y, según corresponda, implementar su
-  captura específica en casting/locaciones, evidencia en backend y revocación.
-  La aprobación del administrador no constituye esa autorización del titular.
-- **Supresión efectiva:** la baja lógica existente no elimina necesariamente los
-  datos, archivos o respaldos. Falta el procedimiento operativo de ejecución y
-  verificación por soporte. No prometer que un botón o el transcurso de un año borra todo.
-- **Minimización de datos públicos:** revisar también las respuestas de API, no
-  solo los campos que dibujan las tarjetas; cualquier cambio requiere código y pruebas.
+- **Autorizaciones específicas:** casting y locaciones registran texto, versión,
+  hash, alcance, fecha y revocación por separado de la aceptación de cuenta.
+- **Supresión efectiva:** la purga diaria elimina registros vencidos y utiliza una
+  cola reintentable hasta confirmar el borrado de R2.
+- **Derechos:** existe registro desde la cuenta y registro administrativo de correo,
+  plazo, estados, verificación, responsable y resolución.
+- **Minimización pública:** las respuestas públicas excluyen correo de contacto,
+  propietario y datos internos; se mantienen los campos visibles requeridos por el servicio.
 
 ## Dónde integrar los datos definitivos
 
 Backend, carpeta hermana `Proyecto Chris - Backend`:
 
-1. Fuentes actuales: `src/main/resources/legal/2026-08-30-draft-6/terms.txt` y
+1. Fuentes actuales: `src/main/resources/legal/2026-09-09-v1/terms.txt` y
    `privacy.txt`. **Conservar esta versión; crear una carpeta nueva** con la versión
    aprobada y actualizar los textos, incluidas sus referencias de versión.
 2. Seleccionar la nueva versión en
    `src/main/java/com/chri5tyan/backend/service/LegalDocuments.java` (`VERSION`).
    El SHA-256 se calcula a partir de la versión y ambos textos: no escribirlo a mano.
-3. Mantener `reviewRequired=true` mientras existan pendientes. Cambiarlo a `false`
-   únicamente tras completar la revisión y los procedimientos aplicables; retirar
-   entonces los marcadores BORRADOR/PENDIENTE de la nueva versión, no del historial.
+3. La versión final usa `reviewRequired=false`. Cualquier cambio material debe crear
+   otra carpeta y versión; no modificar una versión que ya tenga aceptaciones.
 4. Verificar `GET /api/v1/auth/legal-documents`: versión, hash, textos y estado.
    Este endpoint es la única fuente para registro y lector público.
 5. Ejecutar pruebas y desplegar backend antes del frontend compatible. La migración

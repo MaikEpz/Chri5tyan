@@ -68,4 +68,10 @@ export class CatalogService {
   updateLocationProductionDetails(id, details) { return this.moderation.updateLocationProductionDetails(id, details); }
   updateLocationRates(id, rates) { return this.moderation.updateLocationRates(id, rates); }
   moderateLocation(id, decision) { return this.moderation.moderateLocation(id, decision); }
+
+  listMyPrivacyRequests(parameters, signal) { return this.catalogGateway.listMyPrivacyRequests(parameters, signal); }
+  createPrivacyRequest(data) { return this.catalogGateway.createPrivacyRequest(data); }
+  listPrivacyRequestsAdmin(parameters, signal) { return this.catalogGateway.listPrivacyRequestsAdmin(parameters, signal); }
+  createPrivacyRequestManual(data) { return this.catalogGateway.createPrivacyRequestManual(data); }
+  updatePrivacyRequestStatus(id, data) { return this.catalogGateway.updatePrivacyRequestStatus(id, data); }
 }

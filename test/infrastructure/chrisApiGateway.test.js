@@ -41,6 +41,28 @@ test("consulta documentos públicos y envía la aceptación sin alterarla", asyn
   ]);
 });
 
+test("registra y administra solicitudes de privacidad con autenticación", async () => {
+  const calls = [];
+  const gateway = new ChrisApiGateway({ apiClient: { request: async (...args) => calls.push(args) } });
+  const request = { requestType: "ACCESS", details: "Quiero una copia" };
+  const manualRequest = { requesterName: "Luis", requesterEmail: "luis@example.com", ...request };
+  const update = { status: "COMPLETED", resolution: "Copia entregada" };
+
+  await gateway.listMyPrivacyRequests({ page: 0, size: 20 }, "mine-signal");
+  await gateway.createPrivacyRequest(request);
+  await gateway.listPrivacyRequestsAdmin({ status: "IN_PROGRESS" }, "admin-signal");
+  await gateway.createPrivacyRequestManual(manualRequest);
+  await gateway.updatePrivacyRequestStatus("privacy-1", update);
+
+  assert.deepEqual(calls, [
+    ["/api/v1/privacy-requests?page=0&size=20", { authenticated: true, signal: "mine-signal" }],
+    ["/api/v1/privacy-requests", { method: "POST", body: request, authenticated: true }],
+    ["/api/v1/privacy-requests/admin?status=IN_PROGRESS", { authenticated: true, signal: "admin-signal" }],
+    ["/api/v1/privacy-requests/admin/manual", { method: "POST", body: manualRequest, authenticated: true }],
+    ["/api/v1/privacy-requests/privacy-1/status", { method: "PATCH", body: update, authenticated: true }],
+  ]);
+});
+
 test("consulta locaciones propias con autenticación y paginación sin enviar otro propietario", async () => {
   const calls = [];
   const gateway = new ChrisApiGateway({ apiClient: { request: async (...args) => calls.push(args) } });

@@ -224,6 +224,7 @@ export function ProductionWorkspace({
               setActiveSection("quotes");
               onSectionChange("quotes");
             }}
+            privacyService={catalogService}
           />
         </nav>
       </header>

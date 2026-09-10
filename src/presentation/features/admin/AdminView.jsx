@@ -9,6 +9,7 @@ const AdminModerationView = lazyNamed(() => import("./AdminModerationView.jsx"),
 const AdminPortfolioView = lazyNamed(() => import("./AdminPortfolioView.jsx"), "AdminPortfolioView");
 const AdminCatalogsView = lazyNamed(() => import("./AdminCatalogsView.jsx"), "AdminCatalogsView");
 const AdminQuoteCatalogView = lazyNamed(() => import("./AdminQuoteCatalogView.jsx"), "AdminQuoteCatalogView");
+const AdminPrivacyRequestsView = lazyNamed(() => import("./AdminPrivacyRequestsView.jsx"), "AdminPrivacyRequestsView");
 
 export function AdminView({
   catalogService,
@@ -46,6 +47,9 @@ export function AdminView({
           {section === "catalogs" && <AdminCatalogsView catalogService={catalogService} />}
           {section === "quotes" && (
             <AdminQuoteCatalogView catalogService={catalogService} />
+          )}
+          {section === "privacy" && (
+            <AdminPrivacyRequestsView catalogService={catalogService} />
           )}
         </Suspense>
       </main>

@@ -5,6 +5,7 @@ export const ADMIN_NAV_GROUPS = Object.freeze([
     items: Object.freeze([
       { id: "casting", label: "Casting", description: "Revisa perfiles enviados", icon: "casting" },
       { id: "location", label: "Locaciones", description: "Aprueba espacios registrados", icon: "location" },
+      { id: "privacy", label: "Privacidad", description: "Atiende derechos de datos", icon: "privacy" },
     ]),
   },
   {

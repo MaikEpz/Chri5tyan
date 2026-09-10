@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { PrivacyRequestsDialog } from "./PrivacyRequestsDialog.jsx";
 
 const MENU_ID = "workspace-account-menu";
 
@@ -7,11 +8,13 @@ export function WorkspaceAccountMenu({
   onLogin,
   onLogout,
   navigationKey,
+  privacyService,
 }) {
   const [open, setOpen] = useState(false);
   const [confirmingLogout, setConfirmingLogout] = useState(false);
   const [loggingOut, setLoggingOut] = useState(false);
   const [logoutError, setLogoutError] = useState("");
+  const [privacyOpen, setPrivacyOpen] = useState(false);
   const controlRef = useRef(null);
   const avatarRef = useRef(null);
   const menuRef = useRef(null);
@@ -34,6 +37,7 @@ export function WorkspaceAccountMenu({
     setConfirmingLogout(false);
     setLoggingOut(false);
     setLogoutError("");
+    setPrivacyOpen(false);
   }, [navigationKey, user]);
 
   useEffect(() => {
@@ -88,6 +92,7 @@ export function WorkspaceAccountMenu({
     : "Iniciar sesión";
 
   return (
+    <>
     <div className="workspace-account-control" ref={controlRef}>
       <button
         ref={avatarRef}
@@ -153,16 +158,21 @@ export function WorkspaceAccountMenu({
               </div>
             </div>
           ) : (
-            <button
-              className="workspace-logout-action"
-              type="button"
-              onClick={() => setConfirmingLogout(true)}
-            >
-              Cerrar sesión
-            </button>
+            <div className="workspace-account-actions">
+              {privacyService && <button className="workspace-privacy-action" type="button" onClick={() => { closeMenu(); setPrivacyOpen(true); }}>Privacidad y mis datos</button>}
+              <button
+                className="workspace-logout-action"
+                type="button"
+                onClick={() => setConfirmingLogout(true)}
+              >
+                Cerrar sesión
+              </button>
+            </div>
           )}
         </section>
       )}
     </div>
+    {privacyOpen && privacyService && <PrivacyRequestsDialog service={privacyService} onClose={() => setPrivacyOpen(false)} />}
+    </>
   );
 }

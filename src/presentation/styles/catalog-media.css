@@ -132,6 +132,62 @@
   font-size: 0.82rem;
 }
 
+.workspace-account-actions { display: grid; gap: 0.15rem; margin-top: 0.55rem; }
+.workspace-navigation .workspace-account-actions button { width: 100%; padding: 0.75rem; border-radius: 0.7rem; text-align: left; font-size: 0.82rem; }
+.workspace-navigation .workspace-privacy-action { color: rgba(255, 255, 255, 0.82); }
+.workspace-navigation .workspace-privacy-action:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.workspace-navigation .workspace-privacy-action::after { content: none; }
+
+.privacy-dialog-overlay {
+  position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center;
+  padding: 1rem; background: rgba(0, 0, 0, 0.76); backdrop-filter: blur(12px);
+}
+.privacy-dialog {
+  width: min(46rem, 100%); max-height: min(52rem, calc(100dvh - 2rem)); overflow: auto;
+  padding: clamp(1rem, 3vw, 2rem); border: 1px solid rgba(255,255,255,.14); border-radius: 1.2rem;
+  color: #fff; background: #111; box-shadow: 0 1.5rem 5rem rgba(0,0,0,.6);
+}
+.privacy-dialog > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
+.privacy-dialog > header small { color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .12em; }
+.privacy-dialog h2, .privacy-dialog h3 { margin: .25rem 0 0; }
+.privacy-dialog > header button { width: 2.5rem; height: 2.5rem; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; color: #fff; font-size: 1.45rem; }
+.privacy-dialog-intro { color: rgba(255,255,255,.68); line-height: 1.55; }
+.privacy-request-form { display: grid; gap: .9rem; margin-top: 1.25rem; padding: 1rem; border-radius: 1rem; background: rgba(255,255,255,.05); }
+.privacy-request-form label, .admin-privacy-filter, .admin-privacy-resolution label, .admin-privacy-manual label { display: grid; gap: .4rem; color: rgba(255,255,255,.74); font-size: .78rem; font-weight: 600; }
+.privacy-request-form select, .privacy-request-form textarea, .admin-privacy-filter select, .admin-privacy-resolution select, .admin-privacy-resolution textarea, .admin-privacy-manual input, .admin-privacy-manual select, .admin-privacy-manual textarea { width: 100%; border: 1px solid rgba(255,255,255,.16); border-radius: .65rem; padding: .7rem; color: #fff; background: #191919; font: inherit; }
+.privacy-request-form textarea, .admin-privacy-resolution textarea { resize: vertical; }
+.privacy-request-form > p { margin: 0; color: rgba(255,255,255,.5); font-size: .72rem; }
+.privacy-request-form > button, .admin-privacy-resolution > button { justify-self: start; padding: .72rem 1rem; border-radius: .7rem; color: #111; background: #fff; font-weight: 700; }
+.privacy-request-error { color: #ff9b9b !important; }
+.privacy-request-history { margin-top: 1.5rem; }
+.privacy-request-list, .admin-privacy-list { display: grid; gap: .75rem; margin-top: .8rem; }
+.privacy-request-list article, .admin-privacy-list article { padding: 1rem; border: 1px solid rgba(255,255,255,.1); border-radius: .9rem; background: rgba(255,255,255,.035); }
+.privacy-request-list article > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.privacy-request-list article span { padding: .25rem .5rem; border-radius: 999px; color: #c9e5ff; background: rgba(93,170,255,.14); font-size: .68rem; }
+.privacy-request-list article p { color: rgba(255,255,255,.72); line-height: 1.45; }
+.privacy-request-list article small { color: rgba(255,255,255,.48); }
+.privacy-request-list .privacy-request-resolution { color: #d8f7dd; }
+
+.admin-privacy-filter { width: min(18rem, 100%); margin: 1rem 0; }
+.admin-privacy-manual { display: grid; gap: .8rem; margin-top: 1rem; padding: 1rem; border: 1px solid rgba(255,255,255,.1); border-radius: .9rem; background: rgba(255,255,255,.035); }
+.admin-privacy-manual h3, .admin-privacy-manual p { margin: 0; }
+.admin-privacy-manual p { color: rgba(255,255,255,.55); font-size: .78rem; }
+.admin-privacy-manual > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
+.admin-privacy-manual > button { justify-self: start; padding: .72rem 1rem; border-radius: .7rem; color: #111; background: #fff; font-weight: 700; }
+.admin-privacy-list article > header { display: flex; justify-content: space-between; gap: 1rem; }
+.admin-privacy-list article > header div { display: grid; gap: .2rem; }
+.admin-privacy-list article > header small, .admin-privacy-list article > header span, .admin-privacy-list time { color: rgba(255,255,255,.55); font-size: .72rem; }
+.admin-privacy-list article > p { color: rgba(255,255,255,.72); }
+.admin-privacy-resolution { display: grid; grid-template-columns: minmax(10rem, .6fr) minmax(16rem, 1.4fr) auto; gap: .75rem; align-items: end; }
+.admin-privacy-resolution > button { align-self: end; margin-bottom: .05rem; }
+@media (max-width: 720px) {
+  .privacy-dialog-overlay { padding: 0; place-items: end stretch; }
+  .privacy-dialog { max-height: 92dvh; border-radius: 1.2rem 1.2rem 0 0; }
+  .admin-privacy-list article > header, .privacy-request-list article > div { align-items: flex-start; flex-direction: column; }
+  .admin-privacy-resolution { grid-template-columns: 1fr; }
+  .admin-privacy-manual > div { grid-template-columns: 1fr; }
+}
+
 .workspace-navigation .workspace-logout-action:hover {
   color: #fff;
   background: rgba(255, 92, 92, 0.12);

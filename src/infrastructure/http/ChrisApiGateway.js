@@ -3,6 +3,7 @@ import { CatalogAdminApiGateway } from "./gateways/CatalogAdminApiGateway.js";
 import { CatalogSubmissionApiGateway } from "./gateways/CatalogSubmissionApiGateway.js";
 import { CinemaApiGateway } from "./gateways/CinemaApiGateway.js";
 import { PublicCatalogApiGateway } from "./gateways/PublicCatalogApiGateway.js";
+import { PrivacyApiGateway } from "./gateways/PrivacyApiGateway.js";
 
 export class ChrisApiGateway {
   constructor({ apiClient }) {
@@ -12,6 +13,7 @@ export class ChrisApiGateway {
     this.submissions = new CatalogSubmissionApiGateway({ apiClient });
     this.admin = new CatalogAdminApiGateway({ apiClient });
     this.cinema = new CinemaApiGateway({ apiClient });
+    this.privacy = new PrivacyApiGateway({ apiClient });
   }
 
   login(credentials) { return this.auth.login(credentials); }
@@ -76,5 +78,10 @@ export class ChrisApiGateway {
   moderateLocation(id, decision) { return this.admin.moderateLocation(id, decision); }
 
   createCinemaRequest(data) { return this.cinema.createCinemaRequest(data); }
+  listMyPrivacyRequests(parameters, signal) { return this.privacy.listMine(parameters, signal); }
+  createPrivacyRequest(data) { return this.privacy.create(data); }
+  listPrivacyRequestsAdmin(parameters, signal) { return this.privacy.listAdmin(parameters, signal); }
+  createPrivacyRequestManual(data) { return this.privacy.createManual(data); }
+  updatePrivacyRequestStatus(id, data) { return this.privacy.updateStatus(id, data); }
   resolveMediaUrl(path) { return this.apiClient.resolveUrl(path); }
 }
