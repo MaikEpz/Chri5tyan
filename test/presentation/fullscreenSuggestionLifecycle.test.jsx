@@ -4,14 +4,17 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { ViewerPage } from "../../src/presentation/components/ViewerPage.jsx";
 
 function ReadyViewport({
+  deferLoadComplete = false,
   onboardingMounted,
   onboardingVisible,
+  onInitialLoadComplete,
   onMonitorClose,
   onMonitorOpen,
   onMonitorReady,
   onWorldReady,
 }) {
   useEffect(() => onWorldReady(), [onWorldReady]);
+  useEffect(() => { if (!deferLoadComplete) onInitialLoadComplete(); }, [deferLoadComplete, onInitialLoadComplete]);
   return (
     <section aria-label="Visor de prueba">
       <span
@@ -19,6 +22,7 @@ function ReadyViewport({
         data-mounted={onboardingMounted}
         data-visible={onboardingVisible}
       />
+      {deferLoadComplete && <button type="button" onClick={onInitialLoadComplete}>Mostrar mundo</button>}
       <button type="button" onClick={() => onMonitorOpen("desktop")}>Abrir monitor</button>
       <button type="button" onClick={() => onMonitorReady({ height: 100, left: 0, top: 0, width: 100 })}>Monitor listo</button>
       <button type="button" onClick={onMonitorClose}>Cerrar monitor</button>
@@ -26,7 +30,7 @@ function ReadyViewport({
   );
 }
 
-function renderViewer(preloadMonitorExperienceFn = () => Promise.resolve()) {
+function renderViewer(preloadMonitorExperienceFn = () => Promise.resolve(), ViewportComponent = ReadyViewport) {
   return render(
     <ViewerPage
       authSessionService={{}}
@@ -35,7 +39,7 @@ function renderViewer(preloadMonitorExperienceFn = () => Promise.resolve()) {
       exportProductionQuoteUseCase={{}}
       modelAsset={{ name: "Chris" }}
       preloadMonitorExperienceFn={preloadMonitorExperienceFn}
-      ViewportComponent={ReadyViewport}
+      ViewportComponent={ViewportComponent}
     />,
   );
 }
@@ -59,6 +63,17 @@ afterEach(() => {
 });
 
 describe("aviso móvil de pantalla completa", () => {
+  it("oculta las etiquetas hasta retirar la pantalla de carga", async () => {
+    renderViewer(() => Promise.resolve(), (props) => <ReadyViewport {...props} deferLoadComplete />);
+    const guideState = screen.getByTestId("guide-state");
+    await waitFor(() => expect(guideState.dataset.mounted).toBe("true"));
+    expect(guideState.dataset.visible).toBe("false");
+    expect(screen.queryByRole("dialog", { name: "¿Pantalla completa?" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar mundo" }));
+    await waitFor(() => expect(guideState.dataset.visible).toBe("true"));
+  });
+
   it("espera a que el mundo y los contenidos estén preparados", async () => {
     let finishPreload;
     renderViewer(() => new Promise((resolve) => { finishPreload = resolve; }));

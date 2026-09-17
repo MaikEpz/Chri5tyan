@@ -33,6 +33,8 @@ export function ViewerPage({
   const [screenRequest, setScreenRequest] = useState({ key: 0, source: null });
   const [routeReturnRequestKey, setRouteReturnRequestKey] = useState(0);
   const [worldReady, setWorldReady] = useState(false);
+  const [initialLoadComplete, setInitialLoadComplete] = useState(false);
+  const [bootstrapProgress, setBootstrapProgress] = useState(1);
   const [monitorExperienceReady, setMonitorExperienceReady] = useState(false);
   const [suggestionDismissed, setSuggestionDismissed] = useState(false);
   const [fallbackNoticeDismissed, setFallbackNoticeDismissed] = useState(false);
@@ -40,6 +42,7 @@ export function ViewerPage({
     window.matchMedia("(pointer: coarse), (max-width: 768px)").matches
   ));
   const handleWorldReady = useCallback(() => setWorldReady(true), []);
+  const handleInitialLoadComplete = useCallback(() => setInitialLoadComplete(true), []);
 
   useEffect(() => {
     let active = true;
@@ -146,22 +149,23 @@ export function ViewerPage({
       setScreenRequest((current) => ({ key: current.key + 1, source: requestedSource }));
     }
   }, [experienceReady, monitor.closing, monitor.open, monitor.source, portfolioTransition, publicRoute, publicRouteKey]);
-  const deviceGuidesVisible = experienceReady && !monitor.open && !portfolioTransition;
+  const deviceGuidesVisible = initialLoadComplete && experienceReady && !monitor.open && !portfolioTransition;
 
   const showFullscreenSuggestion = shouldShowFullscreenSuggestion({
     isFullscreen: fullscreen.isFullscreen,
     isMobile,
     monitorOpen: monitor.open || portfolioTransition,
     suggestionDismissed,
-    worldReady: experienceReady && publicRoute.kind === "home",
+    worldReady: initialLoadComplete && experienceReady && publicRoute.kind === "home",
   });
   const showFullscreenButton = shouldShowFullscreenButton({ monitorOpen: monitor.open || portfolioTransition })
     && !showFullscreenSuggestion;
   return (
     <main className="viewer-shell">
-      <Suspense fallback={<ViewerLoadingState modelName={modelAsset.name} />}>
+      <Suspense fallback={<ViewerLoadingState modelName={modelAsset.name} progress={bootstrapProgress} setProgress={setBootstrapProgress} />}>
         <ViewportComponent
           modelAsset={modelAsset}
+          initialLoadProgress={bootstrapProgress}
           experienceReady={experienceReady}
           worldReady={worldReady}
           immersiveOverlayVisible={monitor.open && monitor.ready}
@@ -171,6 +175,7 @@ export function ViewerPage({
           screenRequestKey={screenRequest.key}
           screenRequestSource={screenRequest.source}
           onCameraReturnComplete={handleCameraReturnComplete}
+          onInitialLoadComplete={handleInitialLoadComplete}
           monitorContentVisible={monitor.contentVisible}
           onboardingMounted={experienceReady}
           onboardingVisible={deviceGuidesVisible}
@@ -233,16 +238,20 @@ function FullscreenFallbackNotice({ onDismiss }) {
   );
 }
 
-function ViewerLoadingState({ modelName }) {
+function ViewerLoadingState({ modelName, progress, setProgress }) {
+  useEffect(() => {
+    const timer = window.setInterval(() => setProgress((current) => Math.min(8, current + 1)), 180);
+    return () => window.clearInterval(timer);
+  }, [setProgress]);
   return (
-    <section className="logo-loader" aria-label={`Preparando visor 3D del modelo ${modelName}`} role="status">
-      <div className="logo-loader-mark" style={{ "--logo-load-progress": "0%" }} aria-hidden="true">
-        <img className="logo-loader-base" src={chrisLogoUrl} alt="" />
-        <img className="logo-loader-fill" src={chrisLogoUrl} alt="" />
+    <section className="logo-loader" aria-label={`Cargando visor 3D del modelo ${modelName}`} role="status">
+      <div className="logo-loader-mark" aria-hidden="true">
+        <img className="logo-loader-image" src={chrisLogoUrl} alt="" />
       </div>
-      <span className="logo-loader-label">
-        Preparando
-      </span>
+      <div className="logo-loader-progress" role="progressbar" aria-label="Carga del visor" aria-live="off" aria-valuemin={0} aria-valuemax={100} aria-valuenow={progress} aria-valuetext={`${progress} por ciento, avance estimado`}>
+        <span className="logo-loader-track"><span className="logo-loader-bar" style={{ width: `${progress}%` }} /></span>
+        <span className="logo-loader-progress-copy"><span className="logo-loader-label">Cargando</span><strong aria-hidden="true">{progress}%</strong></span>
+      </div>
     </section>
   );
 }
