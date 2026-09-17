@@ -156,7 +156,8 @@ export function ViewerScene({
         onPhoneScreenActivate={() => handleScreenOpen(PHONE_SCREEN)}
         onExportedLightsChange={setHasModelLights}
       />
-      {!lowPowerMode && <WindowGodRays enabled={modelReady && !focusedScreen} />}
+      {/* Changing render paths during the camera move causes a first-use frame stall. */}
+      {!lowPowerMode && <WindowGodRays enabled={modelReady} />}
       <MonitorScreen
         activeView={activeMonitorView}
         anchor={screenAnchor}
