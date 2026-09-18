@@ -35,7 +35,7 @@ export function TextField({
   const [passwordVisible, setPasswordVisible] = useState(false);
   const generatedId = useId();
   const controlId = id || generatedId;
-  const controlClass = "min-h-12 w-full rounded-xl border border-white/15 bg-chris-surface px-3.5 py-3 text-white outline-none transition-colors placeholder:text-white/30 focus:border-white/35 focus:ring-2 focus:ring-white/10 disabled:cursor-not-allowed disabled:opacity-50";
+  const controlClass = "min-h-12 w-full rounded-xl border border-white/15 bg-chris-surface px-3.5 py-3 text-white outline-none transition-colors placeholder:text-white/30 focus:border-white/35 focus:ring-2 focus:ring-white/10 aria-invalid:border-red-400/80 aria-invalid:focus:border-red-400 aria-invalid:focus:ring-red-400/20 data-[valid=true]:border-emerald-400/80 data-[valid=true]:focus:border-emerald-400 data-[valid=true]:focus:ring-emerald-400/20 disabled:cursor-not-allowed disabled:opacity-50";
   const Control = multiline ? "textarea" : "input";
   const isPassword = !multiline && type === "password";
   const visibilityLabel = `${passwordVisible ? "Ocultar" : "Mostrar"} ${String(label).toLocaleLowerCase("es")}`;

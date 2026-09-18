@@ -11,8 +11,7 @@ import { LegalAcceptancePanel } from "./LegalAcceptancePanel.jsx";
 import { LegalDocumentDialog } from "./LegalDocumentDialog.jsx";
 import { useLegalDocuments } from "./useLegalDocuments.js";
 import { useLegalAcceptance } from "./useLegalAcceptance.js";
-import { validatePassword, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "../../../domain/auth/passwordPolicy.js";
-import { PasswordRequirements } from "./PasswordRequirements.jsx";
+import { passwordPolicyChecks, validatePassword, PASSWORD_MAX_LENGTH, PASSWORD_MIN_LENGTH } from "../../../domain/auth/passwordPolicy.js";
 
 const EMAIL_KEY = "chris.verification.email";
 const GENERIC_RECOVERY_MESSAGE = "Si la cuenta existe y puede recibir el correo, enviaremos las instrucciones.";
@@ -55,7 +54,6 @@ export function AuthDialog({
   const [passwordError, setPasswordError] = useState("");
   const [passwordConfirmation, setPasswordConfirmation] = useState("");
   const [passwordConfirmationError, setPasswordConfirmationError] = useState("");
-  const [passwordInfoOpen, setPasswordInfoOpen] = useState(false);
   const [legalAttempt, setLegalAttempt] = useState(0);
   const { documents: legalDocuments, error: legalError } = useLegalDocuments(authSessionService, open, legalAttempt);
   const [legalRequired, setLegalRequired] = useState(false);
@@ -82,7 +80,6 @@ export function AuthDialog({
       setPasswordError("");
       setPasswordConfirmation("");
       setPasswordConfirmationError("");
-      setPasswordInfoOpen(false);
       setLegalRequired(false);
       resetAcceptance();
       setLegalView(null);
@@ -106,6 +103,15 @@ export function AuthDialog({
   }, [countdown > 0]);
 
   if (!open) return null;
+
+  const unmetPasswordChecks = mode === "register" && passwordValue
+    ? passwordPolicyChecks(passwordValue).filter((check) => !check.valid)
+    : [];
+  const passwordValid = mode === "register" && Boolean(passwordValue) && unmetPasswordChecks.length === 0 && !passwordError;
+  const confirmationReady = mode === "register" && Boolean(passwordValue && passwordConfirmation)
+    && passwordConfirmation.length >= passwordValue.length;
+  const confirmationMatches = confirmationReady && passwordConfirmation === passwordValue;
+  const confirmationMismatch = confirmationReady && !confirmationMatches;
 
   const showPending = (email, retryAfterSeconds = 0) => {
     const normalized = String(email).trim();
@@ -153,7 +159,6 @@ export function AuthDialog({
     if (mode === "register") {
       const validationError = validatePassword(passwordValue);
       if (validationError) {
-        setPasswordError(validationError);
         return;
       }
       if (!passwordConfirmation) {
@@ -161,7 +166,7 @@ export function AuthDialog({
         return;
       }
       if (passwordValue !== passwordConfirmation) {
-        setPasswordConfirmationError("Las contraseñas no coinciden.");
+        if (!confirmationReady) setPasswordConfirmationError("Las contraseñas no coinciden.");
         return;
       }
     }
@@ -352,7 +357,7 @@ export function AuthDialog({
               <SegmentedControl
                 label="Acceso"
                 value={mode}
-                onChange={(nextMode) => { setMode(nextMode); setPasswordValue(""); setPasswordError(""); setPasswordConfirmation(""); setPasswordConfirmationError(""); setPasswordInfoOpen(false); setLegalRequired(false); resetAcceptance(); setError(""); }}
+                onChange={(nextMode) => { setMode(nextMode); setPasswordValue(""); setPasswordError(""); setPasswordConfirmation(""); setPasswordConfirmationError(""); setLegalRequired(false); resetAcceptance(); setError(""); }}
                 items={[["login", "Iniciar sesión"], ["register", "Crear cuenta"]]}
               />
             </div>
@@ -368,17 +373,6 @@ export function AuthDialog({
               <TextField
                 key={`password-${mode}`}
                 label="Contraseña"
-                labelAction={mode === "register" ? (
-                  <button
-                    type="button"
-                    className="grid size-6 shrink-0 place-items-center rounded-full border border-white/15 bg-white/5 text-[0.7rem] font-semibold text-white/55 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
-                    aria-label="Ver requisitos de contraseña"
-                    aria-expanded={passwordInfoOpen}
-                    aria-controls="registration-password-requirements"
-                    title="Ver requisitos de contraseña"
-                    onClick={() => setPasswordInfoOpen((current) => !current)}
-                  >i</button>
-                ) : undefined}
                 name="password"
                 type="password"
                 required
@@ -386,18 +380,27 @@ export function AuthDialog({
                 maxLength={mode === "register" ? PASSWORD_MAX_LENGTH : undefined}
                 autoComplete={mode === "login" ? "current-password" : "new-password"}
                 value={passwordValue}
-                aria-describedby={mode === "register" && (passwordInfoOpen || passwordValue || passwordError) ? "registration-password-feedback" : undefined}
-                aria-invalid={mode === "register" && Boolean(passwordValue && validatePassword(passwordValue) || passwordError)}
+                aria-describedby={mode === "register" && (passwordValue || passwordError) ? "registration-password-feedback" : undefined}
+                aria-invalid={mode === "register" && Boolean(unmetPasswordChecks.length || passwordError)}
+                data-valid={passwordValid ? "true" : undefined}
                 onChange={(event) => {
                   setPasswordValue(event.target.value);
                   if (passwordError) setPasswordError("");
                   if (passwordConfirmationError) setPasswordConfirmationError("");
                 }}
               />
-              {mode === "register" && (
+              {mode === "register" && (passwordValue || passwordError) && (
                 <div id="registration-password-feedback" className="grid gap-2">
-                  {passwordInfoOpen && <div id="registration-password-requirements"><PasswordRequirements password={passwordValue} showStatus={false} /></div>}
-                  {(passwordError || (passwordValue && validatePassword(passwordValue))) && <p className="m-0 text-sm text-chris-danger" role="alert">{passwordError || validatePassword(passwordValue)}</p>}
+                  {passwordError && <p className="m-0 text-xs text-chris-danger" role="alert">{passwordError}</p>}
+                  {unmetPasswordChecks.length > 0 && (
+                    <div className="text-xs text-chris-danger" aria-live="polite">
+                      <p className="m-0">Falta cumplir:</p>
+                      <ul className="m-0 grid list-none gap-y-0.5 p-0">
+                        {unmetPasswordChecks.map((check) => <li key={check.id}>• {check.label}</li>)}
+                      </ul>
+                    </div>
+                  )}
+                  {passwordValid && <p className="m-0 text-xs text-emerald-300" role="status">La contraseña cumple todos los requisitos.</p>}
                 </div>
               )}
               {mode === "register" && (
@@ -411,14 +414,23 @@ export function AuthDialog({
                     maxLength={PASSWORD_MAX_LENGTH}
                     autoComplete="new-password"
                     value={passwordConfirmation}
-                    aria-describedby={passwordConfirmationError ? "registration-password-confirmation-error" : undefined}
-                    aria-invalid={Boolean(passwordConfirmationError)}
+                    aria-describedby={confirmationReady || passwordConfirmationError ? "registration-password-confirmation-feedback" : undefined}
+                    aria-invalid={Boolean(confirmationMismatch || passwordConfirmationError)}
+                    data-valid={confirmationMatches ? "true" : undefined}
                     onChange={(event) => {
                       setPasswordConfirmation(event.target.value);
                       if (passwordConfirmationError) setPasswordConfirmationError("");
                     }}
                   />
-                  {passwordConfirmationError && <p id="registration-password-confirmation-error" className="m-0 text-sm text-chris-danger" role="alert">{passwordConfirmationError}</p>}
+                  {(confirmationReady || passwordConfirmationError) && (
+                    <p
+                      id="registration-password-confirmation-feedback"
+                      className={confirmationMatches ? "m-0 text-xs text-emerald-300" : "m-0 text-xs text-chris-danger"}
+                      role="status"
+                    >
+                      {passwordConfirmationError || (confirmationMatches ? "Las contraseñas coinciden." : "Las contraseñas no coinciden.")}
+                    </p>
+                  )}
                 </>
               )}
               {mode === "register" && (

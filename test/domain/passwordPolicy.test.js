@@ -5,6 +5,9 @@ import { passwordPolicyChecks, validatePassword } from "../../src/domain/auth/pa
 test("política de contraseñas: acepta todos los requisitos", () => {
   assert.equal(validatePassword("CastingSeguro9!"), "");
   assert.equal(passwordPolicyChecks("CastingSeguro9!").every((check) => check.valid), true);
+  for (const symbol of [".", "-", "_"]) {
+    assert.equal(validatePassword(`CastingSeguro9${symbol}`), "");
+  }
 });
 
 test("política de contraseñas: rechaza valores débiles", () => {

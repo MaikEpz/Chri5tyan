@@ -201,7 +201,7 @@ describe("registro de cuenta", () => {
     })));
   });
 
-  it("oculta los requisitos, permite consultarlos y avisa al escribir una contraseña débil", async () => {
+  it("actualiza los requisitos pendientes y cambia de rojo a verde", async () => {
     const register = vi.fn();
     render(
       <AuthDialog
@@ -213,18 +213,31 @@ describe("registro de cuenta", () => {
       />,
     );
 
+    const password = screen.getByLabelText("Contraseña");
     expect(screen.queryByText("Entre 12 y 72 caracteres")).toBeNull();
-    const info = screen.getByRole("button", { name: "Ver requisitos de contraseña" });
-    expect(info.getAttribute("aria-expanded")).toBe("false");
-    fireEvent.click(info);
-    expect(info.getAttribute("aria-expanded")).toBe("true");
-    expect(screen.getByText("Entre 12 y 72 caracteres")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("Contraseña"), { target: { value: "password123" } });
-    expect(screen.getByRole("alert").textContent).toMatch(/no cumple todos los requisitos/i);
+    expect(screen.queryByRole("button", { name: "Ver requisitos de contraseña" })).toBeNull();
+    expect(password.getAttribute("aria-invalid")).toBe("false");
+    fireEvent.change(password, { target: { value: "password123" } });
+    expect(password.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByText("Falta cumplir:")).toBeTruthy();
+    expect(screen.getByText(/Una letra mayúscula/)).toBeTruthy();
+    expect(screen.getByText(/Un símbolo/)).toBeTruthy();
+    expect(screen.queryByText(/Una letra minúscula/)).toBeNull();
+    fireEvent.change(password, { target: { value: "Password123" } });
+    expect(screen.queryByText(/Una letra mayúscula/)).toBeNull();
+    fireEvent.change(password, { target: { value: "password123" } });
+    expect(screen.getByText(/Una letra mayúscula/)).toBeTruthy();
+    fireEvent.change(password, { target: { value: "CastingSeguro9!" } });
+    expect(password.getAttribute("aria-invalid")).toBe("false");
+    expect(password.getAttribute("data-valid")).toBe("true");
+    expect(screen.getByText("La contraseña cumple todos los requisitos.")).toBeTruthy();
+    expect(screen.queryByText("Falta cumplir:")).toBeNull();
+    expect(screen.queryByRole("alert")).toBeNull();
+    fireEvent.change(password, { target: { value: "password123" } });
     await acceptDocuments();
     fireEvent.submit(screen.getByRole("button", { name: "Crear cuenta" }).closest("form"));
 
-    expect((await screen.findByRole("alert")).textContent).toMatch(/no cumple todos los requisitos/i);
+    expect(screen.getByText("Falta cumplir:")).toBeTruthy();
     expect(register).not.toHaveBeenCalled();
   });
 
@@ -265,7 +278,36 @@ describe("registro de cuenta", () => {
     fireEvent.change(screen.getByLabelText("Confirmar contraseña"), { target: { value: "OtraClaveSegura8!" } });
     fireEvent.submit(screen.getByRole("button", { name: "Crear cuenta" }).closest("form"));
 
-    expect(screen.getByRole("alert").textContent).toMatch(/no coinciden/i);
+    expect(screen.getByText("Las contraseñas no coinciden.")).toBeTruthy();
     expect(register).not.toHaveBeenCalled();
+  });
+
+  it("marca la confirmación solo al completar la longitud y actualiza coincidencias", () => {
+    render(
+      <AuthDialog
+        authSessionService={{ register: vi.fn(), getLegalDocuments: async () => legalDocuments }}
+        open initialMode="register" onAuthenticated={vi.fn()} onClose={vi.fn()}
+      />,
+    );
+
+    const password = screen.getByLabelText("Contraseña");
+    const confirmation = screen.getByLabelText("Confirmar contraseña");
+    fireEvent.change(password, { target: { value: "CastingSeguro9!" } });
+    fireEvent.change(confirmation, { target: { value: "CastingSeguro9" } });
+    expect(confirmation.getAttribute("aria-invalid")).toBe("false");
+    expect(confirmation.getAttribute("data-valid")).toBeNull();
+    expect(screen.queryByText("Las contraseñas no coinciden.")).toBeNull();
+
+    fireEvent.change(confirmation, { target: { value: "CastingSeguro9?" } });
+    expect(confirmation.getAttribute("aria-invalid")).toBe("true");
+    expect(screen.getByText("Las contraseñas no coinciden.")).toBeTruthy();
+
+    fireEvent.change(confirmation, { target: { value: "CastingSeguro9!" } });
+    expect(confirmation.getAttribute("aria-invalid")).toBe("false");
+    expect(confirmation.getAttribute("data-valid")).toBe("true");
+    expect(screen.getByText("Las contraseñas coinciden.")).toBeTruthy();
+
+    fireEvent.change(password, { target: { value: "CastingSeguro9?" } });
+    expect(confirmation.getAttribute("aria-invalid")).toBe("true");
   });
 });
