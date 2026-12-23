@@ -102,6 +102,14 @@ npm start
 
 El servidor escucha el puerto proporcionado por Railway mediante la variable `PORT`.
 
+## Vista previa en GitHub Pages
+
+`.github/workflows/pages.yml` publica cada cambio de `main` en
+`https://maikepz.github.io/Chri5tyan/` con el modelo nuevo (`Boceto.glb`, mediante
+`VITE_SCENE_MODEL=boceto`) y en modo de demostración, sin API. Requiere elegir
+**GitHub Actions** en **Settings → Pages → Source**. Sin esa variable, la web usa
+`Chris.glb`.
+
 ## Publicar en Cloudflare Workers
 
 Conecta el repositorio `MaikEpz/Chri5tyan` mediante la integración Git de

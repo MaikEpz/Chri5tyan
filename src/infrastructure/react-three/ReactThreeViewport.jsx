@@ -14,7 +14,7 @@ import {
 import { CAMERA } from "./sceneConfig.js";
 
 const CANVAS_CAMERA = Object.freeze({
-  fov: 58,
+  fov: CAMERA.fov,
   near: 0.1,
   far: 1000,
   position: CAMERA.position.toArray(),

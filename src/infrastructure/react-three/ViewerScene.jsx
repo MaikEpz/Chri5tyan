@@ -7,6 +7,7 @@ import { WindowGodRays } from "./effects/WindowGodRays.jsx";
 import { SceneLighting } from "./lights/SceneLighting.jsx";
 import { LoadedModel } from "./model/LoadedModel.jsx";
 import { MonitorScreen } from "./monitor/MonitorScreen.jsx";
+import { SKETCH_MODE } from "./sketchMode.js";
 const DESKTOP_SCREEN = "desktop";
 const PHONE_SCREEN = "phone";
 const DESKTOP_ACTIONS = [
@@ -146,6 +147,7 @@ export function ViewerScene({
   return (
     <>
       <SceneLighting useFallback={!hasModelLights} />
+      {SKETCH_MODE && <hemisphereLight color="#d6dcec" groundColor="#6b4a34" intensity={1.1} />}
       {!lowPowerMode && <AmbientDust />}
       <LoadedModel
         lowPowerMode={lowPowerMode}
@@ -157,7 +159,7 @@ export function ViewerScene({
         onExportedLightsChange={setHasModelLights}
       />
       {/* Changing render paths during the camera move causes a first-use frame stall. */}
-      {!lowPowerMode && <WindowGodRays enabled={modelReady} />}
+      {!lowPowerMode && !SKETCH_MODE && <WindowGodRays enabled={modelReady} />}
       <MonitorScreen
         activeView={activeMonitorView}
         anchor={screenAnchor}

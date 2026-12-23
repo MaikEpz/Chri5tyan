@@ -1,9 +1,17 @@
 import * as THREE from "three";
+import { SKETCH_MODE } from "./sketchMode.js";
 
-export const CAMERA = {
-  position: new THREE.Vector3(-0.04805, 9.3375, -0.8571),
-  target: new THREE.Vector3(-10.1, 6.25, -3.5),
-};
+export const CAMERA = SKETCH_MODE
+  ? {
+    fov: 40,
+    position: new THREE.Vector3(4.4, 9.5, -2.5),
+    target: new THREE.Vector3(-10.1, 7.05, -4.0),
+  }
+  : {
+    fov: 58,
+    position: new THREE.Vector3(-0.04805, 9.3375, -0.8571),
+    target: new THREE.Vector3(-10.1, 6.25, -3.5),
+  };
 
 export const SCROLL_LOOK = {
   smoothing: 6,

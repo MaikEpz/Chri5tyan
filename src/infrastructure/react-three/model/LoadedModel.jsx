@@ -4,6 +4,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } fr
 import * as THREE from "three";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
 import { EMISSIVE_LIGHT_MATERIALS } from "../sceneConfig.js";
+import { SKETCH_MODE } from "../sketchMode.js";
 import { ModelLightRig } from "../lights/LightRigs.jsx";
 import { configureExportedLight, getModelLightAnchors, hasExportedLights } from "../lights/lightUtils.js";
 import {
@@ -85,9 +86,12 @@ export function LoadedModel({
     const group = groupRef.current;
     if (!group) return;
 
-    const box = new THREE.Box3().setFromObject(group);
-    const center = box.getCenter(new THREE.Vector3());
-    group.position.set(-center.x, -box.min.y, -center.z);
+    // El boceto ya viene en las coordenadas de la camara: no se recentra.
+    if (!SKETCH_MODE) {
+      const box = new THREE.Box3().setFromObject(group);
+      const center = box.getCenter(new THREE.Vector3());
+      group.position.set(-center.x, -box.min.y, -center.z);
+    }
     group.updateMatrixWorld(true);
     const containsExportedLights = hasExportedLights(scene);
     setModelLights(containsExportedLights ? { points: [] } : getModelLightAnchors(scene, group));

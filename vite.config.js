@@ -5,6 +5,11 @@ import tailwindcss from "@tailwindcss/vite";
 export default defineConfig({
   base: "./",
   plugins: [react(), tailwindcss()],
+  server: {
+    watch: {
+      usePolling: process.env.VITE_USE_POLLING === "true",
+    },
+  },
   build: {
     rolldownOptions: {
       input: {

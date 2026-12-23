@@ -16,6 +16,7 @@ import { CompressorJsImageProcessor } from "./infrastructure/browser/CompressorJ
 import { ApiClient } from "./infrastructure/http/ApiClient.js";
 import { ChrisApiGateway } from "./infrastructure/http/ChrisApiGateway.js";
 import { JsPdfQuoteExporter } from "./infrastructure/pdf/JsPdfQuoteExporter.js";
+import { SKETCH_MODE } from "./infrastructure/react-three/sketchMode.js";
 import { App } from "./presentation/App.jsx";
 import { lazyNamed } from "./presentation/lazyNamed.js";
 import chrisLogoSvg from "./assets/branding/chris-logo.svg?raw";
@@ -29,7 +30,9 @@ const ReactThreeViewport = lazyNamed(
 
 const chrisModel = new ModelAsset({
   name: "Chri5tyan",
-  source: new URL("../Chris.glb", import.meta.url).href,
+  source: SKETCH_MODE
+    ? new URL("../Boceto.glb", import.meta.url).href
+    : new URL("../Chris.glb", import.meta.url).href,
 });
 
 const modelViewerUseCase = new ModelViewerUseCase({ modelAsset: chrisModel });
