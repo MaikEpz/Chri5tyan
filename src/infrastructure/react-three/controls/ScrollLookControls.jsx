@@ -1,10 +1,11 @@
 import { useEffect, useLayoutEffect, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { SCROLL_LOOK, SCREEN_CONTENT_OFFSET_X } from "../sceneConfig.js";
+import { CAMERA, SCROLL_LOOK, SCREEN_CONTENT_OFFSET_X } from "../sceneConfig.js";
+import { SKETCH_MODE } from "../sketchMode.js";
 
 const MONITOR_FOCUS_PADDING = 1.1578947368421053;
-const MONITOR_FOCUS_DURATION = 1.5;
+const MONITOR_FOCUS_DURATION = SKETCH_MODE ? 2.2 : 1.5;
 const MONITOR_FOCUS_ARC_HEIGHT = 0.22;
 const MONITOR_OVERLAY_INSET = 0.017425;
 const MONITOR_OVERLAY_OFFSET_X = 0;
@@ -12,11 +13,14 @@ const AMBIENT_MOTION_SCALE = 1.05;
 const AMBIENT_SPEED_SCALE = 2;
 const AMBIENT_YAW = THREE.MathUtils.degToRad(1.35 * AMBIENT_MOTION_SCALE);
 const AMBIENT_PITCH = THREE.MathUtils.degToRad(0.55 * AMBIENT_MOTION_SCALE);
-const AMBIENT_POSITION_X = 0.11 * AMBIENT_MOTION_SCALE;
-const AMBIENT_POSITION_Y = 0.075 * AMBIENT_MOTION_SCALE;
-const AMBIENT_POSITION_Z = 0.065 * AMBIENT_MOTION_SCALE;
+// Con la escena fotografica la camara casi no se desplaza: evita dobles bordes en la proyeccion.
+const POSITION_SCALE = SKETCH_MODE ? 0.3 : 1;
+const AMBIENT_POSITION_X = POSITION_SCALE * 0.11 * AMBIENT_MOTION_SCALE;
+const AMBIENT_POSITION_Y = POSITION_SCALE * 0.075 * AMBIENT_MOTION_SCALE;
+const AMBIENT_POSITION_Z = POSITION_SCALE * 0.065 * AMBIENT_MOTION_SCALE;
 
 export function ScrollLookControls({
+  cameraFov = CAMERA.fov,
   cameraPosition,
   cameraTarget,
   enabled,
@@ -57,7 +61,7 @@ export function ScrollLookControls({
   useEffect(() => {
     const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
     const handleMotionPreference = () => {
-      reduceMotion.current = motionQuery.matches;
+      reduceMotion.current = document.documentElement.dataset.motion ? document.documentElement.dataset.motion === "reduced" : motionQuery.matches;
     };
 
     handleMotionPreference();
@@ -70,6 +74,7 @@ export function ScrollLookControls({
 
     camera.position.fromArray(cameraPosition);
     camera.lookAt(cameraTarget[0], cameraTarget[1], cameraTarget[2]);
+    camera.fov = cameraFov;
     camera.updateProjectionMatrix();
 
     const rotation = new THREE.Euler().setFromQuaternion(camera.quaternion, "YXZ");
@@ -80,7 +85,7 @@ export function ScrollLookControls({
     targetPitch.current = rotation.x;
     initialPitch.current = rotation.x;
     initialized.current = true;
-  }, [camera, cameraPosition, cameraTarget, enabled]);
+  }, [camera, cameraFov, cameraPosition, cameraTarget, enabled]);
 
   useLayoutEffect(() => {
     if (resetKey === lastResetKey.current) return;

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { DoubleSide, MathUtils } from "three";
 import { SCREEN_CONTENT_OFFSET_X, SCREEN_VIEWS } from "../sceneConfig.js";
+import { SKETCH_MODE } from "../sketchMode.js";
 import { MonitorVectorLogo } from "./MonitorVectorLogo.jsx";
 import { ScreenGeometry } from "./ScreenGeometry.jsx";
 import { PhoneUnlockBar, ScreenCta, ScreenGlow, ScreenGuide, ScreenHitButton, ScreenNotification } from "./ScreenOverlays.jsx";
@@ -71,7 +72,8 @@ export function MonitorScreen({
 
         {!isOpen && idleVisualsVisible && (
           <>
-            <ScreenGlow color={glowColor} cornerRadius={cornerRadius} height={pageHeight} hovered={hoveredButton !== null} normalDirection={anchor.normalDirection ?? 1} width={pageWidth} />
+            {/* En la fotografia el marco solo se ilumina al pasar por encima. */}
+            {(!SKETCH_MODE || hoveredButton !== null) && <ScreenGlow color={glowColor} cornerRadius={cornerRadius} height={pageHeight} hovered={hoveredButton !== null} normalDirection={anchor.normalDirection ?? 1} width={pageWidth} />}
             {guideMounted && <ScreenGuide label={guideLabel} normalDirection={anchor.normalDirection ?? 1} offsetX={pageWidth * guideOffsetXScale} primary={guidePrimary} screenHeight={pageHeight} visible={guideVisible} onActivate={onLogoOpen} />}
             <MonitorVectorLogo color={logoColor} normalDirection={anchor.normalDirection ?? 1} screenWidth={pageWidth} />
             {!unlocking && idleCta && <ScreenCta animateDots={animateCtaDots} color={idleTextColor} disappearing={isFocused} label={idleCta} normalDirection={anchor.normalDirection ?? 1} screenHeight={pageHeight} screenWidth={pageWidth} />}

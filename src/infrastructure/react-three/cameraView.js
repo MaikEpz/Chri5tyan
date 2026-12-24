@@ -1,4 +1,5 @@
-import { CAMERA } from "./sceneConfig.js";
+import { CAMERA, PORTRAIT_VIEW } from "./sceneConfig.js";
+import { SKETCH_MODE } from "./sketchMode.js";
 
 export const MOBILE_PORTRAIT_MAX_WIDTH = 767;
 export const MOBILE_PORTRAIT_DISTANCE_SCALE = 1.45;
@@ -17,6 +18,8 @@ export function getResponsiveCameraView(width, height) {
       target,
     };
   }
+
+  if (SKETCH_MODE) return getPortraitPhotoView(basePosition, target);
 
   const forwardX = target[0] - basePosition[0];
   const forwardZ = target[2] - basePosition[2];
@@ -46,5 +49,19 @@ export function getResponsiveCameraView(width, height) {
     isMobilePortrait,
     position: portraitPosition,
     target: portraitTarget,
+  };
+}
+
+/** La fotografia solo es exacta desde su punto: en vertical se abre el angulo y se gira, sin mover la camara. */
+export function getPortraitPhotoView(position, target) {
+  const x = target[0] - position[0];
+  const z = target[2] - position[2];
+  const cos = Math.cos(PORTRAIT_VIEW.yaw);
+  const sin = Math.sin(PORTRAIT_VIEW.yaw);
+  return {
+    fov: PORTRAIT_VIEW.fov,
+    isMobilePortrait: true,
+    position,
+    target: [position[0] + x * cos + z * sin, target[1], position[2] - x * sin + z * cos],
   };
 }

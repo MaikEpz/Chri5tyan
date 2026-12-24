@@ -3,6 +3,7 @@ import { CatalogGrid } from "../../components/catalog/CatalogGrid.jsx";
 import { SearchPanel } from "../../components/catalog/SearchPanel.jsx";
 import { CatalogLoadState, useCatalogPage } from "../../components/catalog/useCatalogPage.jsx";
 import { ViewIntro } from "../../components/layout/ViewIntro.jsx";
+import { useHeroRecords } from "../../components/hero/HeroContext.js";
 import { EquipmentDetailDialog } from "../../components/catalog/EquipmentDetailDialog.jsx";
 
 export function EquipmentView({ catalogService, runProtected = (action) => action() }) {
@@ -33,6 +34,7 @@ export function EquipmentView({ catalogService, runProtected = (action) => actio
     [catalogService, categoryId, query],
   );
   const catalog = useCatalogPage(request);
+  useHeroRecords(catalog.records, setSelectedEquipment);
 
   return (
     <div className="workspace-view">

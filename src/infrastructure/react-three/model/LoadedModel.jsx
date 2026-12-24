@@ -1,10 +1,16 @@
 import { useGLTF } from "@react-three/drei";
-import { useThree } from "@react-three/fiber";
+import { useFrame, useLoader, useThree } from "@react-three/fiber";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { KTX2Loader } from "three/addons/loaders/KTX2Loader.js";
-import { EMISSIVE_LIGHT_MATERIALS } from "../sceneConfig.js";
+import { EMISSIVE_LIGHT_MATERIALS, PHOTO_CAMERA, PORTRAIT_PHOTO_CAMERA } from "../sceneConfig.js";
 import { SKETCH_MODE } from "../sketchMode.js";
+import { getResponsiveCameraView } from "../cameraView.js";
+import { SunDust } from "../photo/SunDust.jsx";
+import { createPhotoMaterial } from "../photo/photoMaterial.js";
+import photoUrl from "../../../assets/backgrounds/escritorio-2880.webp";
+import photoPortraitUrl from "../../../assets/backgrounds/escritorio-vertical.webp";
+import photoSmallUrl from "../../../assets/backgrounds/escritorio-1600.webp";
 import { ModelLightRig } from "../lights/LightRigs.jsx";
 import { configureExportedLight, getModelLightAnchors, hasExportedLights } from "../lights/lightUtils.js";
 import {
@@ -37,7 +43,70 @@ function getKtx2Loader(renderer, lowPowerMode) {
   return ktx2Loaders.get(renderer);
 }
 
-export function LoadedModel({
+export function LoadedModel(props) {
+  return SKETCH_MODE ? <PhotoModel {...props} /> : <ClassicModel {...props} />;
+}
+
+/** Habitacion como fotografia: la imagen lleva la luz y el modelo solo da la profundidad. */
+function PhotoModel({
+  lowPowerMode = false,
+  source,
+  onReady,
+  onScreenAnchor,
+  onPhoneScreenAnchor,
+  onPhoneScreenActivate = () => {},
+  onExportedLightsChange,
+}) {
+  const renderer = useThree((state) => state.gl);
+  const compact = lowPowerMode || Math.max(window.innerWidth, window.innerHeight) <= 900;
+  const { height, width } = useThree((state) => state.size);
+  const portrait = getResponsiveCameraView(width, height).isMobilePortrait;
+  const photoCamera = portrait ? PORTRAIT_PHOTO_CAMERA : PHOTO_CAMERA;
+  const photo = useLoader(THREE.TextureLoader, portrait ? photoPortraitUrl : compact ? photoSmallUrl : photoUrl);
+  const gltf = useGLTF(source);
+  const material = useMemo(() => {
+    photo.colorSpace = THREE.SRGBColorSpace;
+    photo.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+    return createPhotoMaterial(photo, photoCamera);
+  }, [photo, photoCamera, renderer]);
+  const scene = useMemo(() => {
+    const copy = gltf.scene.clone(true);
+    copy.traverse((object) => { if (object.isMesh) object.material = getMaterialList(object.material)[0]?.name?.startsWith("foto") ? material : object.material; });
+    copy.updateMatrixWorld(true);
+    return copy;
+  }, [gltf.scene, material]);
+
+  useLayoutEffect(() => {
+    onExportedLightsChange(true);
+    onScreenAnchor(getMonitorScreenAnchor(scene));
+    onPhoneScreenAnchor(getPhoneScreenAnchor(scene));
+  }, [onExportedLightsChange, onPhoneScreenAnchor, onScreenAnchor, scene]);
+  useEffect(() => { onReady(); }, [onReady, scene]);
+  useEffect(() => () => material.dispose(), [material]);
+  useFrame(({ clock }) => {
+    if (document.documentElement.dataset.motion !== "reduced") material.uniforms.time.value = clock.getElapsedTime();
+  });
+
+  const onPhone = (handler) => (event) => {
+    if (!isPhoneScreenMesh(event.object)) return;
+    event.stopPropagation();
+    handler();
+  };
+  const hover = (active) => renderer.domElement.classList.toggle("is-phone-screen-hovered", active);
+  return (
+    <group>
+      <primitive
+        object={scene}
+        onPointerDown={onPhone(() => { hover(false); onPhoneScreenActivate(); })}
+        onPointerMove={onPhone(() => hover(true))}
+        onPointerOut={onPhone(() => hover(false))}
+      />
+      <SunDust count={compact ? 60 : 150} photo={photo} source={photoCamera} />
+    </group>
+  );
+}
+
+function ClassicModel({
   lowPowerMode = false,
   source,
   onReady,

@@ -1,9 +1,16 @@
 import { Suspense, useCallback, useEffect, useRef, useState } from "react";
 import chrisLogoUrl from "../../../assets/branding/chris-logo.svg";
+import castingCover from "../../../assets/quotes/studio/studio-horizontal-base.webp";
+import equipmentCover from "../../../assets/quotes/cinema-production.webp";
+import quotesCover from "../../../assets/quotes/studio/studio-vertical-base.webp";
+import { HeroContext } from "../../components/hero/HeroContext.js";
+import { SectionHero } from "../../components/hero/SectionHero.jsx";
+import { getMotion, supportsMorph } from "../../motion.js";
 import { lazyNamed } from "../../lazyNamed.js";
 import { LoadingSkeletons } from "../../components/ui/LoadingSkeletons.jsx";
 import { QuotesView } from "../quotes/QuotesView.jsx";
 import { WorkspaceAccountMenu } from "./WorkspaceAccountMenu.jsx";
+import { WorkspaceClosing } from "./WorkspaceClosing.jsx";
 
 const AdminView = lazyNamed(() => import("../admin/AdminView.jsx"), "AdminView");
 const AuthDialog = lazyNamed(() => import("../auth/AuthDialog.jsx"), "AuthDialog");
@@ -17,6 +24,16 @@ const WORKSPACE_SECTIONS = Object.freeze([
   { id: "locations", label: "Locaciones" },
   { id: "equipment", label: "Equipos" },
 ]);
+
+const SECTION_COVERS = Object.freeze({
+  quotes: quotesCover,
+  casting: castingCover,
+  locations: castingCover,
+  equipment: equipmentCover,
+});
+const COVER_MS = 1100;
+const REVEAL_MS = 1200;
+const COVER_EASING = "cubic-bezier(0.76, 0, 0.24, 1)";
 
 const ADMIN_SECTION = Object.freeze({ id: "admin", label: "Administrar" });
 
@@ -50,6 +67,12 @@ export function ProductionWorkspace({
   const [session, setSession] = useState(() => authSessionService.getSession());
   const [authOpen, setAuthOpen] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
+  const [hero, setHero] = useState(null);
+  const [stage, setStage] = useState(null);
+  const [overHero, setOverHero] = useState(true);
+  const [collectionCovers, setCollectionCovers] = useState({});
+  const heroMediaRef = useRef(null);
+  const stageTimerRef = useRef(null);
   const pendingAction = useRef(null);
   const isAdmin = session?.user?.role === "ADMIN";
   const availableSections = isAdmin
@@ -92,6 +115,8 @@ export function ProductionWorkspace({
     if (routeSource !== "external" || !WORKSPACE_SECTIONS.some((section) => section.id === requestedSection)) return;
     explicitPublicSectionRef.current = true;
     setActiveSection(requestedSection);
+    const scroller = workspaceRef.current?.closest(".monitor-app");
+    if (scroller) scroller.scrollTop = 0;
   }, [requestedSection, routeSource]);
   useEffect(() => {
     if (!interactive) return undefined;
@@ -154,6 +179,91 @@ export function ProductionWorkspace({
     if (authOpen) setHeaderHidden(false);
   }, [authOpen]);
 
+  // La portada de cada pagina sale del contenido publicado; si no hay, queda la imagen propia.
+  useEffect(() => {
+    if (!interactive || !catalogService?.listPortfolio || !supportsMorph()) return undefined;
+    const controller = new AbortController();
+    void catalogService.listPortfolio({ page: 0, size: 12, sort: "displayOrder,asc" }, controller.signal)
+      .then(({ records }) => {
+        const images = records.flatMap((record) => record.mediaItems || record.images || [])
+          .filter((media) => media?.url && (!media.contentType || media.contentType.startsWith("image/")))
+          .map((media) => media.url);
+        setCollectionCovers({ quotes: images[0], closing: images.at(-1) });
+      })
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [catalogService, interactive]);
+
+  useEffect(() => {
+    const scroller = workspaceRef.current?.closest(".monitor-app");
+    if (!scroller) return undefined;
+    const update = () => {
+      const intro = workspaceRef.current?.querySelector(".view-intro-compact");
+      const limit = (intro?.offsetHeight || (heroMediaRef.current?.clientHeight || 0) * 0.72) - 50;
+      setOverHero(scroller.scrollTop < limit);
+    };
+    update();
+    scroller.addEventListener("scroll", update, { passive: true });
+    return () => scroller.removeEventListener("scroll", update);
+  }, [activeSection]);
+
+  // Rueda con inercia, solo con animaciones activas y puntero fino.
+  useEffect(() => {
+    const wrapper = workspaceRef.current?.closest(".monitor-app");
+    if (!interactive || !wrapper || getMotion() !== "full" || !window.matchMedia?.("(pointer: fine)").matches) return undefined;
+    let lenis = null;
+    let frame = 0;
+    let active = true;
+    void import("lenis").then(({ default: Lenis }) => {
+      if (!active) return;
+      lenis = new Lenis({ wrapper, content: workspaceRef.current, lerp: 0.075, wheelMultiplier: 0.9, prevent: (node) => node.scrollHeight > node.clientHeight + 4 && node !== wrapper && /auto|scroll/.test(getComputedStyle(node).overflowY) });
+      const tick = (time) => { lenis.raf(time); frame = window.requestAnimationFrame(tick); };
+      frame = window.requestAnimationFrame(tick);
+    });
+    return () => { active = false; window.cancelAnimationFrame(frame); lenis?.destroy(); };
+  }, [interactive]);
+
+  useEffect(() => () => window.clearTimeout(stageTimerRef.current), []);
+
+  const activateSection = useCallback((id) => {
+    explicitPublicSectionRef.current = id !== "admin";
+    setHero(null);
+    setActiveSection(id);
+    if (id !== "admin") onSectionChange(id);
+  }, [onSectionChange]);
+
+  const goToSection = (id) => {
+    if (id === activeSection || stage) return;
+    const media = heroMediaRef.current;
+    const scroller = workspaceRef.current?.closest(".monitor-app");
+    if (!supportsMorph() || !media?.animate || !scroller || id === "admin") {
+      activateSection(id);
+      return;
+    }
+    // La imagen crece hasta cubrirlo todo, se disuelve en la siguiente y vuelve a su sitio.
+    const quick = getMotion() !== "full";
+    const coverMs = quick ? 350 : COVER_MS;
+    const revealMs = quick ? 350 : REVEAL_MS;
+    const resting = getComputedStyle(media).clipPath;
+    const visible = scroller.scrollTop < media.clientHeight * 0.7;
+    setStage({ next: id });
+    media.style.top = `${scroller.scrollTop}px`;
+    media.animate(
+      [{ clipPath: visible && resting !== "none" ? resting : "inset(100% 0 0 0)" }, { clipPath: "inset(0 0 0 0)" }],
+      { duration: coverMs, easing: COVER_EASING, fill: "forwards" },
+    );
+    stageTimerRef.current = window.setTimeout(() => {
+      scroller.scrollTop = 0;
+      media.style.top = "";
+      activateSection(id);
+      stageTimerRef.current = window.setTimeout(() => {
+        setStage(null);
+        media.getAnimations().forEach((animation) => animation.cancel());
+        media.animate([{ clipPath: "inset(0 0 0 0)" }, { clipPath: resting }], { duration: revealMs, easing: COVER_EASING });
+      }, quick ? 60 : 420);
+    }, coverMs + 40);
+  };
+
   const runProtected = useCallback((action) => {
     if (session?.user) return Promise.resolve().then(action);
     setAuthOpen(true);
@@ -181,10 +291,15 @@ export function ProductionWorkspace({
     }
   };
 
+  const hasHero = activeSection !== "admin";
+  const coverFor = (id) => collectionCovers[id] || SECTION_COVERS[id];
+
   return (
+    <HeroContext.Provider value={setHero}>
     <div
       ref={workspaceRef}
-      className={`production-workspace${headerHidden ? " is-header-hidden" : ""}`}
+      className={`production-workspace${headerHidden ? " is-header-hidden" : ""}${hasHero ? " has-hero" : ""}${hasHero && overHero ? " is-over-hero" : ""}${stage ? " is-changing" : ""}`}
+      data-section={activeSection}
     >
       <header className="workspace-header" inert={headerHidden || undefined}>
         <button className="workspace-back" type="button" onClick={onBack}>
@@ -195,9 +310,9 @@ export function ProductionWorkspace({
           </span>
           <span className="workspace-back-label">Volver</span>
         </button>
-        <span className="workspace-brand" aria-label="Chri5tyan">
+        <button className="workspace-brand" type="button" aria-label="Chri5tyan, ir a la pantalla inicial" onClick={onBack}>
           <img src={chrisLogoUrl} alt="" aria-hidden="true" />
-        </span>
+        </button>
         <nav className="workspace-navigation" aria-label="Navegación principal">
           <div className="workspace-section-links">
             {availableSections.map((section) => (
@@ -205,11 +320,7 @@ export function ProductionWorkspace({
                 key={section.id}
                 type="button"
                 data-active={activeSection === section.id}
-                onClick={() => {
-                  explicitPublicSectionRef.current = section.id !== "admin";
-                  setActiveSection(section.id);
-                  if (section.id !== "admin") onSectionChange(section.id);
-                }}
+                onClick={() => goToSection(section.id)}
               >
                 {section.label}
               </button>
@@ -228,6 +339,7 @@ export function ProductionWorkspace({
           />
         </nav>
       </header>
+      {hasHero && <SectionHero ref={heroMediaRef} cover={coverFor(stage?.next || activeSection)} hero={hero} paused={Boolean(stage)} />}
       <main className="workspace-main">
         <Suspense fallback={<WorkspaceSectionFallback />}>
           {activeSection === "quotes" && (
@@ -266,13 +378,7 @@ export function ProductionWorkspace({
           )}
         </Suspense>
       </main>
-      <footer className="workspace-legal-footer" aria-label="Información legal">
-        <span>Chri5tyan</span>
-        <nav aria-label="Documentos legales">
-          <a href="./terminos/" target="_blank" rel="noopener noreferrer" title="Abrir términos y condiciones en otra pestaña">Términos y condiciones</a>
-          <a href="./privacidad/" target="_blank" rel="noopener noreferrer" title="Abrir privacidad en otra pestaña">Privacidad</a>
-        </nav>
-      </footer>
+      <WorkspaceClosing image={collectionCovers.closing} onOpenPortfolio={onOpenPortfolio} whatsappNumber={quoteWhatsappNumber} />
       {authOpen && (
         <Suspense fallback={null}>
           <AuthDialog
@@ -284,6 +390,7 @@ export function ProductionWorkspace({
         </Suspense>
       )}
     </div>
+    </HeroContext.Provider>
   );
 }
 

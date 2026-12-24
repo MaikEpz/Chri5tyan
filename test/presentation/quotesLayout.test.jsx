@@ -143,7 +143,7 @@ describe("barra de tipos de producción", () => {
       fireEvent.click(screen.getByRole("tab", { name }));
       const heading = screen.getByRole("heading", { name: "Diseña tu producción", level: 1 });
       expect(heading.closest(".quote-intro")).not.toBeNull();
-      expect(heading.closest(".quote-content-column")).not.toBeNull();
+      expect(heading.closest(".quote-content-column")).toBeNull();
       expect(heading.closest(".quote-visual-column")).toBeNull();
       expect(within(heading.parentElement).getByText("Cotizaciones")).toBeTruthy();
       expect(within(heading.parentElement).getByText("Configura los recursos. Los mínimos se ajustan automáticamente según el proyecto.")).toBeTruthy();
@@ -151,7 +151,7 @@ describe("barra de tipos de producción", () => {
     }
   });
 
-  it.each([true, false])("muestra imagen y contacto sin la introducción de cotizaciones en cine (escritorio: %s)", (desktop) => {
+  it.each([true, false])("muestra imagen y contacto bajo la misma portada en cine (escritorio: %s)", (desktop) => {
     const onOpenPortfolio = vi.fn();
     renderQuotes(desktop, {}, onOpenPortfolio);
     fireEvent.click(screen.getByRole("tab", { name: "Producción cine" }));
@@ -159,8 +159,7 @@ describe("barra de tipos de producción", () => {
     expect(image.closest(".quote-visual-column")).not.toBeNull();
     expect(image.getAttribute("width")).toBe("1536");
     expect(image.getAttribute("height")).toBe("1024");
-    expect(screen.queryByRole("heading", { name: "Diseña tu producción" })).toBeNull();
-    expect(screen.queryByText("Configura los recursos. Los mínimos se ajustan automáticamente según el proyecto.")).toBeNull();
+    expect(screen.getByRole("heading", { name: "Diseña tu producción", level: 1 })).toBeTruthy();
     const heading = screen.getByRole("heading", { name: "Conversemos sobre tu proyecto." });
     expect(heading.closest(".quote-content-column")).not.toBeNull();
     expect(screen.queryByRole("textbox")).toBeNull();
@@ -196,14 +195,14 @@ describe("barra de tipos de producción", () => {
     expect(screen.getByRole("button", { name: "Continuar · $80" })).toBeTruthy();
   });
 
-  it("usa la misma capa visual fija para Reel, Spot y Cine en escritorio", () => {
+  it("mantiene una sola columna visual dentro de la página para Reel, Spot y Cine en escritorio", () => {
     const { container } = renderQuotes(true);
-    const shell = container.querySelector(".monitor-immersive-shell");
+    const workspace = container.querySelector(".production-workspace");
     for (const name of ["Reel vertical", "Producción cine", "Spot horizontal", "Reel vertical"]) {
       fireEvent.click(screen.getByRole("tab", { name }));
       const bar = screen.getByRole("tablist", { name: "Tipo de producción" });
-      expect(bar.parentElement.classList.contains("is-desktop-portal")).toBe(true);
-      expect(bar.parentElement.parentElement).toBe(shell);
+      expect(bar.parentElement.classList.contains("quote-visual-column")).toBe(true);
+      expect(workspace.contains(bar)).toBe(true);
       expect(screen.getAllByRole("tablist", { name: "Tipo de producción" })).toHaveLength(1);
       expect(screen.getByRole("tab", { name }).getAttribute("aria-selected")).toBe("true");
     }

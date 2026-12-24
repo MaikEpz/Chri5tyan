@@ -1,10 +1,6 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
-import "@fontsource/poppins/latin-400.css";
-import "@fontsource/poppins/latin-500.css";
-import "@fontsource/poppins/latin-600.css";
-import "@fontsource/poppins/latin-700.css";
-import "@fontsource/poppins/latin-800.css";
+import "@fontsource-variable/host-grotesk";
 import { ModelViewerUseCase } from "./application/ModelViewerUseCase.js";
 import { AuthSessionService } from "./application/auth/AuthSessionService.js";
 import { consumeAuthRoute } from "./application/auth/verificationRoute.js";
@@ -20,6 +16,8 @@ import { SKETCH_MODE } from "./infrastructure/react-three/sketchMode.js";
 import { App } from "./presentation/App.jsx";
 import { lazyNamed } from "./presentation/lazyNamed.js";
 import chrisLogoSvg from "./assets/branding/chris-logo.svg?raw";
+import { setQuoteSetLoader } from "./presentation/features/quotes/quoteSetPort.js";
+import { applyMotion } from "./presentation/motion.js";
 import "./presentation/tailwind.css";
 import "./presentation/styles.css";
 
@@ -31,7 +29,7 @@ const ReactThreeViewport = lazyNamed(
 const chrisModel = new ModelAsset({
   name: "Chri5tyan",
   source: SKETCH_MODE
-    ? new URL("../Boceto.glb", import.meta.url).href
+    ? new URL("../Escritorio.glb", import.meta.url).href
     : new URL("../Chris.glb", import.meta.url).href,
 });
 
@@ -56,7 +54,22 @@ const catalogService = new CatalogService({
   catalogGateway: apiGateway,
   imageProcessor: new CompressorJsImageProcessor(),
 });
+// GitHub Pages no tiene servidor: ahi la cotizacion usa una copia de los precios publicados.
+if (import.meta.env.VITE_STATIC_PREVIEW === "true" && !apiBaseUrl) {
+  catalogService.getProductionQuoteConfiguration = () => (
+    import("./infrastructure/preview/quoteConfiguration.json").then((module) => module.default)
+  );
+  const emptyPage = async () => ({ records: [], page: 0, totalElements: 0, totalPages: 0, hasMore: false });
+  catalogService.listCasting = emptyPage;
+  catalogService.listLocations = emptyPage;
+  catalogService.listEquipment = emptyPage;
+  catalogService.getManagedCatalogs = async () => ({ locationCategories: [], equipmentCategories: [] });
+  catalogService.getCastingCatalogs = async () => ({ genders: [], skinTones: [], cultures: [], shirtSizes: [], hairColors: [], eyeColors: [], artisticProfiles: [], languages: [], experienceLevels: [] });
+}
 const initialAuthRoute = consumeAuthRoute(window);
+
+applyMotion();
+setQuoteSetLoader(() => import("./infrastructure/three/quote-set/createQuoteSet.js"));
 
 createRoot(document.querySelector("#app")).render(
   <StrictMode>

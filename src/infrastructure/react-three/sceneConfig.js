@@ -13,6 +13,18 @@ export const CAMERA = SKETCH_MODE
     target: new THREE.Vector3(-10.1, 6.25, -3.5),
   };
 
+// Camara con la que se hizo la fotografia (escena3d/08_foto.py --web): mas abierta que la de la web.
+export const PHOTO_CAMERA = {
+  fov: 54,
+  aspect: 16 / 9,
+  position: new THREE.Vector3(4.4, 9.5, -2.5),
+  target: new THREE.Vector3(-10.1, 7.05, -4.0),
+};
+
+// En vertical se usa otra fotografia, mas alta (--vertical), y la camara gira para incluir el celular.
+export const PORTRAIT_PHOTO_CAMERA = { ...PHOTO_CAMERA, fov: 68, aspect: 4 / 5 };
+export const PORTRAIT_VIEW = { fov: 58, yaw: THREE.MathUtils.degToRad(-6) };
+
 export const SCROLL_LOOK = {
   smoothing: 6,
   maxLeftYawOffset: THREE.MathUtils.degToRad(5),

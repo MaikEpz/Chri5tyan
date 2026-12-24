@@ -8,7 +8,7 @@ import {
   SummaryRow,
   ToggleControl,
 } from "./QuoteControls.jsx";
-import { QuoteStudioPreview } from "./QuoteStudioPreview.jsx";
+import { QuoteSetPreview } from "./QuoteSetPreview.jsx";
 import { QuoteResourceExplorer } from "./QuoteResourceExplorer.jsx";
 import { QuoteCompletionDialog } from "./QuoteCompletionDialog.jsx";
 import { useProductionQuote } from "./useProductionQuote.js";
@@ -81,8 +81,8 @@ export function QuoteConfigurator({
   catalogService,
   exportProductionQuoteUseCase,
   quoteWhatsappNumber,
-  intro,
   type,
+  showcase,
   tabs,
 }) {
   const {
@@ -114,7 +114,8 @@ export function QuoteConfigurator({
       className={`quote-visual-column${portalTarget ? " is-desktop-portal" : ""}`}
     >
       {tabs}
-      <QuoteStudioPreview
+      <QuoteSetPreview
+        showcase={showcase}
         quote={quote}
         production={production}
         total={pricing.total}
@@ -129,9 +130,6 @@ export function QuoteConfigurator({
         ? <div ref={placeholderRef} className="quote-visual-placeholder" aria-hidden="true" />
         : visualColumn}
       <div ref={contentRef} className="quote-content-column">
-        <div className="quote-content-intro">
-          {intro}
-        </div>
         <div className="quote-layout">
           <div className="quote-configuration">
         <section className="config-card config-heading">

@@ -87,7 +87,7 @@ test("la aplicación no contiene implementaciones concretas de gateways", async 
 });
 
 test("presentación solo usa SDK externos aprobados", async () => {
-  const allowedExternalPackages = ["react", "react-phone-number-input", "country-flag-icons", "libphonenumber-js", "leaflet", "@fontsource/"];
+  const allowedExternalPackages = ["react", "react-phone-number-input", "country-flag-icons", "libphonenumber-js", "leaflet", "lenis", "@fontsource/"];
   const violations = await findForbiddenSpecifiers("presentation", (specifier) => {
     if (specifier.startsWith(".") || specifier.startsWith("/")) return false;
     return !allowedExternalPackages.some((allowed) => (

@@ -126,10 +126,9 @@ export function ViewerScene({
     if (monitorContentVisible) setPhoneContentShown(true);
   }, [focusedScreen, monitorContentVisible]);
 
-  useEffect(() => () => {
-    window.clearTimeout(phoneUnlockTimeoutRef.current);
-    window.cancelAnimationFrame(monitorOpenFrameRef.current);
-  }, []);
+  // La apertura pendiente no se cancela aqui: React puede repetir los efectos al terminar de
+  // cargar el modelo y un enlace directo quedaria con la camara en la pantalla sin abrirla.
+  useEffect(() => () => window.clearTimeout(phoneUnlockTimeoutRef.current), []);
 
   useEffect(() => {
     const actionInterval = window.setInterval(() => {
@@ -146,9 +145,8 @@ export function ViewerScene({
 
   return (
     <>
-      <SceneLighting useFallback={!hasModelLights} />
-      {SKETCH_MODE && <hemisphereLight color="#d6dcec" groundColor="#6b4a34" intensity={1.1} />}
-      {!lowPowerMode && <AmbientDust />}
+      {!SKETCH_MODE && <SceneLighting useFallback={!hasModelLights} />}
+      {!SKETCH_MODE && !lowPowerMode && <AmbientDust />}
       <LoadedModel
         lowPowerMode={lowPowerMode}
         source={modelAsset.source}
@@ -202,6 +200,7 @@ export function ViewerScene({
         onLogoOpen={() => handleScreenOpen(PHONE_SCREEN)}
       />
       <ScrollLookControls
+        cameraFov={cameraView.fov}
         cameraPosition={cameraView.position}
         cameraTarget={cameraView.target}
         enabled={modelReady}

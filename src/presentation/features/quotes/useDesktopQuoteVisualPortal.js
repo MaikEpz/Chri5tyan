@@ -2,7 +2,8 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
 export function useDesktopQuoteVisualPortal(visualRef) {
   const [isDesktop, setIsDesktop] = useState(() => window.innerWidth > 900);
-  const [portalTarget, setPortalTarget] = useState(null);
+  // La vista previa acompana al contenido con position: sticky; ya no flota sobre la portada.
+  const portalTarget = null;
   const placeholderRef = useRef(null);
 
   useEffect(() => {
@@ -19,12 +20,6 @@ export function useDesktopQuoteVisualPortal(visualRef) {
     updateDesktopMode();
     return () => mediaQuery.removeEventListener("change", updateDesktopMode);
   }, []);
-
-  useLayoutEffect(() => {
-    setPortalTarget(
-      isDesktop ? document.querySelector(".monitor-immersive-shell") : null,
-    );
-  }, [isDesktop]);
 
   useLayoutEffect(() => {
     if (!portalTarget) return undefined;

@@ -18,16 +18,16 @@
   margin-left: 0.4rem;
   padding: 0;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.16) !important;
-  border-radius: 999px;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid color-mix(in srgb, var(--tinta) 16%, transparent) !important;
+  border-radius: 0;
+  color: var(--tinta);
+  background: color-mix(in srgb, var(--tinta) 7%, transparent);
   transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
 }
 
 .workspace-navigation .workspace-account:hover {
-  border-color: rgba(255, 255, 255, 0.38) !important;
-  background: rgba(255, 255, 255, 0.13);
+  border-color: color-mix(in srgb, var(--tinta) 38%, transparent) !important;
+  background: color-mix(in srgb, var(--tinta) 13%, transparent);
   transform: translateY(-1px);
 }
 
@@ -58,10 +58,10 @@
   right: 0;
   width: min(19rem, calc(100vw - 2rem));
   padding: 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--tinta) 14%, transparent);
+  border-radius: 0;
   outline: 0;
-  color: #fff;
+  color: var(--tinta);
   background: rgba(13, 13, 13, 0.98);
   box-shadow: 0 1.25rem 3.5rem rgba(0, 0, 0, 0.52);
   backdrop-filter: blur(20px);
@@ -73,8 +73,8 @@
   right: 1rem;
   width: 0.65rem;
   height: 0.65rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
-  border-left: 1px solid rgba(255, 255, 255, 0.14);
+  border-top: 1px solid color-mix(in srgb, var(--tinta) 14%, transparent);
+  border-left: 1px solid color-mix(in srgb, var(--tinta) 14%, transparent);
   background: #0d0d0d;
   content: "";
   transform: rotate(45deg);
@@ -86,7 +86,7 @@
   gap: 0.75rem;
   align-items: center;
   padding: 0.35rem 0.35rem 0.9rem;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+  border-bottom: 1px solid color-mix(in srgb, var(--tinta) 9%, transparent);
 }
 
 .workspace-account-menu-avatar {
@@ -94,9 +94,9 @@
   width: 2.5rem;
   height: 2.5rem;
   place-items: center;
-  border-radius: 50%;
-  color: #090909;
-  background: #fff;
+  border-radius: 0;
+  color: var(--papel);
+  background: var(--tinta);
   font-weight: 700;
 }
 
@@ -118,7 +118,7 @@
 }
 
 .workspace-account-identity div span {
-  color: rgba(255, 255, 255, 0.5);
+  color: color-mix(in srgb, var(--tinta) 62%, transparent);
   font-size: 0.72rem;
 }
 
@@ -126,16 +126,16 @@
   width: 100%;
   margin-top: 0.55rem;
   padding: 0.75rem;
-  border-radius: 0.7rem;
+  border-radius: 0;
   color: #ffb5b5;
   text-align: left;
   font-size: 0.82rem;
 }
 
 .workspace-account-actions { display: grid; gap: 0.15rem; margin-top: 0.55rem; }
-.workspace-navigation .workspace-account-actions button { width: 100%; padding: 0.75rem; border-radius: 0.7rem; text-align: left; font-size: 0.82rem; }
-.workspace-navigation .workspace-privacy-action { color: rgba(255, 255, 255, 0.82); }
-.workspace-navigation .workspace-privacy-action:hover { color: #fff; background: rgba(255, 255, 255, 0.08); }
+.workspace-navigation .workspace-account-actions button { width: 100%; padding: 0.75rem; border-radius: 0; text-align: left; font-size: 0.82rem; }
+.workspace-navigation .workspace-privacy-action { color: color-mix(in srgb, var(--tinta) 82%, transparent); }
+.workspace-navigation .workspace-privacy-action:hover { color: var(--tinta); background: color-mix(in srgb, var(--tinta) 8%, transparent); }
 .workspace-navigation .workspace-privacy-action::after { content: none; }
 
 .privacy-dialog-overlay {
@@ -144,52 +144,52 @@
 }
 .privacy-dialog {
   width: min(46rem, 100%); max-height: min(52rem, calc(100dvh - 2rem)); overflow: auto;
-  padding: clamp(1rem, 3vw, 2rem); border: 1px solid rgba(255,255,255,.14); border-radius: 1.2rem;
-  color: #fff; background: #111; box-shadow: 0 1.5rem 5rem rgba(0,0,0,.6);
+  padding: clamp(1rem, 3vw, 2rem); border: 1px solid color-mix(in srgb, var(--tinta) 14%, transparent); border-radius: 0;
+  color: var(--tinta); background: var(--papel); box-shadow: 0 1.5rem 5rem rgba(0,0,0,.6);
 }
 .privacy-dialog > header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
-.privacy-dialog > header small { color: rgba(255,255,255,.5); text-transform: uppercase; letter-spacing: .12em; }
+.privacy-dialog > header small { color: color-mix(in srgb, var(--tinta) 62%, transparent); text-transform: uppercase; letter-spacing: .12em; }
 .privacy-dialog h2, .privacy-dialog h3 { margin: .25rem 0 0; }
-.privacy-dialog > header button { width: 2.5rem; height: 2.5rem; border: 1px solid rgba(255,255,255,.16); border-radius: 50%; color: #fff; font-size: 1.45rem; }
-.privacy-dialog-intro { color: rgba(255,255,255,.68); line-height: 1.55; }
-.privacy-request-form { display: grid; gap: .9rem; margin-top: 1.25rem; padding: 1rem; border-radius: 1rem; background: rgba(255,255,255,.05); }
-.privacy-request-form label, .admin-privacy-filter, .admin-privacy-resolution label, .admin-privacy-manual label { display: grid; gap: .4rem; color: rgba(255,255,255,.74); font-size: .78rem; font-weight: 600; }
-.privacy-request-form select, .privacy-request-form textarea, .admin-privacy-filter select, .admin-privacy-resolution select, .admin-privacy-resolution textarea, .admin-privacy-manual input, .admin-privacy-manual select, .admin-privacy-manual textarea { width: 100%; border: 1px solid rgba(255,255,255,.16); border-radius: .65rem; padding: .7rem; color: #fff; background: #191919; font: inherit; }
+.privacy-dialog > header button { width: 2.5rem; height: 2.5rem; border: 1px solid color-mix(in srgb, var(--tinta) 16%, transparent); border-radius: 0; color: var(--tinta); font-size: 1.45rem; }
+.privacy-dialog-intro { color: color-mix(in srgb, var(--tinta) 68%, transparent); line-height: 1.55; }
+.privacy-request-form { display: grid; gap: .9rem; margin-top: 1.25rem; padding: 1rem; border-radius: 0; background: color-mix(in srgb, var(--tinta) 5%, transparent); }
+.privacy-request-form label, .admin-privacy-filter, .admin-privacy-resolution label, .admin-privacy-manual label { display: grid; gap: .4rem; color: color-mix(in srgb, var(--tinta) 74%, transparent); font-size: .78rem; font-weight: 600; }
+.privacy-request-form select, .privacy-request-form textarea, .admin-privacy-filter select, .admin-privacy-resolution select, .admin-privacy-resolution textarea, .admin-privacy-manual input, .admin-privacy-manual select, .admin-privacy-manual textarea { width: 100%; border: 1px solid color-mix(in srgb, var(--tinta) 16%, transparent); border-radius: 0; padding: .7rem; color: var(--tinta); background: var(--papel); font: inherit; }
 .privacy-request-form textarea, .admin-privacy-resolution textarea { resize: vertical; }
-.privacy-request-form > p { margin: 0; color: rgba(255,255,255,.5); font-size: .72rem; }
-.privacy-request-form > button, .admin-privacy-resolution > button { justify-self: start; padding: .72rem 1rem; border-radius: .7rem; color: #111; background: #fff; font-weight: 700; }
-.privacy-request-error { color: #ff9b9b !important; }
+.privacy-request-form > p { margin: 0; color: color-mix(in srgb, var(--tinta) 62%, transparent); font-size: .72rem; }
+.privacy-request-form > button, .admin-privacy-resolution > button { justify-self: start; padding: .72rem 1rem; border-radius: 0; color: var(--papel); background: var(--tinta); font-weight: 700; }
+.privacy-request-error { color: #a12b1f !important; }
 .privacy-request-history { margin-top: 1.5rem; }
 .privacy-request-list, .admin-privacy-list { display: grid; gap: .75rem; margin-top: .8rem; }
-.privacy-request-list article, .admin-privacy-list article { padding: 1rem; border: 1px solid rgba(255,255,255,.1); border-radius: .9rem; background: rgba(255,255,255,.035); }
+.privacy-request-list article, .admin-privacy-list article { padding: 1rem; border: 1px solid color-mix(in srgb, var(--tinta) 10%, transparent); border-radius: 0; background: color-mix(in srgb, var(--tinta) 3.5%, transparent); }
 .privacy-request-list article > div { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
-.privacy-request-list article span { padding: .25rem .5rem; border-radius: 999px; color: #c9e5ff; background: rgba(93,170,255,.14); font-size: .68rem; }
-.privacy-request-list article p { color: rgba(255,255,255,.72); line-height: 1.45; }
-.privacy-request-list article small { color: rgba(255,255,255,.48); }
-.privacy-request-list .privacy-request-resolution { color: #d8f7dd; }
+.privacy-request-list article span { padding: .25rem .5rem; border-radius: 0; color: #1d4e79; background: rgba(93,170,255,.14); font-size: .68rem; }
+.privacy-request-list article p { color: color-mix(in srgb, var(--tinta) 72%, transparent); line-height: 1.45; }
+.privacy-request-list article small { color: color-mix(in srgb, var(--tinta) 62%, transparent); }
+.privacy-request-list .privacy-request-resolution { color: #1f5a34; }
 
 .admin-privacy-filter { width: min(18rem, 100%); margin: 1rem 0; }
-.admin-privacy-manual { display: grid; gap: .8rem; margin-top: 1rem; padding: 1rem; border: 1px solid rgba(255,255,255,.1); border-radius: .9rem; background: rgba(255,255,255,.035); }
+.admin-privacy-manual { display: grid; gap: .8rem; margin-top: 1rem; padding: 1rem; border: 1px solid color-mix(in srgb, var(--tinta) 10%, transparent); border-radius: 0; background: color-mix(in srgb, var(--tinta) 3.5%, transparent); }
 .admin-privacy-manual h3, .admin-privacy-manual p { margin: 0; }
-.admin-privacy-manual p { color: rgba(255,255,255,.55); font-size: .78rem; }
+.admin-privacy-manual p { color: color-mix(in srgb, var(--tinta) 62%, transparent); font-size: .78rem; }
 .admin-privacy-manual > div { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .75rem; }
-.admin-privacy-manual > button { justify-self: start; padding: .72rem 1rem; border-radius: .7rem; color: #111; background: #fff; font-weight: 700; }
+.admin-privacy-manual > button { justify-self: start; padding: .72rem 1rem; border-radius: 0; color: var(--papel); background: var(--tinta); font-weight: 700; }
 .admin-privacy-list article > header { display: flex; justify-content: space-between; gap: 1rem; }
 .admin-privacy-list article > header div { display: grid; gap: .2rem; }
-.admin-privacy-list article > header small, .admin-privacy-list article > header span, .admin-privacy-list time { color: rgba(255,255,255,.55); font-size: .72rem; }
-.admin-privacy-list article > p { color: rgba(255,255,255,.72); }
+.admin-privacy-list article > header small, .admin-privacy-list article > header span, .admin-privacy-list time { color: color-mix(in srgb, var(--tinta) 62%, transparent); font-size: .72rem; }
+.admin-privacy-list article > p { color: color-mix(in srgb, var(--tinta) 72%, transparent); }
 .admin-privacy-resolution { display: grid; grid-template-columns: minmax(10rem, .6fr) minmax(16rem, 1.4fr) auto; gap: .75rem; align-items: end; }
 .admin-privacy-resolution > button { align-self: end; margin-bottom: .05rem; }
 @media (max-width: 720px) {
   .privacy-dialog-overlay { padding: 0; place-items: end stretch; }
-  .privacy-dialog { max-height: 92dvh; border-radius: 1.2rem 1.2rem 0 0; }
+  .privacy-dialog { max-height: 92dvh; border-radius: 0; }
   .admin-privacy-list article > header, .privacy-request-list article > div { align-items: flex-start; flex-direction: column; }
   .admin-privacy-resolution { grid-template-columns: 1fr; }
   .admin-privacy-manual > div { grid-template-columns: 1fr; }
 }
 
 .workspace-navigation .workspace-logout-action:hover {
-  color: #fff;
+  color: var(--tinta);
   background: rgba(255, 92, 92, 0.12);
 }
 
@@ -210,7 +210,7 @@
 }
 
 .workspace-logout-confirmation .workspace-logout-error {
-  color: #ff9b9b;
+  color: #a12b1f;
   font-size: 0.72rem;
   line-height: 1.35;
 }
@@ -223,14 +223,14 @@
 
 .workspace-navigation .workspace-logout-confirmation button {
   padding: 0.65rem 0.55rem;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 0.65rem;
+  border: 1px solid color-mix(in srgb, var(--tinta) 12%, transparent);
+  border-radius: 0;
   font-size: 0.75rem;
 }
 
 .workspace-navigation .workspace-logout-confirmation button:hover {
-  border-color: rgba(255, 255, 255, 0.3);
-  color: #fff;
+  border-color: color-mix(in srgb, var(--tinta) 30%, transparent);
+  color: var(--tinta);
 }
 
 .workspace-navigation .workspace-logout-confirmation .is-danger {
@@ -242,7 +242,7 @@
 .cinema-request-form label {
   display: grid;
   gap: 0.4rem;
-  color: rgba(255, 255, 255, 0.58);
+  color: color-mix(in srgb, var(--tinta) 62%, transparent);
   font-size: 0.76rem;
 }
 
@@ -251,26 +251,26 @@
   width: 100%;
   min-height: 2.9rem;
   padding: 0.7rem 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.13);
-  border-radius: 0.7rem;
+  border: 1px solid color-mix(in srgb, var(--tinta) 13%, transparent);
+  border-radius: 0;
   outline: 0;
-  color: #fff;
-  background: #111;
+  color: var(--tinta);
+  background: var(--papel);
   font: inherit;
 }
 
 .form-feedback {
   margin: 1rem 0 0;
   padding: 0.8rem 1rem;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 0.75rem;
-  color: rgba(255, 255, 255, 0.66);
-  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid color-mix(in srgb, var(--tinta) 10%, transparent);
+  border-radius: 0;
+  color: color-mix(in srgb, var(--tinta) 66%, transparent);
+  background: color-mix(in srgb, var(--tinta) 4%, transparent);
   font-size: 0.8rem;
 }
 
 .form-feedback.is-error {
-  color: #ffb3b3;
+  color: #a12b1f;
   border-color: rgba(255, 100, 100, 0.28);
 }
 
@@ -306,8 +306,8 @@
   min-width: 0;
   margin: 0;
   overflow: hidden;
-  border-radius: 0.75rem;
-  background: rgba(255, 255, 255, 0.045);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--tinta) 4.5%, transparent);
 }
 
 .file-preview img {
@@ -320,7 +320,7 @@
 .file-preview figcaption {
   overflow: hidden;
   padding: 0.45rem 0.55rem;
-  color: rgba(255, 255, 255, 0.72);
+  color: color-mix(in srgb, var(--tinta) 72%, transparent);
   font-size: 0.68rem;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -335,10 +335,10 @@
   height: 1.75rem;
   padding: 0;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 50%;
-  color: #fff;
-  background: rgba(10, 12, 11, 0.82);
+  border: 1px solid color-mix(in srgb, var(--tinta) 30%, transparent);
+  border-radius: 0;
+  color: var(--tinta);
+  background: color-mix(in srgb, var(--papel) 82%, transparent);
   font-size: 1.15rem;
   line-height: 1;
   cursor: pointer;
@@ -352,7 +352,7 @@
 }
 
 .file-preview button:focus-visible {
-  outline: 2px solid #fff;
+  outline: 2px solid var(--tinta);
   outline-offset: 2px;
 }
 
@@ -361,13 +361,13 @@
   min-width: 0;
   border: 0;
   outline: 0;
-  color: #fff;
+  color: var(--tinta);
   background: transparent;
   font-size: 1.05rem;
 }
 
 .search-field input::placeholder {
-  color: rgba(255, 255, 255, 0.35);
+  color: color-mix(in srgb, var(--tinta) 62%, transparent);
 }
 
 .filter-row {
@@ -378,7 +378,7 @@
   display: grid;
   min-height: 16rem;
   place-content: center;
-  color: rgba(255, 255, 255, 0.3);
+  color: color-mix(in srgb, var(--tinta) 62%, transparent);
   text-align: center;
 }
 
@@ -413,16 +413,16 @@
   flex-direction: column;
   padding: 1rem;
   overflow: hidden;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  border-radius: 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--tinta) 9%, transparent);
+  border-radius: 0;
   background:
-    radial-gradient(circle at 100% 0, rgba(255, 255, 255, 0.05), transparent 10rem),
-    rgba(255, 255, 255, 0.025);
+    radial-gradient(circle at 100% 0, color-mix(in srgb, var(--tinta) 5%, transparent), transparent 10rem),
+    color-mix(in srgb, var(--tinta) 2.5%, transparent);
   transition: border-color 0.2s ease;
 }
 
 .catalog-card:hover {
-  border-color: rgba(255, 255, 255, 0.16);
+  border-color: color-mix(in srgb, var(--tinta) 16%, transparent);
 }
 
 /* Sleek Minimalist Media Carousel */
@@ -504,7 +504,7 @@
   max-width: 90vw;
   max-height: 82vh;
   object-fit: contain;
-  border-radius: 0.5rem;
+  border-radius: 0;
   box-shadow: 0 1rem 3rem rgba(0, 0, 0, 0.6);
   user-select: none;
 }
@@ -530,9 +530,9 @@
   height: 2.6rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 50%;
-  color: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--tinta) 25%, transparent);
+  border-radius: 0;
+  color: var(--tinta);
   background: rgba(20, 20, 24, 0.7);
   backdrop-filter: blur(10px);
   font-size: 1.6rem;
@@ -542,7 +542,7 @@
 }
 
 .lightbox-close-btn:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: color-mix(in srgb, var(--tinta) 25%, transparent);
   transform: scale(1.08);
 }
 
@@ -552,9 +552,9 @@
   left: 1.25rem;
   z-index: 10;
   padding: 0.35rem 0.8rem;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 1rem;
-  color: rgba(255, 255, 255, 0.95);
+  border: 1px solid color-mix(in srgb, var(--tinta) 18%, transparent);
+  border-radius: 0;
+  color: color-mix(in srgb, var(--tinta) 95%, transparent);
   background: rgba(20, 20, 24, 0.7);
   backdrop-filter: blur(10px);
   font-size: 0.82rem;
@@ -572,9 +572,9 @@
   height: 3.2rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.25);
-  border-radius: 50%;
-  color: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--tinta) 25%, transparent);
+  border-radius: 0;
+  color: var(--tinta);
   background: rgba(20, 20, 24, 0.7);
   backdrop-filter: blur(10px);
   font-size: 1.6rem;
@@ -584,7 +584,7 @@
 }
 
 .lightbox-btn:hover {
-  background: rgba(255, 255, 255, 0.25);
+  background: color-mix(in srgb, var(--tinta) 25%, transparent);
   transform: translateY(-50%) scale(1.08);
 }
 
@@ -606,8 +606,8 @@
   align-items: center;
   gap: 0.4rem;
   padding: 0.35rem 0.75rem;
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  border-radius: 1rem;
+  border: 1px solid color-mix(in srgb, var(--tinta) 18%, transparent);
+  border-radius: 0;
   background: rgba(20, 20, 24, 0.7);
   backdrop-filter: blur(10px);
 }
@@ -652,9 +652,9 @@
   height: 2rem;
   align-items: center;
   justify-content: center;
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  border-radius: 50%;
-  color: #ffffff;
+  border: 1px solid color-mix(in srgb, var(--tinta) 22%, transparent);
+  border-radius: 0;
+  color: var(--tinta);
   background: rgba(12, 12, 14, 0.55);
   backdrop-filter: blur(8px);
   font-size: 1.05rem;
@@ -670,7 +670,7 @@
 
 .carousel-btn:hover {
   background: rgba(12, 12, 14, 0.9);
-  border-color: rgba(255, 255, 255, 0.45);
+  border-color: color-mix(in srgb, var(--tinta) 45%, transparent);
   transform: translateY(-50%) scale(1.08);
 }
 
@@ -692,9 +692,9 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.2rem 0.5rem;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 1rem;
-  background: rgba(10, 10, 12, 0.65);
+  border: 1px solid color-mix(in srgb, var(--tinta) 14%, transparent);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--papel) 65%, transparent);
   backdrop-filter: blur(8px);
 }
 
@@ -703,27 +703,27 @@
   height: 0.4rem;
   padding: 0;
   border: none;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.35);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--tinta) 35%, transparent);
   cursor: pointer;
   transition: background 0.2s ease, width 0.2s ease, border-radius 0.2s ease;
 }
 
 .carousel-dot:hover {
-  background: rgba(255, 255, 255, 0.75);
+  background: color-mix(in srgb, var(--tinta) 75%, transparent);
 }
 
 .carousel-dot.is-active {
   width: 1rem;
-  border-radius: 0.25rem;
-  background: #ffffff;
+  border-radius: 0;
+  background: var(--tinta);
 }
 
 .casting-profile-carousel,
 .moderation-carousel {
   margin: 0;
   width: 100%;
-  border-radius: 0.75rem;
+  border-radius: 0;
 }
 
 .catalog-card-heading {
@@ -738,9 +738,9 @@
   width: 2.75rem;
   height: 2.75rem;
   place-items: center;
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 50%;
-  color: #080808;
+  border: 1px solid color-mix(in srgb, var(--tinta) 14%, transparent);
+  border-radius: 0;
+  color: var(--papel);
   background: #f1f1ee;
   font-size: 0.75rem;
   font-weight: 800;
@@ -753,7 +753,7 @@
 
 .catalog-card-heading span,
 .catalog-card-heading small {
-  color: rgba(255, 255, 255, 0.4);
+  color: color-mix(in srgb, var(--tinta) 62%, transparent);
   font-size: 0.65rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -762,7 +762,7 @@
 .catalog-card-heading h2 {
   margin: 0.15rem 0 0;
   overflow: hidden;
-  font-family: Poppins, ui-sans-serif, system-ui, sans-serif;
+  font-family: var(--font-sans);
   font-size: 1.15rem;
   font-weight: 600;
   letter-spacing: -0.02em;
@@ -772,8 +772,8 @@
 
 .catalog-card-heading small {
   padding: 0.25rem 0.45rem;
-  border: 1px solid rgba(255, 255, 255, 0.11);
-  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--tinta) 11%, transparent);
+  border-radius: 0;
   font-size: 0.65rem;
 }
 
@@ -788,9 +788,9 @@
 
 .catalog-card li {
   padding: 0.35rem 0.55rem;
-  border-radius: 999px;
-  color: rgba(255, 255, 255, 0.6);
-  background: rgba(255, 255, 255, 0.055);
+  border-radius: 0;
+  color: color-mix(in srgb, var(--tinta) 62%, transparent);
+  background: color-mix(in srgb, var(--tinta) 5.5%, transparent);
   font-size: 0.7rem;
 }
 
@@ -801,20 +801,20 @@
   gap: 1rem;
   margin-top: auto;
   padding-top: 0.85rem;
-  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  border-top: 1px solid color-mix(in srgb, var(--tinta) 8%, transparent);
 }
 
 .catalog-card-footer p {
   display: grid;
   gap: 0.2rem;
   margin: 0;
-  color: rgba(255, 255, 255, 0.66);
+  color: color-mix(in srgb, var(--tinta) 66%, transparent);
   font-size: 0.75rem;
   line-height: 1.4;
 }
 
 .catalog-card-footer p span {
-  color: rgba(255, 255, 255, 0.32);
+  color: color-mix(in srgb, var(--tinta) 62%, transparent);
   font-size: 0.64rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -830,14 +830,14 @@
   margin-top: 0.75rem;
   padding: 0;
   border: 0;
-  color: rgba(255, 255, 255, 0.55);
+  color: color-mix(in srgb, var(--tinta) 62%, transparent);
   background: transparent;
   cursor: pointer;
   font-size: 0.8rem;
 }
 
 .catalog-card > button:hover {
-  color: #fff;
+  color: var(--tinta);
 }
 
 @media (max-width: 560px) {

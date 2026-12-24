@@ -43,9 +43,9 @@
 .loading-skeleton-profile {
   min-width: 0;
   overflow: hidden;
-  border-radius: 1.25rem;
-  background: rgba(255, 255, 255, 0.035);
-  box-shadow: 0 1.25rem 3.5rem -2.25rem rgba(0, 0, 0, 0.9), inset 0 1px rgba(255, 255, 255, 0.025);
+  border-radius: 0;
+  background: color-mix(in srgb, var(--tinta) 3.5%, transparent);
+  box-shadow: 0 1.25rem 3.5rem -2.25rem rgba(0, 0, 0, 0.9), inset 0 1px color-mix(in srgb, var(--tinta) 2.5%, transparent);
 }
 
 .loading-skeleton-shape,
@@ -53,7 +53,7 @@
   position: relative;
   display: block;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.07);
+  background: color-mix(in srgb, var(--tinta) 7%, transparent);
 }
 
 .loading-skeleton-shape::after,
@@ -61,7 +61,7 @@
   position: absolute;
   inset: 0;
   content: "";
-  background: linear-gradient(105deg, transparent 18%, rgba(255, 255, 255, 0.095) 42%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.095) 58%, transparent 82%);
+  background: linear-gradient(105deg, transparent 18%, color-mix(in srgb, var(--tinta) 9.5%, transparent) 42%, color-mix(in srgb, var(--tinta) 16%, transparent) 50%, color-mix(in srgb, var(--tinta) 9.5%, transparent) 58%, transparent 82%);
   transform: translateX(-110%);
   animation: chris-skeleton-shimmer 1.65s ease-in-out infinite;
 }
@@ -95,14 +95,14 @@
   gap: 0.45rem;
 }
 
-.loading-skeleton-shape.is-avatar { width: 2.75rem; height: 2.75rem; border-radius: 50%; }
-.loading-skeleton-shape.is-kicker { width: 38%; height: 0.5rem; border-radius: 999px; }
-.loading-skeleton-shape.is-title { width: 72%; height: 1.05rem; border-radius: 999px; }
-.loading-skeleton-shape.is-line { width: 100%; height: 0.65rem; border-radius: 999px; }
+.loading-skeleton-shape.is-avatar { width: 2.75rem; height: 2.75rem; border-radius: 0; }
+.loading-skeleton-shape.is-kicker { width: 38%; height: 0.5rem; border-radius: 0; }
+.loading-skeleton-shape.is-title { width: 72%; height: 1.05rem; border-radius: 0; }
+.loading-skeleton-shape.is-line { width: 100%; height: 0.65rem; border-radius: 0; }
 .loading-skeleton-shape.is-short { width: 58%; }
-.loading-skeleton-shape.is-badge { width: 5rem; height: 1.8rem; border-radius: 999px; }
-.loading-skeleton-shape.is-button { width: 5.5rem; height: 2.4rem; border-radius: 999px; }
-.loading-skeleton-shape.is-small-field { width: 100%; height: 2.6rem; border-radius: 0.75rem; }
+.loading-skeleton-shape.is-badge { width: 5rem; height: 1.8rem; border-radius: 0; }
+.loading-skeleton-shape.is-button { width: 5.5rem; height: 2.4rem; border-radius: 0; }
+.loading-skeleton-shape.is-small-field { width: 100%; height: 2.6rem; border-radius: 0; }
 
 .loading-skeleton-pills,
 .loading-skeleton-actions {
@@ -110,8 +110,8 @@
   gap: 0.5rem;
 }
 
-.loading-skeleton-pills > span { width: 4.5rem; height: 1.65rem; border-radius: 999px; }
-.loading-skeleton-actions > span { width: 5.4rem; height: 2.3rem; border-radius: 999px; }
+.loading-skeleton-pills > span { width: 4.5rem; height: 1.65rem; border-radius: 0; }
+.loading-skeleton-actions > span { width: 5.4rem; height: 2.3rem; border-radius: 0; }
 
 .loading-skeleton-moderation {
   display: grid;
@@ -133,7 +133,7 @@
   gap: 0.5rem;
 }
 
-.loading-skeleton-facts > span { height: 3.75rem; border-radius: 0.65rem; }
+.loading-skeleton-facts > span { height: 3.75rem; border-radius: 0; }
 
 .loading-skeleton-row {
   display: grid;
@@ -160,7 +160,7 @@
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: rgba(255, 255, 255, 0.035);
+  background: color-mix(in srgb, var(--tinta) 3.5%, transparent);
 }
 
 .async-image-skeleton,
@@ -174,8 +174,8 @@
   display: grid;
   place-items: center;
   padding: 1rem;
-  color: rgba(255, 255, 255, 0.42);
-  background: rgba(255, 255, 255, 0.035);
+  color: color-mix(in srgb, var(--tinta) 62%, transparent);
+  background: color-mix(in srgb, var(--tinta) 3.5%, transparent);
   text-align: center;
   font-size: 0.72rem;
 }
@@ -218,12 +218,12 @@
   }
 }
 
-@media (prefers-reduced-motion: reduce) {
+html[data-motion="reduced"] {
   .loading-skeleton-shape::after,
   .async-image-skeleton::after {
     animation: none;
     transform: none;
-    background: rgba(255, 255, 255, 0.035);
+    background: color-mix(in srgb, var(--tinta) 3.5%, transparent);
   }
 
   .async-image-content { transition: none; }

@@ -30,7 +30,7 @@ export function drawCta(surface, color, label) {
   const { canvas, context, texture } = surface;
   context.clearRect(0, 0, canvas.width, canvas.height);
   context.fillStyle = color;
-  context.font = "400 42px Poppins, Arial, sans-serif";
+  context.font = "400 42px 'Host Grotesk Variable', Arial, sans-serif";
   context.letterSpacing = "3.65px";
   context.textAlign = "center";
   context.textBaseline = "middle";

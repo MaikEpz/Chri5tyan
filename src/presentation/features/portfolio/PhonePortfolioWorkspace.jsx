@@ -1,9 +1,12 @@
+import chrisLogoUrl from "../../../assets/branding/chris-logo.svg";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { getMotion } from "../../motion.js";
 import { AsyncImage, AsyncVideo } from "../../components/ui/AsyncImage.jsx";
 import { PortfolioProjectDialog } from "../../components/catalog/PortfolioProjectDialog.jsx";
 import { LocationDetailDialog } from "../../components/catalog/LocationDetailDialog.jsx";
 import { CastingDetailDialog } from "../../components/catalog/CastingDetailDialog.jsx";
 
+const ALL_CATEGORIES = "Todo";
 const CATEGORY_BY_TYPE = Object.freeze({ reel: "Reel", spot: "Comercial", cinema: "Cine" });
 const PHOTO_MOTION_VARIANTS = 5;
 const PROJECT_SWIPE_MIN_DISTANCE = 56;
@@ -52,7 +55,7 @@ export function PhonePortfolioWorkspace({ catalogService, interactive = true, re
   const [activeId, setActiveId] = useState(null);
   const [failedVideoIds, setFailedVideoIds] = useState(() => new Set());
   const [isMuted, setIsMuted] = useState(true);
-  const [activeCategory, setActiveCategory] = useState("");
+  const [activeCategory, setActiveCategory] = useState(ALL_CATEGORIES);
   const [dynamicProjects, setDynamicProjects] = useState([]);
   const [selectedProject, setSelectedProject] = useState(null);
   const [selectedProjectMediaId, setSelectedProjectMediaId] = useState(null);
@@ -63,7 +66,7 @@ export function PhonePortfolioWorkspace({ catalogService, interactive = true, re
   const relationRequestRef = useRef(null);
   const allProjects = dynamicProjects;
   const categories = useMemo(() => [...new Set(allProjects.map((item) => item.category).filter(Boolean))], [allProjects]);
-  const projects = allProjects.filter((item) => item.category === activeCategory);
+  const projects = activeCategory === ALL_CATEGORIES ? allProjects : allProjects.filter((item) => item.category === activeCategory);
   const renderedProjects = extendedFeedReady ? projects : projects.slice(0, 1);
   const projectKey = renderedProjects.map((item) => item.id).join("|");
   const notifyReady = useCallback(() => { if (!readyNotifiedRef.current) { readyNotifiedRef.current = true; onReady?.(); } }, [onReady]);
@@ -91,7 +94,7 @@ export function PhonePortfolioWorkspace({ catalogService, interactive = true, re
       if (controller.signal.aborted) return;
       const project = normalizePortfolioProject(record);
       setDynamicProjects((current) => current.some((item) => item.id === project.id) ? current : [project, ...current]);
-      setActiveCategory(project.category);
+      setActiveCategory(ALL_CATEGORIES);
       setActiveId(project.id);
       setSelectedProjectMediaId(null);
       setSelectedProject(project);
@@ -141,7 +144,7 @@ export function PhonePortfolioWorkspace({ catalogService, interactive = true, re
         setDynamicProjects(records);
         setActiveCategory((current) => current && records.some((item) => item.category === current)
           ? current
-          : records[0]?.category || "");
+          : ALL_CATEGORIES);
         setActiveId((current) => current && records.some((item) => item.id === current)
           ? current
           : records[0]?.id ?? null);
@@ -154,9 +157,9 @@ export function PhonePortfolioWorkspace({ catalogService, interactive = true, re
   }, [catalogService, interactive, notifyReady]);
 
   useEffect(() => {
-    if (!categories.length || categories.includes(activeCategory)) return;
-    setActiveCategory(categories[0]);
-    setActiveId(allProjects.find((item) => item.category === categories[0])?.id ?? null);
+    if (!categories.length || activeCategory === ALL_CATEGORIES || categories.includes(activeCategory)) return;
+    setActiveCategory(ALL_CATEGORIES);
+    setActiveId(allProjects[0]?.id ?? null);
   }, [activeCategory, allProjects, categories]);
 
   const registerVideo = useCallback((id, video) => { if (video) videoRefs.current.set(id, video); else videoRefs.current.delete(id); }, []);
@@ -185,21 +188,30 @@ export function PhonePortfolioWorkspace({ catalogService, interactive = true, re
   const changeCategory = (category) => {
     pauseAllVideos();
     setActiveCategory(category);
-    setActiveId(allProjects.find((item) => item.category === category)?.id ?? null);
+    setActiveId(allProjects.find((item) => category === ALL_CATEGORIES || item.category === category)?.id ?? null);
     feedRef.current?.scrollTo?.({ top: 0, behavior: "smooth" });
   };
 
   return <div className="phone-portfolio-workspace">
     <header className="phone-feed-controls">
-      <button className="phone-feed-back" type="button" onClick={() => { pauseAllVideos(); onBack(); }}><span aria-hidden="true">←</span><span>Volver</span></button>
-      {categories.length > 0 && <PortfolioCategorySelect categories={categories} value={activeCategory} onChange={changeCategory} />}
-      {activeHasVideo && <button className="phone-feed-audio" type="button" aria-label={isMuted ? "Activar sonido" : "Silenciar video"} aria-pressed={!isMuted} onClick={() => setIsMuted((value) => !value)}><span aria-hidden="true">{isMuted ? "🔇" : "🔊"}</span></button>}
+      <button className="phone-feed-back" type="button" onClick={() => { pauseAllVideos(); onBack(); }}><span>Volver</span></button>
+      <button className="phone-feed-brand" type="button" aria-label="Chri5tyan, ir a la pantalla inicial" onClick={() => { pauseAllVideos(); onBack(); }}><img src={chrisLogoUrl} alt="" aria-hidden="true" /></button>
+      <div className="phone-feed-actions">
+      {categories.length > 0 && <PortfolioCategorySelect categories={[ALL_CATEGORIES, ...categories]} value={activeCategory} onChange={changeCategory} />}
+      {activeHasVideo && <button className="phone-feed-audio" type="button" aria-label={isMuted ? "Activar sonido" : "Silenciar video"} aria-pressed={!isMuted} onClick={() => setIsMuted((value) => !value)}><span aria-hidden="true">{isMuted ? "Sonido" : "Silenciar"}</span></button>}
+      </div>
     </header>
     {directProjectStatus && <p className="phone-portfolio-route-status" role={directProjectStatus === "Abriendo proyecto…" ? "status" : "alert"}>{directProjectStatus}</p>}
-    <main ref={feedRef} className="phone-video-feed" aria-label={activeCategory ? `Portafolio · ${activeCategory}` : "Portafolio"}>
-      {renderedProjects.map((project, index) => <PortfolioFeedSlide key={project.id} active={project.id === activeId} index={index} project={project} onMediaReady={notifyReady} registerVideo={registerVideo} videoFailed={failedVideoIds.has(project.id)} onVideoError={(id) => setFailedVideoIds((current) => new Set(current).add(id))} onOpen={() => { pauseAllVideos(); setSelectedProjectMediaId(null); setRelationError(""); setDirectProjectStatus(""); setSelectedProject(project); if (project.publicSlug) onProjectChange(project.publicSlug); }} total={projects.length} />)}
+    <main ref={feedRef} className="phone-video-feed" aria-label={activeCategory === ALL_CATEGORIES ? "Portafolio" : `Portafolio · ${activeCategory}`}>
+      {renderedProjects.map((project, index) => <PortfolioFeedSlide key={project.id} active={project.id === activeId} index={index} project={project} onMediaReady={notifyReady} registerVideo={registerVideo} onVideoError={(id) => setFailedVideoIds((current) => new Set(current).add(id))} onOpen={() => { pauseAllVideos(); setSelectedProjectMediaId(null); setRelationError(""); setDirectProjectStatus(""); setSelectedProject(project); if (project.publicSlug) onProjectChange(project.publicSlug); }} />)}
       {!renderedProjects.length && <p className="phone-portfolio-empty">No hay proyectos publicados.</p>}
     </main>
+    {renderedProjects.length > 1 && <nav className="portfolio-index" aria-label="Lista de proyectos">
+      {renderedProjects.map((project) => <button key={project.id} type="button" data-active={project.id === activeId} onClick={() => {
+        const slide = [...feedRef.current.querySelectorAll("[data-reference-id]")].find((node) => node.dataset.referenceId === project.id);
+        slide?.scrollIntoView?.({ behavior: getMotion() === "full" ? "smooth" : "auto" });
+      }}>{project.title}</button>)}
+    </nav>}
     {selectedProject && !relatedDetail && <PortfolioProjectDialog
       project={selectedProject}
       initialSelectedMediaId={selectedProjectMediaId}
@@ -293,8 +305,10 @@ function PortfolioCategorySelect({ categories, onChange, value }) {
   </div>;
 }
 
-function PortfolioFeedSlide({ active, index, onMediaReady, onVideoError, onOpen, project, registerVideo, videoFailed, total }) {
+function PortfolioFeedSlide({ active, index, onMediaReady, onVideoError, onOpen, project, registerVideo }) {
   const swipeRef = useRef(null);
+  const [orientation, setOrientation] = useState("");
+  const readOrientation = (width, height) => { if (width && height) setOrientation(width >= height ? "landscape" : "portrait"); };
   const featured = project.mediaItems?.[0];
   const legacyVideoUrl = project.videoUrl;
   const featuredIsVideo = featured
@@ -317,13 +331,12 @@ function PortfolioFeedSlide({ active, index, onMediaReady, onVideoError, onOpen,
     if (deltaX <= -PROJECT_SWIPE_MIN_DISTANCE && horizontal
       && Date.now() - gesture.startedAt <= PROJECT_SWIPE_MAX_DURATION_MS) onOpen();
   };
-  return <article className="phone-video-slide" data-reference-id={project.id} aria-label={`${project.title}, ${project.category}`} onPointerDown={beginSwipe} onPointerUp={finishSwipe} onPointerCancel={() => { swipeRef.current = null; }}>
-    {imageUrl && <AsyncImage wrapperClassName="phone-video-poster-frame" className={`phone-video-poster phone-feed-media-contain ${photoMotion}`} src={imageUrl} alt="" decoding="async" loading={index === 0 ? "eager" : "lazy"} onReady={active ? onMediaReady : undefined} />}
+  return <article className="phone-video-slide" data-orientation={orientation || undefined} data-reference-id={project.id} aria-label={`${project.title}, ${project.category}`} onPointerDown={beginSwipe} onPointerUp={finishSwipe} onPointerCancel={() => { swipeRef.current = null; }}>
+    {imageUrl && <AsyncImage wrapperClassName="phone-video-poster-frame" className={`phone-video-poster phone-feed-media-contain ${photoMotion}`} src={imageUrl} alt="" decoding="async" loading={index === 0 ? "eager" : "lazy"} onReady={(image) => { readOrientation(image.naturalWidth, image.naturalHeight); if (active) onMediaReady(); }} />}
     {videoUrl && (active
-      ? <AsyncVideo wrapperClassName="phone-video-poster-frame" mediaRef={(video) => registerVideo(project.id, video)} className="phone-feed-video phone-feed-media-contain" src={videoUrl} muted playsInline loop preload="auto" errorMessage="No se pudo cargar este video" onReady={onMediaReady} onError={() => { onVideoError(project.id); onMediaReady(); }} />
+      ? <AsyncVideo wrapperClassName="phone-video-poster-frame" mediaRef={(video) => registerVideo(project.id, video)} className="phone-feed-video phone-feed-media-contain" src={videoUrl} muted playsInline loop preload="auto" errorMessage="No se pudo cargar este video" onReady={(video) => { readOrientation(video.videoWidth, video.videoHeight); onMediaReady(); }} onError={() => { onVideoError(project.id); onMediaReady(); }} />
       : <span className="async-image-frame phone-video-poster-frame" data-image-state="loading" aria-busy="true"><span className="async-image-skeleton" aria-hidden="true" /></span>)}
     <div className="phone-video-shade" aria-hidden="true" />
-    <div className="phone-video-copy"><span>{project.category}</span><h1>{project.title}</h1>{project.description && <p>{project.description}</p>}<button type="button" className="phone-project-open" onClick={onOpen}>Ver proyecto</button></div>
-    <span className="phone-video-position" aria-hidden="true">{String(index + 1).padStart(2, "0")} / {String(total).padStart(2, "0")}</span>
+    <div className="phone-video-copy"><h1>{project.title}</h1><span>{project.category}</span>{project.description && <p>{project.description}</p>}<button type="button" className="phone-project-open" onClick={onOpen}>Ver proyecto</button></div>
   </article>;
 }

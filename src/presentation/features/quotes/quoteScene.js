@@ -87,3 +87,15 @@ export function describeQuoteScene(quote, production) {
 
   return `Set ${production.format.toLowerCase()} con ${details.join(", ")}.`;
 }
+
+const LIGHT_ROLES = ["principal", "relleno", "contraluz", "fondo", "segundo contraluz", "fondo derecho"];
+
+/** Nombre del esquema que se ve en el set, en el orden en que se suman las luces. */
+export function getLightScheme(lights) {
+  const roles = LIGHT_ROLES.slice(0, Math.max(1, lights));
+  const list = roles.length > 1 ? `${roles.slice(0, -1).join(", ")} y ${roles.at(-1)}` : roles[0];
+  return {
+    title: `Esquema de ${roles.length} ${roles.length === 1 ? "luz" : "luces"}`,
+    roles: list.charAt(0).toUpperCase() + list.slice(1),
+  };
+}

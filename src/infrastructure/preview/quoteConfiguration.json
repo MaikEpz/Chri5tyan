@@ -1,0 +1,190 @@
+{
+  "version": 1,
+  "revision": 0,
+  "status": "PUBLISHED",
+  "currency": "USD",
+  "cinema": {
+    "active": true,
+    "title": "Conversemos sobre tu proyecto.",
+    "description": "Las producciones cinematográficas requieren una propuesta diseñada a medida.",
+    "message": "Hola, quisiera conversar sobre un proyecto de producción cine.",
+    "whatsappPhone": "+593967014787"
+  },
+  "productions": [
+    {
+      "id": "REEL",
+      "name": "Reel",
+      "format": "Vertical",
+      "active": true,
+      "displayOrder": 10,
+      "basePrice": 80,
+      "minimumCameras": 1,
+      "maximumCameras": 4,
+      "minimumLights": 2,
+      "maximumLights": 6,
+      "baseHours": 2,
+      "hoursPerExtraVideo": 1,
+      "assistantFromLights": 3,
+      "makeupByDefault": false,
+      "professionalSoundByDefault": false,
+      "prices": {
+        "additionalCamera": 35,
+        "additionalLight": 15,
+        "additionalHour": 25,
+        "additionalVideo": 40,
+        "castingPerson": 30,
+        "makeup": 30,
+        "professionalSound": 45,
+        "productionAssistant": 15
+      },
+      "photoPackages": [
+        {
+          "code": "NONE",
+          "name": "Sin fotografías",
+          "price": 0,
+          "active": true,
+          "defaultOption": true,
+          "displayOrder": 10
+        },
+        {
+          "code": "UP_TO_5",
+          "name": "Hasta 5",
+          "price": 25,
+          "active": true,
+          "defaultOption": false,
+          "displayOrder": 20
+        },
+        {
+          "code": "FROM_5_TO_10",
+          "name": "5 a 10",
+          "price": 45,
+          "active": true,
+          "defaultOption": false,
+          "displayOrder": 30
+        },
+        {
+          "code": "MORE_THAN_10",
+          "name": "Más de 10",
+          "price": 75,
+          "active": true,
+          "defaultOption": false,
+          "displayOrder": 40
+        }
+      ],
+      "extras": [
+        {
+          "code": "SMOKE_MACHINE",
+          "name": "Cámara de humo",
+          "price": 30,
+          "active": true,
+          "defaultOption": false,
+          "displayOrder": 10
+        },
+        {
+          "code": "DRONE",
+          "name": "Drone",
+          "price": 90,
+          "active": true,
+          "defaultOption": false,
+          "displayOrder": 20
+        },
+        {
+          "code": "TELEPROMPTER",
+          "name": "Teleprompter",
+          "price": 40,
+          "active": true,
+          "defaultOption": false,
+          "displayOrder": 30
+        }
+      ]
+    },
+    {
+      "id": "SPOT",
+      "name": "Spot publicitario",
+      "format": "Horizontal",
+      "active": true,
+      "displayOrder": 20,
+      "basePrice": 250,
+      "minimumCameras": 2,
+      "maximumCameras": 4,
+      "minimumLights": 3,
+      "maximumLights": 6,
+      "baseHours": 3,
+      "hoursPerExtraVideo": 2,
+      "assistantFromLights": 3,
+      "makeupByDefault": true,
+      "professionalSoundByDefault": true,
+      "prices": {
+        "additionalCamera": 65,
+        "additionalLight": 25,
+        "additionalHour": 45,
+        "additionalVideo": 80,
+        "castingPerson": 45,
+        "makeup": 0,
+        "professionalSound": 0,
+        "productionAssistant": 15
+      },
+      "photoPackages": [
+        {
+          "code": "NONE",
+          "name": "Sin fotografías",
+          "price": 0,
+          "active": true,
+          "defaultOption": true,
+          "displayOrder": 10
+        },
+        {
+          "code": "UP_TO_5",
+          "name": "Hasta 5",
+          "price": 35,
+          "active": true,
+          "defaultOption": false,
+          "displayOrder": 20
+        },
+        {
+          "code": "FROM_5_TO_10",
+          "name": "5 a 10",
+          "price": 65,
+          "active": true,
+          "defaultOption": false,
+          "displayOrder": 30
+        },
+        {
+          "code": "MORE_THAN_10",
+          "name": "Más de 10",
+          "price": 110,
+          "active": true,
+          "defaultOption": false,
+          "displayOrder": 40
+        }
+      ],
+      "extras": [
+        {
+          "code": "SMOKE_MACHINE",
+          "name": "Cámara de humo",
+          "price": 45,
+          "active": true,
+          "defaultOption": false,
+          "displayOrder": 10
+        },
+        {
+          "code": "DRONE",
+          "name": "Drone",
+          "price": 140,
+          "active": true,
+          "defaultOption": false,
+          "displayOrder": 20
+        },
+        {
+          "code": "TELEPROMPTER",
+          "name": "Teleprompter",
+          "price": 60,
+          "active": true,
+          "defaultOption": false,
+          "displayOrder": 30
+        }
+      ]
+    }
+  ],
+  "publishedAt": "2026-12-23T17:33:07.078577Z"
+}

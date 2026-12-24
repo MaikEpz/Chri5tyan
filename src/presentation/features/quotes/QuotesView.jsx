@@ -1,10 +1,12 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import cinemaProductionImage from "../../../assets/quotes/cinema-production.webp";
 import { configureProductionCatalog, getFallbackQuoteConfiguration, PRODUCTION_TYPE } from "../../../domain/production/productionTypes.js";
+import { getMotion } from "../../motion.js";
 import { Tabs } from "../../components/layout/Tabs.jsx";
 import { Button } from "../../components/ui/Button.jsx";
 import { QuoteConfigurator } from "./QuoteConfigurator.jsx";
+import { pickShowcases, useQuoteShowcase } from "./useQuoteShowcase.js";
 import { useDesktopQuoteVisualPortal } from "./useDesktopQuoteVisualPortal.js";
 
 export function QuotesView({
@@ -18,6 +20,8 @@ export function QuotesView({
   const [configuration, setConfiguration] = useState(synchronousFallback);
   const [loadError, setLoadError] = useState("");
   const [reloadKey, setReloadKey] = useState(0);
+  const portfolio = useQuoteShowcase(catalogService);
+  const showcases = useMemo(() => pickShowcases(portfolio, productionType), [portfolio, productionType]);
 
   useEffect(() => {
     if (typeof catalogService.getProductionQuoteConfiguration !== "function") {
@@ -43,7 +47,7 @@ export function QuotesView({
   if (!configuration || !productionType) return <div className="workspace-view"><p role="status">Cargando configuración de cotizaciones…</p></div>;
 
   const intro = (
-    <header className="quote-intro">
+    <header className="quote-intro view-intro-compact">
       <span>Cotizaciones</span>
       <h1>Diseña tu producción</h1>
       <p>Configura los recursos. Los mínimos se ajustan automáticamente según el proyecto.</p>
@@ -64,8 +68,9 @@ export function QuotesView({
 
   return (
     <div className="workspace-view quotes-workspace-view">
+      {intro}
       {productionType === PRODUCTION_TYPE.CINEMA ? (
-        <CinemaLayout tabs={tabs}>
+        <CinemaLayout showcase={showcases[0]} tabs={tabs}>
           <CinemaContact
             cinema={configuration.cinema}
             whatsappNumber={configuration.cinema.whatsappPhone || quoteWhatsappNumber}
@@ -77,8 +82,8 @@ export function QuotesView({
           catalogService={catalogService}
           exportProductionQuoteUseCase={exportProductionQuoteUseCase}
           quoteWhatsappNumber={configuration.cinema?.whatsappPhone || quoteWhatsappNumber}
-          intro={intro}
           key={productionType}
+          showcase={showcases}
           tabs={tabs}
           type={productionType}
         />
@@ -87,7 +92,7 @@ export function QuotesView({
   );
 }
 
-function CinemaLayout({ children, tabs }) {
+function CinemaLayout({ children, showcase, tabs }) {
   const visualRef = useRef(null);
   const { placeholderRef, portalTarget } = useDesktopQuoteVisualPortal(visualRef);
   const visualColumn = (
@@ -97,12 +102,17 @@ function CinemaLayout({ children, tabs }) {
     >
       {tabs}
       <figure className="quote-cinema-stage">
-        <img
+        <figcaption><span className="quote-result-lead">Puedes llegar a esto</span><strong>A medida</strong></figcaption>
+        {showcase?.video ? <div className="quote-cinema-frame"><video src={showcase.video} poster={showcase.poster || undefined} autoPlay={getMotion() === "full"} muted loop playsInline preload="metadata" aria-label={`Ejemplo de producción: ${showcase.title}`} /></div> : <img
           src={cinemaProductionImage}
           alt="Cámara de cine e iluminación profesional en un set de rodaje"
           width="1536"
           height="1024"
-        />
+        />}
+        <ul className="quote-result-credits">
+          <li>Guion y desarrollo</li><li>Dirección de fotografía</li><li>Equipo completo</li><li>Color y sonido final</li>
+        </ul>
+        {showcase?.title && <p className="quote-result-source">Ejemplo: {showcase.title}</p>}
       </figure>
     </aside>
   );

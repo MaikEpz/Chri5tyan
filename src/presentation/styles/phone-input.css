@@ -16,9 +16,9 @@
   min-height: 3rem;
   overflow: visible;
   border: 1px solid rgb(255 255 255 / 0.15);
-  border-radius: 0.75rem;
-  background: #111;
-  color: #fff;
+  border-radius: 0;
+  background: var(--papel);
+  color: var(--tinta);
   transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
@@ -48,7 +48,7 @@
   gap: 0.55rem;
   padding: 0 0.75rem;
   border: 0;
-  border-radius: 0.7rem 0 0 0.7rem;
+  border-radius: 0;
   background: transparent;
   color: rgb(255 255 255 / 0.78);
   cursor: pointer;
@@ -60,7 +60,7 @@
 .chris-phone-country-trigger:focus-visible,
 .chris-phone-country-trigger[aria-expanded="true"] {
   background: rgb(255 255 255 / 0.07);
-  color: #fff;
+  color: var(--tinta);
 }
 
 .chris-phone-country-trigger:focus-visible {
@@ -73,7 +73,7 @@
   width: 1.5rem;
   height: 1rem;
   overflow: hidden;
-  border-radius: 0.15rem;
+  border-radius: 0;
 }
 
 .chris-phone-flag svg {
@@ -92,10 +92,10 @@
   gap: 0.55rem;
   padding: 0.65rem;
   border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 1rem;
+  border-radius: 0;
   background: rgb(14 15 15 / 0.98);
   box-shadow: 0 1.25rem 3rem rgb(0 0 0 / 0.5), 0 0 0 1px rgb(0 0 0 / 0.3);
-  color: #fff;
+  color: var(--tinta);
   backdrop-filter: blur(18px);
 }
 
@@ -106,7 +106,7 @@
   min-height: 2.65rem;
   padding: 0 0.75rem;
   border: 1px solid rgb(255 255 255 / 0.13);
-  border-radius: 0.75rem;
+  border-radius: 0;
   background: rgb(255 255 255 / 0.045);
   transition: border-color 160ms ease, background-color 160ms ease;
 }
@@ -130,7 +130,7 @@
   width: 100%;
   border: 0;
   background: transparent;
-  color: #fff;
+  color: var(--tinta);
   font: inherit;
   outline: none;
 }
@@ -158,7 +158,7 @@
   min-height: 2.65rem;
   padding: 0.5rem 0.65rem;
   border: 0;
-  border-radius: 0.65rem;
+  border-radius: 0;
   background: transparent;
   color: rgb(255 255 255 / 0.72);
   cursor: pointer;
@@ -170,13 +170,13 @@
 .chris-phone-country-option:hover,
 .chris-phone-country-option:focus-visible {
   background: rgb(255 255 255 / 0.075);
-  color: #fff;
+  color: var(--tinta);
   outline: none;
 }
 
 .chris-phone-country-option.is-selected {
   background: rgb(255 255 255 / 0.1);
-  color: #fff;
+  color: var(--tinta);
 }
 
 .chris-phone-country-option > span:nth-child(2) {
@@ -221,7 +221,7 @@
   border: 0;
   background: transparent;
   padding: 0.75rem 0.875rem;
-  color: #fff;
+  color: var(--tinta);
   outline: none;
 }
 
@@ -240,7 +240,7 @@
 }
 
 .international-phone-error {
-  color: #ffb3b3;
+  color: #a12b1f;
   line-height: 1.45;
 }
 

@@ -23,12 +23,12 @@ function CastingRates({ rates, fallback }) {
   });
   if (!entries.length) return fallback ? <strong className="text-sm font-semibold text-white">{fallback}</strong> : <span className="text-xs text-white/35">Por consultar</span>;
   return (
-    <dl className={`m-0 grid gap-1.5 ${entries.length === 1 ? "grid-cols-1" : entries.length === 2 ? "grid-cols-2" : "grid-cols-3"}`} aria-label="Tarifas del talento" role="group">
+    <dl className="editorial-rates" aria-label="Tarifas del talento" role="group">
       {entries.map(({ key, label, value, negotiable }) => (
-        <div className="grid min-w-0 gap-0.5 rounded-lg bg-white/[0.045] px-2 py-1.5" key={key}>
-          <dt className="truncate text-[0.52rem] tracking-wide text-white/38 uppercase" title={label}>{label}</dt>
-          <dd className="m-0 truncate text-xs font-semibold text-white" title={`${label}: ${priceFormatter.format(value)}${negotiable ? ", negociable" : ""}`}>
-            {priceFormatter.format(value)}{negotiable && <span className="ml-0.5 text-[0.62rem] text-white/45" aria-label="negociable">*</span>}
+        <div key={key}>
+          <dt>{label}</dt>
+          <dd title={`${label}: ${priceFormatter.format(value)}${negotiable ? ", negociable" : ""}`}>
+            {priceFormatter.format(value)}{negotiable && <span aria-label="negociable">*</span>}
           </dd>
         </div>
       ))}
@@ -52,16 +52,93 @@ function LocationRates({ record }) {
   }
   if (!entries.length) return <span className="text-xs text-white/45">Tarifa por consultar</span>;
   return (
-    <dl className={`m-0 grid gap-1.5 ${entries.length === 1 ? "grid-cols-1" : entries.length === 2 ? "grid-cols-2" : "grid-cols-3"}`} aria-label="Tarifas de la locación" role="group">
+    <dl className="editorial-rates" aria-label="Tarifas de la locación" role="group">
       {entries.map(({ key, label, value, negotiable }) => (
-        <div className="grid min-w-0 gap-0.5 rounded-lg bg-white/[0.055] px-2 py-1.5" key={key}>
-          <dt className="truncate text-[0.52rem] tracking-wide text-white/45 uppercase">{label}</dt>
-          <dd className="m-0 truncate text-xs font-semibold text-white" title={`${label}: ${priceFormatter.format(value)}${negotiable ? ", negociable" : ""}`}>
-            {priceFormatter.format(value)}{negotiable && <span className="ml-0.5 text-[0.62rem] text-white/50" aria-label="negociable">*</span>}
+        <div key={key}>
+          <dt>{label}</dt>
+          <dd title={`${label}: ${priceFormatter.format(value)}${negotiable ? ", negociable" : ""}`}>
+            {priceFormatter.format(value)}{negotiable && <span aria-label="negociable">*</span>}
           </dd>
         </div>
       ))}
     </dl>
+  );
+}
+
+function editorialContent(record) {
+  const firstImage = record.images?.[0];
+  const firstUrl = (typeof firstImage === "string" ? firstImage : firstImage?.url) || record.imageUrl;
+  if (record.kind === "casting") {
+    const profile = record.artisticProfiles?.map((item) => item.name).filter(Boolean).join(" · ") || record.specialty;
+    const hasHeight = Number.isFinite(Number(record.heightCm));
+    const differentNames = record.artisticName && record.fullName
+      && record.artisticName.trim().toLocaleLowerCase() !== record.fullName.trim().toLocaleLowerCase();
+    return {
+      cover: record.coverImageUrl || record.additionalPhotos?.[0]?.url || record.fullBodyPhoto?.url || record.headshot?.url || record.imageUrl,
+      alt: `Portada de ${record.name}`,
+      title: differentNames ? `${record.fullName} (${record.artisticName})` : record.fullName || record.artisticName || record.name,
+      kicker: profile,
+      facts: [record.age ? `${record.age} años` : "Edad no indicada", hasHeight ? `${(Number(record.heightCm) / 100).toFixed(2)} m` : null],
+      availability: record.availability || "Por consultar",
+      price: <CastingRates rates={record.rates} fallback={record.budget} />,
+    };
+  }
+  if (record.kind === "location") {
+    const capacity = Number(record.productionFeatures?.maxPeople);
+    return {
+      cover: firstUrl,
+      alt: `Vista principal de ${record.name}`,
+      title: record.name,
+      kicker: [record.cityName, record.provinceName].filter(Boolean).join(", ") || record.specialty || "Locación audiovisual",
+      facts: [record.category?.name || record.categoryName, Number.isFinite(capacity) ? `Hasta ${capacity} personas` : null],
+      summary: record.summary,
+      availability: record.availability || "Por consultar",
+      price: <LocationRates record={record} />,
+    };
+  }
+  return {
+    cover: firstUrl,
+    alt: `Vista principal de ${record.name}`,
+    title: record.name,
+    kicker: record.specialty || "Equipo audiovisual",
+    facts: [
+      record.code ? `Código ${record.code}` : null,
+      record.fulfillment?.studioPickupAvailable ? "Retiro en estudio" : null,
+      record.fulfillment?.deliveryAvailable ? `Envío +${priceFormatter.format(record.fulfillment.deliveryFee)}` : null,
+    ],
+    summary: record.summary || record.details?.join(" · "),
+    availability: record.availability || "Por consultar",
+    price: (
+      <dl className="editorial-rates" aria-label="Tarifa del equipo" role="group">
+        <div><dt>Tarifa diaria</dt><dd>{Number.isFinite(record.dailyRate) ? priceFormatter.format(record.dailyRate) : record.budget || "Por consultar"}</dd></div>
+      </dl>
+    ),
+  };
+}
+
+function EditorialCard({ record, onViewDetails, scrollActive, cardKey }) {
+  const { alt, availability, cover, facts, kicker, price, summary, title } = editorialContent(record);
+  return (
+    <article className={`casting-bento-card editorial-card ${record.kind}-bento-card${scrollActive ? " is-scroll-active" : ""}`} data-bento-card-key={cardKey}>
+      <div className="editorial-card-media">
+        {cover
+          ? <AsyncImage wrapperClassName="h-full w-full" className="h-full w-full object-cover" src={cover} alt={alt} loading="lazy" decoding="async" />
+          : <div className="editorial-card-initials">{record.initials}</div>}
+      </div>
+      <div className="editorial-card-copy">
+        <div className="editorial-card-heading">
+          <h2 title={title}>{title}</h2>
+          <span>{kicker}</span>
+        </div>
+        <ul>
+          {facts.filter(Boolean).map((fact) => <li key={fact}>{fact}</li>)}
+          <li title={availability}>{availability}</li>
+        </ul>
+        {price}
+        {summary && <p title={summary}>{summary}</p>}
+        {onViewDetails && <button type="button" className="editorial-card-open" onClick={() => onViewDetails(record)}>Ver detalles</button>}
+      </div>
+    </article>
   );
 }
 
@@ -74,115 +151,8 @@ export function CatalogCard({ record, onViewDetails, scrollActive = false, cardK
   }, [record]);
   const compactDetails = record.cardDetails ?? record.details?.slice(0, 2) ?? [];
   const summary = record.summary || (record.cardDetails == null ? record.details?.[2] : "");
-  if (record.kind === "casting") {
-    const fallback = record.imageUrl;
-    const cover = record.coverImageUrl || record.additionalPhotos?.[0]?.url || record.fullBodyPhoto?.url || fallback;
-    const avatar = record.avatarImageUrl || record.headshot?.url || fallback;
-    const profile = record.artisticProfiles?.map((item) => item.name).filter(Boolean).join(" · ") || record.specialty;
-    const height = Number.isFinite(Number(record.heightCm)) ? `${(Number(record.heightCm) / 100).toFixed(2)} m` : "—";
-    const displayName = record.artisticName && record.fullName && record.artisticName.trim().toLocaleLowerCase() !== record.fullName.trim().toLocaleLowerCase()
-      ? `${record.fullName} (${record.artisticName})`
-      : record.fullName || record.artisticName || record.name;
-    return (
-      <article
-        className={`casting-bento-card group relative min-h-72 min-w-0 overflow-hidden rounded-chris-card bg-white/3${scrollActive ? " is-scroll-active" : ""}`}
-        data-bento-card-key={cardKey}
-      >
-        <div className="casting-bento-image absolute inset-0 bg-white/5">
-          {cover ? <AsyncImage wrapperClassName="h-full w-full" className="h-full w-full object-cover" src={cover} alt={`Portada de ${record.name}`} loading="lazy" decoding="async" /> : <div className="grid h-full place-items-center text-3xl font-semibold text-white/20">{record.initials}</div>}
-        </div>
-        <div className="casting-bento-shade absolute inset-0" aria-hidden="true" />
-        <div className="casting-bento-content absolute inset-x-0 bottom-0 z-10 grid min-w-0 gap-2 p-3.5 sm:p-4">
-          <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-            <div className="size-12 overflow-hidden rounded-full bg-neutral-800 ring-[3px] ring-white/14" aria-label={`Foto de perfil de ${record.name}`}>
-              {avatar ? <AsyncImage wrapperClassName="h-full w-full" className="h-full w-full object-cover" src={avatar} alt="" loading="lazy" decoding="async" /> : <div className="grid h-full place-items-center text-xs font-bold text-white">{record.initials}</div>}
-            </div>
-            <div className="min-w-0"><h2 className="m-0 truncate text-base font-semibold text-white" title={displayName}>{displayName}</h2><span className="block truncate text-[0.65rem] text-white/65" title={profile}>{profile}</span></div>
-          </div>
-          <ul className="m-0 flex list-none gap-1.5 p-0">
-            <li className="rounded-full bg-black/38 px-2.5 py-1 text-[0.65rem] text-white/80 backdrop-blur-sm">{record.age ? `${record.age} años` : "Edad no indicada"}</li>
-            <li className="rounded-full bg-black/38 px-2.5 py-1 text-[0.65rem] text-white/80 backdrop-blur-sm">{height}</li>
-          </ul>
-          <div className="casting-bento-reveal grid gap-1.5">
-            <p className="m-0 flex min-w-0 items-center justify-between gap-2 rounded-lg bg-black/25 px-2.5 py-1.5 text-[0.65rem] text-white/75 backdrop-blur-sm"><span className="shrink-0 text-[0.52rem] tracking-wide text-white/45 uppercase">Disponible</span><span className="truncate text-right" title={record.availability}>{record.availability || "Por consultar"}</span></p>
-            <CastingRates rates={record.rates} fallback={record.budget} />
-          </div>
-          {onViewDetails && <Button className="w-full !min-h-9" size="compact" variant="secondary" onClick={() => onViewDetails(record)}>Ver detalles</Button>}
-        </div>
-      </article>
-    );
-  }
-  if (record.kind === "location") {
-    const fallback = record.imageUrl;
-    const firstImage = record.images?.[0];
-    const cover = (typeof firstImage === "string" ? firstImage : firstImage?.url) || fallback;
-    const place = [record.cityName, record.provinceName].filter(Boolean).join(", ") || record.specialty || "Locación audiovisual";
-    const category = record.category?.name || record.categoryName;
-    const capacity = Number(record.productionFeatures?.maxPeople);
-    return (
-      <article
-        className={`casting-bento-card location-bento-card group relative min-h-72 min-w-0 overflow-hidden rounded-chris-card bg-white/3${scrollActive ? " is-scroll-active" : ""}`}
-        data-bento-card-key={cardKey}
-      >
-        <div className="casting-bento-image absolute inset-0 bg-white/5">
-          {cover ? <AsyncImage wrapperClassName="h-full w-full" className="h-full w-full object-cover" src={cover} alt={`Vista principal de ${record.name}`} loading="lazy" decoding="async" /> : <div className="grid h-full place-items-center text-3xl font-semibold text-white/20">{record.initials}</div>}
-        </div>
-        <div className="casting-bento-shade absolute inset-0" aria-hidden="true" />
-        <div className="casting-bento-content absolute inset-x-0 bottom-0 z-10 grid min-w-0 gap-2 p-3.5 sm:p-4">
-          <div className="min-w-0">
-            <span className="block truncate text-[0.65rem] text-white/65" title={place}>{place}</span>
-            <h2 className="m-0 truncate text-lg font-semibold text-white" title={record.name}>{record.name}</h2>
-          </div>
-          {(category || Number.isFinite(capacity)) && <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-            {category && <li className="max-w-full truncate rounded-full bg-black/38 px-2.5 py-1 text-[0.65rem] text-white/80 backdrop-blur-sm">{category}</li>}
-            {Number.isFinite(capacity) && <li className="rounded-full bg-black/38 px-2.5 py-1 text-[0.65rem] text-white/80 backdrop-blur-sm">Hasta {capacity} personas</li>}
-          </ul>}
-          <div className="casting-bento-reveal grid gap-1.5">
-            {record.summary && <p className="m-0 line-clamp-2 text-[0.68rem] leading-relaxed text-white/70" title={record.summary}>{record.summary}</p>}
-            <p className="m-0 flex min-w-0 items-center justify-between gap-2 rounded-lg bg-black/25 px-2.5 py-1.5 text-[0.65rem] text-white/75 backdrop-blur-sm"><span className="shrink-0 text-[0.52rem] tracking-wide text-white/45 uppercase">Disponible</span><span className="truncate text-right" title={record.availability}>{record.availability || "Por consultar"}</span></p>
-            <LocationRates record={record} />
-          </div>
-          {onViewDetails && <Button className="w-full !min-h-9" size="compact" variant="secondary" onClick={() => onViewDetails(record)}>Ver detalles</Button>}
-        </div>
-      </article>
-    );
-  }
-  if (record.kind === "equipment") {
-    const fallback = record.imageUrl;
-    const firstImage = record.images?.[0];
-    const cover = (typeof firstImage === "string" ? firstImage : firstImage?.url) || fallback;
-    const specifications = record.summary || record.details?.join(" · ");
-    return (
-      <article
-        className={`casting-bento-card equipment-bento-card group relative min-h-72 min-w-0 overflow-hidden rounded-chris-card bg-white/3${scrollActive ? " is-scroll-active" : ""}`}
-        data-bento-card-key={cardKey}
-      >
-        <div className="casting-bento-image absolute inset-0 bg-white/5">
-          {cover ? <AsyncImage wrapperClassName="h-full w-full" className="h-full w-full object-cover" src={cover} alt={`Vista principal de ${record.name}`} loading="lazy" decoding="async" /> : <div className="grid h-full place-items-center text-3xl font-semibold text-white/20">{record.initials}</div>}
-        </div>
-        <div className="casting-bento-shade absolute inset-0" aria-hidden="true" />
-        <div className="casting-bento-content absolute inset-x-0 bottom-0 z-10 grid min-w-0 gap-2 p-3.5 sm:p-4">
-          <div className="min-w-0">
-            <span className="block truncate text-[0.65rem] text-white/65" title={record.specialty}>{record.specialty || "Equipo audiovisual"}</span>
-            <h2 className="m-0 truncate text-lg font-semibold text-white" title={record.name}>{record.name}</h2>
-          </div>
-          <ul className="m-0 flex list-none flex-wrap gap-1.5 p-0">
-            {record.code && <li className="max-w-full truncate rounded-full bg-black/38 px-2.5 py-1 text-[0.65rem] text-white/80 backdrop-blur-sm">Código {record.code}</li>}
-            {record.fulfillment?.studioPickupAvailable && <li className="max-w-full truncate rounded-full bg-black/38 px-2.5 py-1 text-[0.65rem] text-white/80 backdrop-blur-sm">Retiro en estudio</li>}
-            {record.fulfillment?.deliveryAvailable && <li className="max-w-full truncate rounded-full bg-black/38 px-2.5 py-1 text-[0.65rem] text-white/80 backdrop-blur-sm">Envío +{priceFormatter.format(record.fulfillment.deliveryFee)}</li>}
-            <li className="max-w-full truncate rounded-full bg-black/38 px-2.5 py-1 text-[0.65rem] text-white/80 backdrop-blur-sm">{record.availability || "Por consultar"}</li>
-          </ul>
-          <div className="casting-bento-reveal grid gap-2">
-            {specifications && <p className="m-0 line-clamp-3 text-[0.68rem] leading-relaxed text-white/70" title={specifications}>{specifications}</p>}
-            <div className="flex items-end justify-between gap-3 rounded-lg bg-black/25 px-2.5 py-2 backdrop-blur-sm">
-              <span className="text-[0.52rem] tracking-wide text-white/45 uppercase">Tarifa diaria</span>
-              <strong className="text-sm text-white">{Number.isFinite(record.dailyRate) ? priceFormatter.format(record.dailyRate) : record.budget || "Por consultar"}</strong>
-            </div>
-          </div>
-          {onViewDetails && <Button className="w-full !min-h-9" size="compact" variant="secondary" onClick={() => onViewDetails(record)}>Ver detalles</Button>}
-        </div>
-      </article>
-    );
+  if (record.kind === "casting" || record.kind === "location" || record.kind === "equipment") {
+    return <EditorialCard record={record} onViewDetails={onViewDetails} scrollActive={scrollActive} cardKey={cardKey} />;
   }
   return (
     <article className="group grid min-w-0 overflow-hidden rounded-chris-card bg-white/3 p-3 transition-colors duration-300 hover:bg-white/6">

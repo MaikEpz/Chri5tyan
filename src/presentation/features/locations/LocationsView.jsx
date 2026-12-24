@@ -12,6 +12,7 @@ import { ImageField } from "../../components/forms/ImageField.jsx";
 import { RegistrationForm } from "../../components/forms/RegistrationForm.jsx";
 import { Tabs } from "../../components/layout/Tabs.jsx";
 import { ViewIntro } from "../../components/layout/ViewIntro.jsx";
+import { useHeroRecords } from "../../components/hero/HeroContext.js";
 import { AuthenticationRequired } from "../../components/ui/AuthenticationRequired.jsx";
 import { LOCATION_FIELD_LABELS, locationRequestErrors, validateLocationData } from "./locationValidation.js";
 import { requestErrorMessage } from "../../components/forms/requestErrorMessage.js";
@@ -207,6 +208,7 @@ function LocationsWorkspace({
     [availableDay, availableFrom, availableTo, catalogService, maxBudget, rateUnit, query, searchCityId, searchProvinceId],
   );
   const catalog = useCatalogPage(request);
+  useHeroRecords(catalog.records, setSelectedLocation);
 
   const handleSubmit = async (event) => {
     event.preventDefault();

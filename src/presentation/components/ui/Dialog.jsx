@@ -5,7 +5,7 @@ import { classNames } from "./classNames.js";
 export const Dialog = forwardRef(function Dialog({ children, className = "", labelledBy, overlayClassName = "", ...props }, ref) {
   return createPortal(
     <div
-      className={classNames("fixed inset-0 z-[2000] grid place-items-center overflow-y-auto bg-black/80 p-4 backdrop-blur-md", overlayClassName)}
+      className={classNames("fixed inset-0 z-[2000] grid place-items-center overflow-y-auto bg-[#17161a]/75 p-4", overlayClassName)}
       role="presentation"
     >
       <section
