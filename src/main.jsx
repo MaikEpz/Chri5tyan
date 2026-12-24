@@ -54,17 +54,10 @@ const catalogService = new CatalogService({
   catalogGateway: apiGateway,
   imageProcessor: new CompressorJsImageProcessor(),
 });
-// GitHub Pages no tiene servidor: ahi la cotizacion usa una copia de los precios publicados.
+// GitHub Pages no tiene servidor: ahi la web usa los ejemplos y precios copiados en infrastructure/preview.
 if (import.meta.env.VITE_STATIC_PREVIEW === "true" && !apiBaseUrl) {
-  catalogService.getProductionQuoteConfiguration = () => (
-    import("./infrastructure/preview/quoteConfiguration.json").then((module) => module.default)
-  );
-  const emptyPage = async () => ({ records: [], page: 0, totalElements: 0, totalPages: 0, hasMore: false });
-  catalogService.listCasting = emptyPage;
-  catalogService.listLocations = emptyPage;
-  catalogService.listEquipment = emptyPage;
-  catalogService.getManagedCatalogs = async () => ({ locationCategories: [], equipmentCategories: [] });
-  catalogService.getCastingCatalogs = async () => ({ genders: [], skinTones: [], cultures: [], shirtSizes: [], hairColors: [], eyeColors: [], artisticProfiles: [], languages: [], experienceLevels: [] });
+  const { installStaticCatalog } = await import("./infrastructure/preview/installStaticCatalog.js");
+  installStaticCatalog(apiGateway);
 }
 const initialAuthRoute = consumeAuthRoute(window);
 

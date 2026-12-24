@@ -27,4 +27,11 @@ export function useHeroRecords(records, onSelect) {
     sentRef.current = true;
     setHero({ items, onSelect: (item) => selectRef.current?.(item.record) });
   }, [records, setHero]);
+
+  // Al salir de la pagina (menu, boton Atras o enlace) su indice no debe quedarse en la portada.
+  useEffect(() => () => {
+    if (!sentRef.current) return;
+    sentRef.current = false;
+    setHero?.(null);
+  }, [setHero]);
 }

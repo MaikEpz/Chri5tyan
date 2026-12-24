@@ -1,0 +1,1839 @@
+{
+ "portfolio": [
+  {
+   "id": "849cdbc7-6d7a-58da-a76c-e9fa23b6ab3d",
+   "publicSlug": "demo-07ab3846",
+   "type": "VIDEO",
+   "title": "Reel Chri5tyan 2025",
+   "categoryId": "50000000-0000-0000-0000-000000000002",
+   "categoryName": "Cine",
+   "client": "Chri5tyan",
+   "active": true,
+   "displayOrder": 0,
+   "media": {
+    "id": "4b2c7731-e9a4-5d04-b137-0331cdbf58f0",
+    "url": "4b2c7731-e9a4-5d04-b137-0331cdbf58f0.mp4",
+    "contentType": "video/mp4",
+    "sortOrder": 0
+   },
+   "cover": {
+    "id": "01ccfa45-2a35-53a2-ac8f-b7949e097f2b",
+    "url": "01ccfa45-2a35-53a2-ac8f-b7949e097f2b.webp",
+    "contentType": "image/webp",
+    "sortOrder": 1
+   },
+   "images": [
+    {
+     "id": "01ccfa45-2a35-53a2-ac8f-b7949e097f2b",
+     "url": "01ccfa45-2a35-53a2-ac8f-b7949e097f2b.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ],
+   "description": "Selección de spots, documental y eventos.",
+   "mediaItems": [
+    {
+     "id": "4b2c7731-e9a4-5d04-b137-0331cdbf58f0",
+     "url": "4b2c7731-e9a4-5d04-b137-0331cdbf58f0.mp4",
+     "contentType": "video/mp4",
+     "sortOrder": 0
+    },
+    {
+     "id": "01ccfa45-2a35-53a2-ac8f-b7949e097f2b",
+     "url": "01ccfa45-2a35-53a2-ac8f-b7949e097f2b.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ],
+   "featuredMedia": {
+    "id": "4b2c7731-e9a4-5d04-b137-0331cdbf58f0",
+    "url": "4b2c7731-e9a4-5d04-b137-0331cdbf58f0.mp4",
+    "contentType": "video/mp4",
+    "sortOrder": 0
+   },
+   "location": null,
+   "castingProfiles": []
+  },
+  {
+   "id": "f073e2f1-0514-5af5-b09c-dd53ee7c926c",
+   "publicSlug": "demo-32e5b25f",
+   "type": "PHOTO",
+   "title": "Retrato de novia",
+   "categoryId": "50000000-0000-0000-0000-000000000001",
+   "categoryName": "Editorial",
+   "client": "Chri5tyan",
+   "active": true,
+   "displayOrder": 10,
+   "media": {
+    "id": "51e01aa8-6a50-510d-81ee-46b2c86aefce",
+    "url": "51e01aa8-6a50-510d-81ee-46b2c86aefce.webp",
+    "contentType": "image/webp",
+    "sortOrder": 0
+   },
+   "cover": null,
+   "images": [
+    {
+     "id": "51e01aa8-6a50-510d-81ee-46b2c86aefce",
+     "url": "51e01aa8-6a50-510d-81ee-46b2c86aefce.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    },
+    {
+     "id": "377c44d2-5939-5a24-a79c-e566247ec404",
+     "url": "377c44d2-5939-5a24-a79c-e566247ec404.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ],
+   "description": "Luz de ventana, tonos cálidos y espejo dorado.",
+   "mediaItems": [
+    {
+     "id": "51e01aa8-6a50-510d-81ee-46b2c86aefce",
+     "url": "51e01aa8-6a50-510d-81ee-46b2c86aefce.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    },
+    {
+     "id": "377c44d2-5939-5a24-a79c-e566247ec404",
+     "url": "377c44d2-5939-5a24-a79c-e566247ec404.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ],
+   "featuredMedia": {
+    "id": "51e01aa8-6a50-510d-81ee-46b2c86aefce",
+    "url": "51e01aa8-6a50-510d-81ee-46b2c86aefce.webp",
+    "contentType": "image/webp",
+    "sortOrder": 0
+   },
+   "location": null,
+   "castingProfiles": []
+  },
+  {
+   "id": "236d9779-84e6-5f3c-abe3-fcfcc2413eb5",
+   "publicSlug": "demo-6161efef",
+   "type": "VIDEO",
+   "title": "Apertura L'Occitane",
+   "categoryId": "50000000-0000-0000-0000-000000000003",
+   "categoryName": "Comercial",
+   "client": "L'Occitane",
+   "active": true,
+   "displayOrder": 20,
+   "media": {
+    "id": "f397d9bb-7afb-55ab-bdda-bba54437c0da",
+    "url": "f397d9bb-7afb-55ab-bdda-bba54437c0da.mp4",
+    "contentType": "video/mp4",
+    "sortOrder": 0
+   },
+   "cover": {
+    "id": "e8e8b744-eae7-5af4-a498-1fa5f12172d7",
+    "url": "e8e8b744-eae7-5af4-a498-1fa5f12172d7.webp",
+    "contentType": "image/webp",
+    "sortOrder": 1
+   },
+   "images": [
+    {
+     "id": "e8e8b744-eae7-5af4-a498-1fa5f12172d7",
+     "url": "e8e8b744-eae7-5af4-a498-1fa5f12172d7.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    },
+    {
+     "id": "b407b114-01f8-55ad-8c46-ade19e99d969",
+     "url": "b407b114-01f8-55ad-8c46-ade19e99d969.webp",
+     "contentType": "image/webp",
+     "sortOrder": 2
+    }
+   ],
+   "description": "Cobertura vertical de la apertura de tienda.",
+   "mediaItems": [
+    {
+     "id": "f397d9bb-7afb-55ab-bdda-bba54437c0da",
+     "url": "f397d9bb-7afb-55ab-bdda-bba54437c0da.mp4",
+     "contentType": "video/mp4",
+     "sortOrder": 0
+    },
+    {
+     "id": "e8e8b744-eae7-5af4-a498-1fa5f12172d7",
+     "url": "e8e8b744-eae7-5af4-a498-1fa5f12172d7.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    },
+    {
+     "id": "b407b114-01f8-55ad-8c46-ade19e99d969",
+     "url": "b407b114-01f8-55ad-8c46-ade19e99d969.webp",
+     "contentType": "image/webp",
+     "sortOrder": 2
+    }
+   ],
+   "featuredMedia": {
+    "id": "f397d9bb-7afb-55ab-bdda-bba54437c0da",
+    "url": "f397d9bb-7afb-55ab-bdda-bba54437c0da.mp4",
+    "contentType": "video/mp4",
+    "sortOrder": 0
+   },
+   "location": null,
+   "castingProfiles": []
+  },
+  {
+   "id": "0e66bc78-81c1-595d-bb0a-36d77b92c91b",
+   "publicSlug": "demo-f2cad1ef",
+   "type": "PHOTO",
+   "title": "Sesión en la laguna",
+   "categoryId": "50000000-0000-0000-0000-000000000001",
+   "categoryName": "Editorial",
+   "client": "Cristina García",
+   "active": true,
+   "displayOrder": 30,
+   "media": {
+    "id": "fafa043c-2d65-503b-bd1b-0638fd7d2ec9",
+    "url": "fafa043c-2d65-503b-bd1b-0638fd7d2ec9.webp",
+    "contentType": "image/webp",
+    "sortOrder": 0
+   },
+   "cover": null,
+   "images": [
+    {
+     "id": "fafa043c-2d65-503b-bd1b-0638fd7d2ec9",
+     "url": "fafa043c-2d65-503b-bd1b-0638fd7d2ec9.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    },
+    {
+     "id": "3e92da2d-b2ea-5a79-aeaf-97a5dd506045",
+     "url": "3e92da2d-b2ea-5a79-aeaf-97a5dd506045.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    },
+    {
+     "id": "78e8e6de-5e05-5ab0-ae7d-bfdb2e35576c",
+     "url": "78e8e6de-5e05-5ab0-ae7d-bfdb2e35576c.webp",
+     "contentType": "image/webp",
+     "sortOrder": 2
+    }
+   ],
+   "description": "Retrato en exterior con luz de tarde.",
+   "mediaItems": [
+    {
+     "id": "fafa043c-2d65-503b-bd1b-0638fd7d2ec9",
+     "url": "fafa043c-2d65-503b-bd1b-0638fd7d2ec9.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    },
+    {
+     "id": "3e92da2d-b2ea-5a79-aeaf-97a5dd506045",
+     "url": "3e92da2d-b2ea-5a79-aeaf-97a5dd506045.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    },
+    {
+     "id": "78e8e6de-5e05-5ab0-ae7d-bfdb2e35576c",
+     "url": "78e8e6de-5e05-5ab0-ae7d-bfdb2e35576c.webp",
+     "contentType": "image/webp",
+     "sortOrder": 2
+    }
+   ],
+   "featuredMedia": {
+    "id": "fafa043c-2d65-503b-bd1b-0638fd7d2ec9",
+    "url": "fafa043c-2d65-503b-bd1b-0638fd7d2ec9.webp",
+    "contentType": "image/webp",
+    "sortOrder": 0
+   },
+   "location": null,
+   "castingProfiles": []
+  },
+  {
+   "id": "7e448734-000f-5200-99af-09f91bd5be9c",
+   "publicSlug": "demo-79631e60",
+   "type": "VIDEO",
+   "title": "Mónica y Andrea",
+   "categoryId": "50000000-0000-0000-0000-000000000004",
+   "categoryName": "Documental",
+   "client": "Mónica y Andrea",
+   "active": true,
+   "displayOrder": 40,
+   "media": {
+    "id": "bd29fd00-c111-5134-8308-373827b17159",
+    "url": "bd29fd00-c111-5134-8308-373827b17159.mp4",
+    "contentType": "video/mp4",
+    "sortOrder": 0
+   },
+   "cover": {
+    "id": "2fd1b73d-1813-5f7d-893e-9284349ced46",
+    "url": "2fd1b73d-1813-5f7d-893e-9284349ced46.webp",
+    "contentType": "image/webp",
+    "sortOrder": 1
+   },
+   "images": [
+    {
+     "id": "2fd1b73d-1813-5f7d-893e-9284349ced46",
+     "url": "2fd1b73d-1813-5f7d-893e-9284349ced46.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    },
+    {
+     "id": "2a3c05a2-6ac8-5e9f-ba73-b5497a24885f",
+     "url": "2a3c05a2-6ac8-5e9f-ba73-b5497a24885f.webp",
+     "contentType": "image/webp",
+     "sortOrder": 2
+    },
+    {
+     "id": "7d62a961-4475-513a-a387-64ba4dbbd218",
+     "url": "7d62a961-4475-513a-a387-64ba4dbbd218.webp",
+     "contentType": "image/webp",
+     "sortOrder": 3
+    },
+    {
+     "id": "495440dd-e2b9-5c3a-b565-7c75a3d72edb",
+     "url": "495440dd-e2b9-5c3a-b565-7c75a3d72edb.webp",
+     "contentType": "image/webp",
+     "sortOrder": 4
+    }
+   ],
+   "description": "Cápsula de boda entre montañas.",
+   "mediaItems": [
+    {
+     "id": "bd29fd00-c111-5134-8308-373827b17159",
+     "url": "bd29fd00-c111-5134-8308-373827b17159.mp4",
+     "contentType": "video/mp4",
+     "sortOrder": 0
+    },
+    {
+     "id": "2fd1b73d-1813-5f7d-893e-9284349ced46",
+     "url": "2fd1b73d-1813-5f7d-893e-9284349ced46.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    },
+    {
+     "id": "2a3c05a2-6ac8-5e9f-ba73-b5497a24885f",
+     "url": "2a3c05a2-6ac8-5e9f-ba73-b5497a24885f.webp",
+     "contentType": "image/webp",
+     "sortOrder": 2
+    },
+    {
+     "id": "7d62a961-4475-513a-a387-64ba4dbbd218",
+     "url": "7d62a961-4475-513a-a387-64ba4dbbd218.webp",
+     "contentType": "image/webp",
+     "sortOrder": 3
+    },
+    {
+     "id": "495440dd-e2b9-5c3a-b565-7c75a3d72edb",
+     "url": "495440dd-e2b9-5c3a-b565-7c75a3d72edb.webp",
+     "contentType": "image/webp",
+     "sortOrder": 4
+    }
+   ],
+   "featuredMedia": {
+    "id": "bd29fd00-c111-5134-8308-373827b17159",
+    "url": "bd29fd00-c111-5134-8308-373827b17159.mp4",
+    "contentType": "video/mp4",
+    "sortOrder": 0
+   },
+   "location": null,
+   "castingProfiles": []
+  },
+  {
+   "id": "91dbdc04-b3d1-546e-b4bd-e1487fd349ee",
+   "publicSlug": "demo-439e583c",
+   "type": "VIDEO",
+   "title": "Spot Jacorh",
+   "categoryId": "50000000-0000-0000-0000-000000000003",
+   "categoryName": "Comercial",
+   "client": "Jacorh",
+   "active": true,
+   "displayOrder": 50,
+   "media": {
+    "id": "2be6b2ec-3f49-5edd-bd80-68e8a9011c14",
+    "url": "2be6b2ec-3f49-5edd-bd80-68e8a9011c14.mp4",
+    "contentType": "video/mp4",
+    "sortOrder": 0
+   },
+   "cover": {
+    "id": "a70ee179-af21-5e88-99f4-62010ac8f3dd",
+    "url": "a70ee179-af21-5e88-99f4-62010ac8f3dd.webp",
+    "contentType": "image/webp",
+    "sortOrder": 1
+   },
+   "images": [
+    {
+     "id": "a70ee179-af21-5e88-99f4-62010ac8f3dd",
+     "url": "a70ee179-af21-5e88-99f4-62010ac8f3dd.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ],
+   "description": "Spot vertical de ropa para redes.",
+   "mediaItems": [
+    {
+     "id": "2be6b2ec-3f49-5edd-bd80-68e8a9011c14",
+     "url": "2be6b2ec-3f49-5edd-bd80-68e8a9011c14.mp4",
+     "contentType": "video/mp4",
+     "sortOrder": 0
+    },
+    {
+     "id": "a70ee179-af21-5e88-99f4-62010ac8f3dd",
+     "url": "a70ee179-af21-5e88-99f4-62010ac8f3dd.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ],
+   "featuredMedia": {
+    "id": "2be6b2ec-3f49-5edd-bd80-68e8a9011c14",
+    "url": "2be6b2ec-3f49-5edd-bd80-68e8a9011c14.mp4",
+    "contentType": "video/mp4",
+    "sortOrder": 0
+   },
+   "location": null,
+   "castingProfiles": []
+  },
+  {
+   "id": "cc3342c1-f6b4-5c3c-b53a-4fd454fb6b6b",
+   "publicSlug": "demo-02fc47de",
+   "type": "PHOTO",
+   "title": "Boda civil de Andrea",
+   "categoryId": "50000000-0000-0000-0000-000000000004",
+   "categoryName": "Documental",
+   "client": "Andrea Chiliquinga",
+   "active": true,
+   "displayOrder": 60,
+   "media": {
+    "id": "25f2c3d9-2aa1-5fbb-b6ca-917841a0d6c8",
+    "url": "25f2c3d9-2aa1-5fbb-b6ca-917841a0d6c8.webp",
+    "contentType": "image/webp",
+    "sortOrder": 0
+   },
+   "cover": null,
+   "images": [
+    {
+     "id": "25f2c3d9-2aa1-5fbb-b6ca-917841a0d6c8",
+     "url": "25f2c3d9-2aa1-5fbb-b6ca-917841a0d6c8.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    },
+    {
+     "id": "a08c566d-e55b-59ab-986c-fb2ec7d20d3e",
+     "url": "a08c566d-e55b-59ab-986c-fb2ec7d20d3e.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    },
+    {
+     "id": "0cefa3da-bb4f-5871-9181-7bdf049c84d4",
+     "url": "0cefa3da-bb4f-5871-9181-7bdf049c84d4.webp",
+     "contentType": "image/webp",
+     "sortOrder": 2
+    },
+    {
+     "id": "cbc28d9f-6cde-5692-8ba3-370b9e6e91c6",
+     "url": "cbc28d9f-6cde-5692-8ba3-370b9e6e91c6.webp",
+     "contentType": "image/webp",
+     "sortOrder": 3
+    }
+   ],
+   "description": "Ceremonia, detalles y recepción.",
+   "mediaItems": [
+    {
+     "id": "25f2c3d9-2aa1-5fbb-b6ca-917841a0d6c8",
+     "url": "25f2c3d9-2aa1-5fbb-b6ca-917841a0d6c8.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    },
+    {
+     "id": "a08c566d-e55b-59ab-986c-fb2ec7d20d3e",
+     "url": "a08c566d-e55b-59ab-986c-fb2ec7d20d3e.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    },
+    {
+     "id": "0cefa3da-bb4f-5871-9181-7bdf049c84d4",
+     "url": "0cefa3da-bb4f-5871-9181-7bdf049c84d4.webp",
+     "contentType": "image/webp",
+     "sortOrder": 2
+    },
+    {
+     "id": "cbc28d9f-6cde-5692-8ba3-370b9e6e91c6",
+     "url": "cbc28d9f-6cde-5692-8ba3-370b9e6e91c6.webp",
+     "contentType": "image/webp",
+     "sortOrder": 3
+    }
+   ],
+   "featuredMedia": {
+    "id": "25f2c3d9-2aa1-5fbb-b6ca-917841a0d6c8",
+    "url": "25f2c3d9-2aa1-5fbb-b6ca-917841a0d6c8.webp",
+    "contentType": "image/webp",
+    "sortOrder": 0
+   },
+   "location": null,
+   "castingProfiles": []
+  },
+  {
+   "id": "6e178119-e83c-536b-9bf4-72507b7e991d",
+   "publicSlug": "demo-8a14e088",
+   "type": "VIDEO",
+   "title": "Hidalgo",
+   "categoryId": "50000000-0000-0000-0000-000000000003",
+   "categoryName": "Comercial",
+   "client": "Hidalgo",
+   "active": true,
+   "displayOrder": 70,
+   "media": {
+    "id": "e39cd8de-8dcd-54a4-8901-875209cb32ee",
+    "url": "e39cd8de-8dcd-54a4-8901-875209cb32ee.mp4",
+    "contentType": "video/mp4",
+    "sortOrder": 0
+   },
+   "cover": {
+    "id": "a3407f91-5b04-5988-8d30-e7323fb5ba79",
+    "url": "a3407f91-5b04-5988-8d30-e7323fb5ba79.webp",
+    "contentType": "image/webp",
+    "sortOrder": 1
+   },
+   "images": [
+    {
+     "id": "a3407f91-5b04-5988-8d30-e7323fb5ba79",
+     "url": "a3407f91-5b04-5988-8d30-e7323fb5ba79.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ],
+   "description": "Reel de vestidos de novia.",
+   "mediaItems": [
+    {
+     "id": "e39cd8de-8dcd-54a4-8901-875209cb32ee",
+     "url": "e39cd8de-8dcd-54a4-8901-875209cb32ee.mp4",
+     "contentType": "video/mp4",
+     "sortOrder": 0
+    },
+    {
+     "id": "a3407f91-5b04-5988-8d30-e7323fb5ba79",
+     "url": "a3407f91-5b04-5988-8d30-e7323fb5ba79.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ],
+   "featuredMedia": {
+    "id": "e39cd8de-8dcd-54a4-8901-875209cb32ee",
+    "url": "e39cd8de-8dcd-54a4-8901-875209cb32ee.mp4",
+    "contentType": "video/mp4",
+    "sortOrder": 0
+   },
+   "location": null,
+   "castingProfiles": []
+  },
+  {
+   "id": "57ef83b5-3079-57db-ba99-200f7846ca31",
+   "publicSlug": "demo-18b1052a",
+   "type": "VIDEO",
+   "title": "Jardines de San Joaquín",
+   "categoryId": "50000000-0000-0000-0000-000000000003",
+   "categoryName": "Comercial",
+   "client": "Jardines de San Joaquín",
+   "active": true,
+   "displayOrder": 80,
+   "media": {
+    "id": "a9369755-7ac1-5540-84b5-de7c6cd01059",
+    "url": "a9369755-7ac1-5540-84b5-de7c6cd01059.mp4",
+    "contentType": "video/mp4",
+    "sortOrder": 0
+   },
+   "cover": {
+    "id": "ae1c45e4-666f-5274-bdbc-a95624265bce",
+    "url": "ae1c45e4-666f-5274-bdbc-a95624265bce.webp",
+    "contentType": "image/webp",
+    "sortOrder": 1
+   },
+   "images": [
+    {
+     "id": "ae1c45e4-666f-5274-bdbc-a95624265bce",
+     "url": "ae1c45e4-666f-5274-bdbc-a95624265bce.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ],
+   "description": "Decoración y montaje para bodas.",
+   "mediaItems": [
+    {
+     "id": "a9369755-7ac1-5540-84b5-de7c6cd01059",
+     "url": "a9369755-7ac1-5540-84b5-de7c6cd01059.mp4",
+     "contentType": "video/mp4",
+     "sortOrder": 0
+    },
+    {
+     "id": "ae1c45e4-666f-5274-bdbc-a95624265bce",
+     "url": "ae1c45e4-666f-5274-bdbc-a95624265bce.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ],
+   "featuredMedia": {
+    "id": "a9369755-7ac1-5540-84b5-de7c6cd01059",
+    "url": "a9369755-7ac1-5540-84b5-de7c6cd01059.mp4",
+    "contentType": "video/mp4",
+    "sortOrder": 0
+   },
+   "location": null,
+   "castingProfiles": []
+  },
+  {
+   "id": "97b164ad-43f9-5263-94fa-f962427c0845",
+   "publicSlug": "demo-8ea1af55",
+   "type": "PHOTO",
+   "title": "Boda en el jardín",
+   "categoryId": "50000000-0000-0000-0000-000000000004",
+   "categoryName": "Documental",
+   "client": "Estefanía Idrovo",
+   "active": true,
+   "displayOrder": 90,
+   "media": {
+    "id": "67d8de13-0f54-5a9d-b9c5-8a1415fcb825",
+    "url": "67d8de13-0f54-5a9d-b9c5-8a1415fcb825.webp",
+    "contentType": "image/webp",
+    "sortOrder": 0
+   },
+   "cover": null,
+   "images": [
+    {
+     "id": "67d8de13-0f54-5a9d-b9c5-8a1415fcb825",
+     "url": "67d8de13-0f54-5a9d-b9c5-8a1415fcb825.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    },
+    {
+     "id": "15f000cd-1f67-5edf-ba41-d8d0017346f0",
+     "url": "15f000cd-1f67-5edf-ba41-d8d0017346f0.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    },
+    {
+     "id": "c854699f-c67b-5374-ab70-5228fbf1a33a",
+     "url": "c854699f-c67b-5374-ab70-5228fbf1a33a.webp",
+     "contentType": "image/webp",
+     "sortOrder": 2
+    }
+   ],
+   "description": "Boda de día al aire libre.",
+   "mediaItems": [
+    {
+     "id": "67d8de13-0f54-5a9d-b9c5-8a1415fcb825",
+     "url": "67d8de13-0f54-5a9d-b9c5-8a1415fcb825.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    },
+    {
+     "id": "15f000cd-1f67-5edf-ba41-d8d0017346f0",
+     "url": "15f000cd-1f67-5edf-ba41-d8d0017346f0.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    },
+    {
+     "id": "c854699f-c67b-5374-ab70-5228fbf1a33a",
+     "url": "c854699f-c67b-5374-ab70-5228fbf1a33a.webp",
+     "contentType": "image/webp",
+     "sortOrder": 2
+    }
+   ],
+   "featuredMedia": {
+    "id": "67d8de13-0f54-5a9d-b9c5-8a1415fcb825",
+    "url": "67d8de13-0f54-5a9d-b9c5-8a1415fcb825.webp",
+    "contentType": "image/webp",
+    "sortOrder": 0
+   },
+   "location": null,
+   "castingProfiles": []
+  }
+ ],
+ "casting": [
+  {
+   "id": "883dd4f1-761f-51ec-97a8-32318a7b1430",
+   "fullName": "Mateo Vélez (ejemplo)",
+   "artisticName": "Mateo Vélez (ejemplo)",
+   "socialLinks": [],
+   "age": 29,
+   "gender": {
+    "id": "10000000-0000-0000-0000-000000000002",
+    "name": "Masculino",
+    "active": true,
+    "displayOrder": 20
+   },
+   "heightCm": 182,
+   "shirtSize": null,
+   "pantsSize": null,
+   "shoeSize": null,
+   "hairColor": null,
+   "eyeColor": null,
+   "skinTone": {
+    "id": "20000000-0000-0000-0000-000000000003",
+    "name": "Medio",
+    "active": true,
+    "displayOrder": 30
+   },
+   "culture": {
+    "id": "30000000-0000-0000-0000-000000000001",
+    "name": "Mestiza",
+    "active": true,
+    "displayOrder": 10
+   },
+   "artisticProfiles": [],
+   "languages": [],
+   "experienceLevel": null,
+   "aboutMe": "Perfil de ejemplo para diseñar la web.",
+   "availability": "Fines de semana",
+   "rates": {
+    "currency": "USD",
+    "hourly": null,
+    "halfDay": null,
+    "daily": {
+     "value": 130.0,
+     "negotiable": false
+    }
+   },
+   "headshot": null,
+   "fullBodyPhoto": null,
+   "profilePhoto": {
+    "id": "ab86f29d-5d26-5cb4-b688-9a5d5c32f5d8",
+    "url": "ab86f29d-5d26-5cb4-b688-9a5d5c32f5d8.webp",
+    "contentType": "image/webp",
+    "sortOrder": 0
+   },
+   "additionalPhotos": [],
+   "reel": null
+  },
+  {
+   "id": "ac1b8cb5-6f6a-59ec-a3f9-e3fe462db8ab",
+   "fullName": "Lucía Andrade (ejemplo)",
+   "artisticName": "Lucía Andrade (ejemplo)",
+   "socialLinks": [],
+   "age": 31,
+   "gender": {
+    "id": "10000000-0000-0000-0000-000000000001",
+    "name": "Femenino",
+    "active": true,
+    "displayOrder": 10
+   },
+   "heightCm": 166,
+   "shirtSize": null,
+   "pantsSize": null,
+   "shoeSize": null,
+   "hairColor": null,
+   "eyeColor": null,
+   "skinTone": {
+    "id": "20000000-0000-0000-0000-000000000003",
+    "name": "Medio",
+    "active": true,
+    "displayOrder": 30
+   },
+   "culture": {
+    "id": "30000000-0000-0000-0000-000000000001",
+    "name": "Mestiza",
+    "active": true,
+    "displayOrder": 10
+   },
+   "artisticProfiles": [],
+   "languages": [],
+   "experienceLevel": null,
+   "aboutMe": "Perfil de ejemplo para diseñar la web.",
+   "availability": "Fines de semana",
+   "rates": {
+    "currency": "USD",
+    "hourly": null,
+    "halfDay": null,
+    "daily": {
+     "value": 130.0,
+     "negotiable": false
+    }
+   },
+   "headshot": null,
+   "fullBodyPhoto": null,
+   "profilePhoto": {
+    "id": "9acb9042-d3f1-56b0-b625-7b9df5bdd855",
+    "url": "9acb9042-d3f1-56b0-b625-7b9df5bdd855.webp",
+    "contentType": "image/webp",
+    "sortOrder": 0
+   },
+   "additionalPhotos": [],
+   "reel": null
+  },
+  {
+   "id": "309f7c4e-2713-4718-a810-b9145dd41d5e",
+   "fullName": "Diego Morales (ejemplo)",
+   "artisticName": "Diego Morales (ejemplo)",
+   "socialLinks": [],
+   "age": 34,
+   "gender": {
+    "id": "10000000-0000-0000-0000-000000000002",
+    "name": "Masculino",
+    "active": true,
+    "displayOrder": 20
+   },
+   "heightCm": 180,
+   "shirtSize": null,
+   "pantsSize": null,
+   "shoeSize": null,
+   "hairColor": null,
+   "eyeColor": null,
+   "skinTone": {
+    "id": "20000000-0000-0000-0000-000000000003",
+    "name": "Medio",
+    "active": true,
+    "displayOrder": 30
+   },
+   "culture": {
+    "id": "30000000-0000-0000-0000-000000000001",
+    "name": "Mestiza",
+    "active": true,
+    "displayOrder": 10
+   },
+   "artisticProfiles": [],
+   "languages": [],
+   "experienceLevel": null,
+   "aboutMe": "Experiencia avanzada",
+   "availability": "Disponibilidad completa",
+   "rates": {
+    "currency": "USD",
+    "hourly": null,
+    "halfDay": null,
+    "daily": {
+     "value": 160.0,
+     "negotiable": false
+    }
+   },
+   "headshot": null,
+   "fullBodyPhoto": null,
+   "profilePhoto": {
+    "id": "c5a25e86-b8d5-5f18-903b-bcd4e2c71e89",
+    "url": "c5a25e86-b8d5-5f18-903b-bcd4e2c71e89.webp",
+    "contentType": "image/webp",
+    "sortOrder": 0
+   },
+   "additionalPhotos": [],
+   "reel": null
+  },
+  {
+   "id": "e643add9-b7e2-4658-af62-11e036b7817d",
+   "fullName": "Ana Torres (ejemplo)",
+   "artisticName": "Ana Torres (ejemplo)",
+   "socialLinks": [],
+   "age": 27,
+   "gender": {
+    "id": "10000000-0000-0000-0000-000000000001",
+    "name": "Femenino",
+    "active": true,
+    "displayOrder": 10
+   },
+   "heightCm": 168,
+   "shirtSize": null,
+   "pantsSize": null,
+   "shoeSize": null,
+   "hairColor": null,
+   "eyeColor": null,
+   "skinTone": {
+    "id": "20000000-0000-0000-0000-000000000003",
+    "name": "Medio",
+    "active": true,
+    "displayOrder": 30
+   },
+   "culture": {
+    "id": "30000000-0000-0000-0000-000000000001",
+    "name": "Mestiza",
+    "active": true,
+    "displayOrder": 10
+   },
+   "artisticProfiles": [],
+   "languages": [],
+   "experienceLevel": null,
+   "aboutMe": "Experiencia intermedia",
+   "availability": "Tardes y fines de semana",
+   "rates": {
+    "currency": "USD",
+    "hourly": null,
+    "halfDay": null,
+    "daily": {
+     "value": 120.0,
+     "negotiable": false
+    }
+   },
+   "headshot": null,
+   "fullBodyPhoto": null,
+   "profilePhoto": {
+    "id": "6afe5cd6-5046-5f76-a1ee-542f6bb58590",
+    "url": "6afe5cd6-5046-5f76-a1ee-542f6bb58590.webp",
+    "contentType": "image/webp",
+    "sortOrder": 0
+   },
+   "additionalPhotos": [],
+   "reel": null
+  }
+ ],
+ "locations": [
+  {
+   "id": "f48d0e3a-601e-5382-a41d-238cd3e6cf40",
+   "name": "Salón de madera (ejemplo)",
+   "category": {
+    "id": "60000000-0000-0000-0000-000000000003",
+    "name": "Quinta",
+    "active": true,
+    "displayOrder": 30
+   },
+   "address": "Dirección de prueba",
+   "mapLocation": null,
+   "provinceId": "azuay",
+   "provinceName": "Azuay",
+   "cityId": "cuenca",
+   "cityName": "Cuenca",
+   "availability": {
+    "timezone": "America/Guayaquil",
+    "days": [],
+    "notes": "08:00–18:00"
+   },
+   "description": "Salón con vigas, ventanales y vista al bosque.",
+   "hourlyBudget": 70.0,
+   "hourlyBudgetNegotiable": false,
+   "rates": {
+    "workday": null,
+    "daily": {
+     "value": 380.0,
+     "negotiable": false
+    },
+    "halfDay": null
+   },
+   "productionFeatures": {
+    "maxPeople": 90,
+    "areaSqm": 220.0,
+    "roomCount": null,
+    "bathroomCount": null,
+    "ceilingHeightM": null,
+    "hasOutdoorSpace": null,
+    "vehicleAccess": null,
+    "parkingAvailable": null,
+    "wifiAvailable": null
+   },
+   "restrictions": null,
+   "images": [
+    {
+     "id": "5ee71819-ab63-5d0a-a479-2c9cf116a086",
+     "url": "5ee71819-ab63-5d0a-a479-2c9cf116a086.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    }
+   ]
+  },
+  {
+   "id": "3fbe1069-cae3-592e-8ff6-0fd6252c5ee7",
+   "name": "Carpa de eventos (ejemplo)",
+   "category": {
+    "id": "60000000-0000-0000-0000-000000000015",
+    "name": "Jardín",
+    "active": true,
+    "displayOrder": 150
+   },
+   "address": "Dirección de prueba",
+   "mapLocation": null,
+   "provinceId": "azuay",
+   "provinceName": "Azuay",
+   "cityId": "cuenca",
+   "cityName": "Cuenca",
+   "availability": {
+    "timezone": "America/Guayaquil",
+    "days": [],
+    "notes": "08:00–18:00"
+   },
+   "description": "Carpa con telas claras y luces cálidas.",
+   "hourlyBudget": 55.0,
+   "hourlyBudgetNegotiable": false,
+   "rates": {
+    "workday": null,
+    "daily": {
+     "value": 300.0,
+     "negotiable": false
+    },
+    "halfDay": null
+   },
+   "productionFeatures": {
+    "maxPeople": 120,
+    "areaSqm": 260.0,
+    "roomCount": null,
+    "bathroomCount": null,
+    "ceilingHeightM": null,
+    "hasOutdoorSpace": null,
+    "vehicleAccess": null,
+    "parkingAvailable": null,
+    "wifiAvailable": null
+   },
+   "restrictions": null,
+   "images": [
+    {
+     "id": "97cf5c9d-d70c-5008-849f-b64170cf8566",
+     "url": "97cf5c9d-d70c-5008-849f-b64170cf8566.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    }
+   ]
+  },
+  {
+   "id": "7aa90b00-c611-5f7e-8f33-2c4357c7f214",
+   "name": "Hacienda con jardín (ejemplo)",
+   "category": {
+    "id": "60000000-0000-0000-0000-000000000004",
+    "name": "Hacienda",
+    "active": true,
+    "displayOrder": 40
+   },
+   "address": "Dirección de prueba",
+   "mapLocation": null,
+   "provinceId": "azuay",
+   "provinceName": "Azuay",
+   "cityId": "cuenca",
+   "cityName": "Cuenca",
+   "availability": {
+    "timezone": "America/Guayaquil",
+    "days": [],
+    "notes": "08:00–18:00"
+   },
+   "description": "Casa antigua con jardín amplio y árboles grandes.",
+   "hourlyBudget": 80.0,
+   "hourlyBudgetNegotiable": false,
+   "rates": {
+    "workday": null,
+    "daily": {
+     "value": 450.0,
+     "negotiable": false
+    },
+    "halfDay": null
+   },
+   "productionFeatures": {
+    "maxPeople": 150,
+    "areaSqm": 900.0,
+    "roomCount": null,
+    "bathroomCount": null,
+    "ceilingHeightM": null,
+    "hasOutdoorSpace": null,
+    "vehicleAccess": null,
+    "parkingAvailable": null,
+    "wifiAvailable": null
+   },
+   "restrictions": null,
+   "images": [
+    {
+     "id": "a3a510eb-92c4-522d-8c07-94280e769360",
+     "url": "a3a510eb-92c4-522d-8c07-94280e769360.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    }
+   ]
+  },
+  {
+   "id": "3b3f9f84-f405-5936-8692-4e180960b8c5",
+   "name": "Estudio con ciclorama (ejemplo)",
+   "category": {
+    "id": "60000000-0000-0000-0000-000000000012",
+    "name": "Estudio",
+    "active": true,
+    "displayOrder": 120
+   },
+   "address": "Dirección de prueba",
+   "mapLocation": null,
+   "provinceId": "azuay",
+   "provinceName": "Azuay",
+   "cityId": "cuenca",
+   "cityName": "Cuenca",
+   "availability": {
+    "timezone": "America/Guayaquil",
+    "days": [],
+    "notes": "08:00–18:00"
+   },
+   "description": "Ciclorama curvo, rejilla de luces y suelo de cemento.",
+   "hourlyBudget": 45.0,
+   "hourlyBudgetNegotiable": false,
+   "rates": {
+    "workday": null,
+    "daily": {
+     "value": 260.0,
+     "negotiable": false
+    },
+    "halfDay": null
+   },
+   "productionFeatures": {
+    "maxPeople": 20,
+    "areaSqm": 110.0,
+    "roomCount": null,
+    "bathroomCount": null,
+    "ceilingHeightM": null,
+    "hasOutdoorSpace": null,
+    "vehicleAccess": null,
+    "parkingAvailable": null,
+    "wifiAvailable": null
+   },
+   "restrictions": null,
+   "images": [
+    {
+     "id": "4489ca1d-da89-5b3d-8966-0fec1b85ad47",
+     "url": "4489ca1d-da89-5b3d-8966-0fec1b85ad47.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    },
+    {
+     "id": "839fc41b-7cb6-5a41-9882-63a83e7eb0f0",
+     "url": "839fc41b-7cb6-5a41-9882-63a83e7eb0f0.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ]
+  },
+  {
+   "id": "90178e12-2703-4b5b-9b0a-c21a1684ddf9",
+   "name": "Casa del Río (ejemplo)",
+   "category": null,
+   "address": "Samborondón",
+   "mapLocation": null,
+   "provinceId": "guayas",
+   "provinceName": "Guayas",
+   "cityId": "samborondon",
+   "cityName": "Samborondón",
+   "availability": {
+    "timezone": "America/Guayaquil",
+    "days": [],
+    "notes": "07:00–19:00"
+   },
+   "description": "Casa con exteriores, piscina y aprobación previa del propietario",
+   "hourlyBudget": 65.0,
+   "hourlyBudgetNegotiable": false,
+   "rates": {
+    "workday": null,
+    "daily": null,
+    "halfDay": null
+   },
+   "productionFeatures": null,
+   "restrictions": null,
+   "images": []
+  },
+  {
+   "id": "0c252028-3c30-479b-a291-0ead6cf2cbae",
+   "name": "Loft Urdesa (ejemplo)",
+   "category": null,
+   "address": "Urdesa",
+   "mapLocation": null,
+   "provinceId": "guayas",
+   "provinceName": "Guayas",
+   "cityId": "guayaquil",
+   "cityName": "Guayaquil",
+   "availability": {
+    "timezone": "America/Guayaquil",
+    "days": [],
+    "notes": "08:00–18:00"
+   },
+   "description": "Interior contemporáneo para equipos de hasta 15 personas",
+   "hourlyBudget": 45.0,
+   "hourlyBudgetNegotiable": false,
+   "rates": {
+    "workday": null,
+    "daily": null,
+    "halfDay": null
+   },
+   "productionFeatures": null,
+   "restrictions": null,
+   "images": [
+    {
+     "id": "916df886-f0e7-558c-84c0-50a8656f5d32",
+     "url": "916df886-f0e7-558c-84c0-50a8656f5d32.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    }
+   ]
+  }
+ ],
+ "equipment": [
+  {
+   "id": "05ed982d-3e18-58d2-94cd-d372a4ef7371",
+   "name": "Dron con control (ejemplo)",
+   "code": null,
+   "categoryId": "40000000-0000-0000-0000-000000000001",
+   "categoryName": "Cámara",
+   "specifications": "Dron plegable, control con pantalla y maleta.",
+   "availabilityStatus": "AVAILABLE",
+   "availabilityNotes": null,
+   "dailyRate": 70.0,
+   "fulfillment": {
+    "studioPickupAvailable": true,
+    "deliveryAvailable": false,
+    "deliveryFee": null
+   },
+   "active": true,
+   "images": [
+    {
+     "id": "e9f9119f-4f7f-5247-8fd9-8be5a6405abe",
+     "url": "e9f9119f-4f7f-5247-8fd9-8be5a6405abe.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    },
+    {
+     "id": "c16a91bc-9e0b-5766-bc0c-ed02762bf906",
+     "url": "c16a91bc-9e0b-5766-bc0c-ed02762bf906.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ]
+  },
+  {
+   "id": "c7e9ee89-d342-50a4-ba05-5dfe63004838",
+   "name": "Teleprompter (ejemplo)",
+   "code": null,
+   "categoryId": "40000000-0000-0000-0000-000000000005",
+   "categoryName": "Otros",
+   "specifications": "Con trípode y pantalla para guion.",
+   "availabilityStatus": "AVAILABLE",
+   "availabilityNotes": null,
+   "dailyRate": 35.0,
+   "fulfillment": {
+    "studioPickupAvailable": true,
+    "deliveryAvailable": false,
+    "deliveryFee": null
+   },
+   "active": true,
+   "images": [
+    {
+     "id": "da7bcaa5-60d1-515c-8980-bd5294c66b81",
+     "url": "da7bcaa5-60d1-515c-8980-bd5294c66b81.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    },
+    {
+     "id": "c4442eca-5bd9-5f12-9cb1-32e774e48c65",
+     "url": "c4442eca-5bd9-5f12-9cb1-32e774e48c65.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ]
+  },
+  {
+   "id": "1f7e11ac-34e8-5ae2-94f3-9b79dbca2b72",
+   "name": "Máquina de humo (ejemplo)",
+   "code": null,
+   "categoryId": "40000000-0000-0000-0000-000000000005",
+   "categoryName": "Otros",
+   "specifications": "Humo denso con control por cable.",
+   "availabilityStatus": "AVAILABLE",
+   "availabilityNotes": null,
+   "dailyRate": 25.0,
+   "fulfillment": {
+    "studioPickupAvailable": true,
+    "deliveryAvailable": false,
+    "deliveryFee": null
+   },
+   "active": true,
+   "images": [
+    {
+     "id": "d4cbc538-1687-52ee-b075-5597f565099c",
+     "url": "d4cbc538-1687-52ee-b075-5597f565099c.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    }
+   ]
+  },
+  {
+   "id": "bc034e0e-f47c-52ef-ac65-8204a5a13e05",
+   "name": "Kit de fotografía (ejemplo)",
+   "code": null,
+   "categoryId": "40000000-0000-0000-0000-000000000001",
+   "categoryName": "Cámara",
+   "specifications": "Cuerpo, monopié, reflector y maleta.",
+   "availabilityStatus": "AVAILABLE",
+   "availabilityNotes": null,
+   "dailyRate": 55.0,
+   "fulfillment": {
+    "studioPickupAvailable": true,
+    "deliveryAvailable": false,
+    "deliveryFee": null
+   },
+   "active": true,
+   "images": [
+    {
+     "id": "d25c20b9-dfe7-5a99-b338-133d3c113ac3",
+     "url": "d25c20b9-dfe7-5a99-b338-133d3c113ac3.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    }
+   ]
+  },
+  {
+   "id": "9aa67f90-8e0f-43d8-af2e-d5a7b0caaaf3",
+   "name": "Aputure 600D Pro (ejemplo)",
+   "code": null,
+   "categoryId": "40000000-0000-0000-0000-000000000002",
+   "categoryName": "Iluminación",
+   "specifications": "Luz día, Bowens Mount y control inalámbrico",
+   "availabilityStatus": "AVAILABLE",
+   "availabilityNotes": "Disponible",
+   "dailyRate": 60.0,
+   "fulfillment": {
+    "studioPickupAvailable": true,
+    "deliveryAvailable": false,
+    "deliveryFee": null
+   },
+   "active": true,
+   "images": [
+    {
+     "id": "0342677e-45aa-5cae-b36f-387435ab9fcc",
+     "url": "0342677e-45aa-5cae-b36f-387435ab9fcc.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    }
+   ]
+  },
+  {
+   "id": "aa825237-5d01-42d3-944d-ee8ea74703db",
+   "name": "Sony FX3 (ejemplo)",
+   "code": null,
+   "categoryId": "40000000-0000-0000-0000-000000000001",
+   "categoryName": "Cámara",
+   "specifications": "Full Frame 4K, cuerpo y dos baterías, montura E",
+   "availabilityStatus": "AVAILABLE",
+   "availabilityNotes": "Disponible",
+   "dailyRate": 85.0,
+   "fulfillment": {
+    "studioPickupAvailable": true,
+    "deliveryAvailable": false,
+    "deliveryFee": null
+   },
+   "active": true,
+   "images": [
+    {
+     "id": "d57d3151-0fe1-5fea-96c1-4c5bbe6d6f39",
+     "url": "d57d3151-0fe1-5fea-96c1-4c5bbe6d6f39.webp",
+     "contentType": "image/webp",
+     "sortOrder": 0
+    },
+    {
+     "id": "28390337-6683-598f-a245-89258fa1c465",
+     "url": "28390337-6683-598f-a245-89258fa1c465.webp",
+     "contentType": "image/webp",
+     "sortOrder": 1
+    }
+   ]
+  }
+ ],
+ "castingCatalogs": {
+  "genders": [
+   {
+    "id": "10000000-0000-0000-0000-000000000001",
+    "name": "Femenino",
+    "active": true,
+    "displayOrder": 10
+   },
+   {
+    "id": "10000000-0000-0000-0000-000000000002",
+    "name": "Masculino",
+    "active": true,
+    "displayOrder": 20
+   },
+   {
+    "id": "10000000-0000-0000-0000-000000000003",
+    "name": "Prefiero no contestar",
+    "active": true,
+    "displayOrder": 30
+   }
+  ],
+  "skinTones": [
+   {
+    "id": "20000000-0000-0000-0000-000000000001",
+    "name": "Muy claro",
+    "active": true,
+    "displayOrder": 10
+   },
+   {
+    "id": "20000000-0000-0000-0000-000000000002",
+    "name": "Claro",
+    "active": true,
+    "displayOrder": 20
+   },
+   {
+    "id": "20000000-0000-0000-0000-000000000003",
+    "name": "Medio",
+    "active": true,
+    "displayOrder": 30
+   },
+   {
+    "id": "20000000-0000-0000-0000-000000000004",
+    "name": "Trigueño",
+    "active": true,
+    "displayOrder": 40
+   },
+   {
+    "id": "20000000-0000-0000-0000-000000000005",
+    "name": "Moreno",
+    "active": true,
+    "displayOrder": 50
+   },
+   {
+    "id": "20000000-0000-0000-0000-000000000006",
+    "name": "Oscuro",
+    "active": true,
+    "displayOrder": 60
+   }
+  ],
+  "cultures": [
+   {
+    "id": "30000000-0000-0000-0000-000000000001",
+    "name": "Mestiza",
+    "active": true,
+    "displayOrder": 10
+   },
+   {
+    "id": "30000000-0000-0000-0000-000000000002",
+    "name": "Afroecuatoriana",
+    "active": true,
+    "displayOrder": 20
+   },
+   {
+    "id": "30000000-0000-0000-0000-000000000003",
+    "name": "Indígena",
+    "active": true,
+    "displayOrder": 30
+   },
+   {
+    "id": "30000000-0000-0000-0000-000000000004",
+    "name": "Montubia",
+    "active": true,
+    "displayOrder": 40
+   },
+   {
+    "id": "30000000-0000-0000-0000-000000000005",
+    "name": "Blanca",
+    "active": true,
+    "displayOrder": 50
+   },
+   {
+    "id": "30000000-0000-0000-0000-000000000006",
+    "name": "Otra",
+    "active": true,
+    "displayOrder": 60
+   },
+   {
+    "id": "30000000-0000-0000-0000-000000000007",
+    "name": "Prefiero no indicar",
+    "active": true,
+    "displayOrder": 70
+   }
+  ],
+  "shirtSizes": [
+   {
+    "id": "60000000-0000-0000-0000-000000000001",
+    "name": "XS",
+    "active": true,
+    "displayOrder": 10
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000002",
+    "name": "S",
+    "active": true,
+    "displayOrder": 20
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000003",
+    "name": "M",
+    "active": true,
+    "displayOrder": 30
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000004",
+    "name": "L",
+    "active": true,
+    "displayOrder": 40
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000005",
+    "name": "XL",
+    "active": true,
+    "displayOrder": 50
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000006",
+    "name": "XXL",
+    "active": true,
+    "displayOrder": 60
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000007",
+    "name": "XXXL",
+    "active": true,
+    "displayOrder": 70
+   }
+  ],
+  "hairColors": [
+   {
+    "id": "61000000-0000-0000-0000-000000000001",
+    "name": "Negro",
+    "active": true,
+    "displayOrder": 10
+   },
+   {
+    "id": "61000000-0000-0000-0000-000000000002",
+    "name": "Castaño oscuro",
+    "active": true,
+    "displayOrder": 20
+   },
+   {
+    "id": "61000000-0000-0000-0000-000000000003",
+    "name": "Castaño claro",
+    "active": true,
+    "displayOrder": 30
+   },
+   {
+    "id": "61000000-0000-0000-0000-000000000004",
+    "name": "Rubio",
+    "active": true,
+    "displayOrder": 40
+   },
+   {
+    "id": "61000000-0000-0000-0000-000000000005",
+    "name": "Pelirrojo",
+    "active": true,
+    "displayOrder": 50
+   },
+   {
+    "id": "61000000-0000-0000-0000-000000000006",
+    "name": "Canoso",
+    "active": true,
+    "displayOrder": 60
+   },
+   {
+    "id": "61000000-0000-0000-0000-000000000007",
+    "name": "Blanco",
+    "active": true,
+    "displayOrder": 70
+   },
+   {
+    "id": "61000000-0000-0000-0000-000000000008",
+    "name": "Fantasía / otro",
+    "active": true,
+    "displayOrder": 80
+   },
+   {
+    "id": "61000000-0000-0000-0000-000000000009",
+    "name": "Sin cabello",
+    "active": true,
+    "displayOrder": 90
+   }
+  ],
+  "eyeColors": [
+   {
+    "id": "62000000-0000-0000-0000-000000000001",
+    "name": "Marrón oscuro",
+    "active": true,
+    "displayOrder": 10
+   },
+   {
+    "id": "62000000-0000-0000-0000-000000000002",
+    "name": "Marrón",
+    "active": true,
+    "displayOrder": 20
+   },
+   {
+    "id": "62000000-0000-0000-0000-000000000003",
+    "name": "Avellana",
+    "active": true,
+    "displayOrder": 30
+   },
+   {
+    "id": "62000000-0000-0000-0000-000000000004",
+    "name": "Verde",
+    "active": true,
+    "displayOrder": 40
+   },
+   {
+    "id": "62000000-0000-0000-0000-000000000005",
+    "name": "Azul",
+    "active": true,
+    "displayOrder": 50
+   },
+   {
+    "id": "62000000-0000-0000-0000-000000000006",
+    "name": "Gris",
+    "active": true,
+    "displayOrder": 60
+   },
+   {
+    "id": "62000000-0000-0000-0000-000000000007",
+    "name": "Otro",
+    "active": true,
+    "displayOrder": 70
+   }
+  ],
+  "artisticProfiles": [
+   {
+    "id": "63000000-0000-0000-0000-000000000001",
+    "name": "Actor / actriz",
+    "active": true,
+    "displayOrder": 10
+   },
+   {
+    "id": "63000000-0000-0000-0000-000000000002",
+    "name": "Modelo",
+    "active": true,
+    "displayOrder": 20
+   },
+   {
+    "id": "63000000-0000-0000-0000-000000000003",
+    "name": "Extra",
+    "active": true,
+    "displayOrder": 30
+   },
+   {
+    "id": "63000000-0000-0000-0000-000000000004",
+    "name": "Presentador",
+    "active": true,
+    "displayOrder": 40
+   },
+   {
+    "id": "63000000-0000-0000-0000-000000000005",
+    "name": "Bailarín",
+    "active": true,
+    "displayOrder": 50
+   },
+   {
+    "id": "63000000-0000-0000-0000-000000000006",
+    "name": "Cantante",
+    "active": true,
+    "displayOrder": 60
+   },
+   {
+    "id": "63000000-0000-0000-0000-000000000007",
+    "name": "Creador de contenido",
+    "active": true,
+    "displayOrder": 70
+   }
+  ],
+  "languages": [
+   {
+    "id": "64000000-0000-0000-0000-000000000001",
+    "name": "Español",
+    "active": true,
+    "displayOrder": 10
+   },
+   {
+    "id": "64000000-0000-0000-0000-000000000002",
+    "name": "Inglés",
+    "active": true,
+    "displayOrder": 20
+   }
+  ],
+  "experienceLevels": [
+   {
+    "id": "65000000-0000-0000-0000-000000000001",
+    "name": "Sin experiencia",
+    "active": true,
+    "displayOrder": 10
+   },
+   {
+    "id": "65000000-0000-0000-0000-000000000002",
+    "name": "Principiante",
+    "active": true,
+    "displayOrder": 20
+   },
+   {
+    "id": "65000000-0000-0000-0000-000000000003",
+    "name": "Intermedio",
+    "active": true,
+    "displayOrder": 30
+   },
+   {
+    "id": "65000000-0000-0000-0000-000000000004",
+    "name": "Avanzado",
+    "active": true,
+    "displayOrder": 40
+   }
+  ]
+ },
+ "catalogs": {
+  "equipmentCategories": [
+   {
+    "id": "40000000-0000-0000-0000-000000000001",
+    "name": "Cámara",
+    "active": true,
+    "displayOrder": 10
+   },
+   {
+    "id": "40000000-0000-0000-0000-000000000002",
+    "name": "Iluminación",
+    "active": true,
+    "displayOrder": 20
+   },
+   {
+    "id": "40000000-0000-0000-0000-000000000003",
+    "name": "Sonido",
+    "active": true,
+    "displayOrder": 30
+   },
+   {
+    "id": "40000000-0000-0000-0000-000000000004",
+    "name": "Gripería",
+    "active": true,
+    "displayOrder": 40
+   },
+   {
+    "id": "40000000-0000-0000-0000-000000000005",
+    "name": "Otros",
+    "active": true,
+    "displayOrder": 50
+   }
+  ],
+  "portfolioCategories": [
+   {
+    "id": "50000000-0000-0000-0000-000000000001",
+    "name": "Editorial",
+    "active": true,
+    "displayOrder": 10
+   },
+   {
+    "id": "50000000-0000-0000-0000-000000000002",
+    "name": "Cine",
+    "active": true,
+    "displayOrder": 20
+   },
+   {
+    "id": "50000000-0000-0000-0000-000000000003",
+    "name": "Comercial",
+    "active": true,
+    "displayOrder": 30
+   },
+   {
+    "id": "50000000-0000-0000-0000-000000000004",
+    "name": "Documental",
+    "active": true,
+    "displayOrder": 40
+   },
+   {
+    "id": "50000000-0000-0000-0000-000000000005",
+    "name": "Otro",
+    "active": true,
+    "displayOrder": 50
+   }
+  ],
+  "locationCategories": [
+   {
+    "id": "60000000-0000-0000-0000-000000000001",
+    "name": "Casa",
+    "active": true,
+    "displayOrder": 10
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000002",
+    "name": "Departamento",
+    "active": true,
+    "displayOrder": 20
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000003",
+    "name": "Quinta",
+    "active": true,
+    "displayOrder": 30
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000004",
+    "name": "Hacienda",
+    "active": true,
+    "displayOrder": 40
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000005",
+    "name": "Restaurante",
+    "active": true,
+    "displayOrder": 50
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000006",
+    "name": "Bar",
+    "active": true,
+    "displayOrder": 60
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000007",
+    "name": "Cafetería",
+    "active": true,
+    "displayOrder": 70
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000008",
+    "name": "Hotel",
+    "active": true,
+    "displayOrder": 80
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000009",
+    "name": "Oficina",
+    "active": true,
+    "displayOrder": 90
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000010",
+    "name": "Local comercial",
+    "active": true,
+    "displayOrder": 100
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000011",
+    "name": "Bodega",
+    "active": true,
+    "displayOrder": 110
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000012",
+    "name": "Estudio",
+    "active": true,
+    "displayOrder": 120
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000013",
+    "name": "Terraza",
+    "active": true,
+    "displayOrder": 130
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000014",
+    "name": "Piscina",
+    "active": true,
+    "displayOrder": 140
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000015",
+    "name": "Jardín",
+    "active": true,
+    "displayOrder": 150
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000016",
+    "name": "Campo",
+    "active": true,
+    "displayOrder": 160
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000017",
+    "name": "Bosque",
+    "active": true,
+    "displayOrder": 170
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000018",
+    "name": "Montaña",
+    "active": true,
+    "displayOrder": 180
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000019",
+    "name": "Espacio industrial",
+    "active": true,
+    "displayOrder": 190
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000020",
+    "name": "Espacio urbano",
+    "active": true,
+    "displayOrder": 200
+   },
+   {
+    "id": "60000000-0000-0000-0000-000000000021",
+    "name": "Otro",
+    "active": true,
+    "displayOrder": 210
+   }
+  ]
+ }
+}

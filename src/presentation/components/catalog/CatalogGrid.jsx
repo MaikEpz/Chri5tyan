@@ -3,8 +3,6 @@ import { EmptyState } from "../ui/EmptyState.jsx";
 import { LoadingSkeletons } from "../ui/LoadingSkeletons.jsx";
 import { CatalogCard } from "./CatalogCard.jsx";
 
-// La version publicada sin servidor no tiene fichas que mostrar.
-const STATIC_PREVIEW = import.meta.env?.VITE_STATIC_PREVIEW === "true";
 const TOUCH_POINTER_QUERY = "(hover: none), (pointer: coarse)";
 
 export function useCenteredBentoCard(enabled, recordKeys) {
@@ -85,7 +83,7 @@ export function CatalogGrid({ records, emptyMessage, error = "", loading = false
   const { gridRef, centeredKey } = useCenteredBentoCard(isBento, recordKeys);
   if (loading) return <LoadingSkeletons label="Cargando catálogo" variant="catalog" />;
   if (error && !records.length) return null;
-  if (!records.length) return <EmptyState icon={STATIC_PREVIEW ? "" : "⌕"} message={STATIC_PREVIEW ? "Muy pronto podrás ver esta sección aquí." : emptyMessage} />;
+  if (!records.length) return <EmptyState icon="⌕" message={emptyMessage} />;
   const bentoLayout = records.length === 1 ? "is-single" : records.length === 2 ? "is-pair" : records.length === 3 ? "is-trio" : `is-pattern-${bentoPattern}`;
   return (
     <div ref={gridRef} className={isBento ? `casting-bento-grid is-${catalogKind} ${bentoLayout}` : "grid grid-cols-1 gap-4 p-4 md:grid-cols-2 xl:grid-cols-3"} aria-busy={loadingMore || undefined}>
